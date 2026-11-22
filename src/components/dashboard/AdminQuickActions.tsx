@@ -71,6 +71,13 @@ export function AdminQuickActions() {
       icon: HeartHandshake,
       path: '/admin/coaching',
     },
+    {
+      id: 'coaching-calendar',
+      title: isRTL ? 'יומן הליווים' : 'Coaching calendar',
+      description: isRTL ? 'פגישות הליווי השבוע' : 'This week\x27s coaching meetings',
+      icon: Calendar,
+      path: '/admin/calendar',
+    },
   ];
 
   return (

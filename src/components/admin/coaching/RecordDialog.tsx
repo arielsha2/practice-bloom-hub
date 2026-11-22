@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 export type FieldSpec = {
   key: string;
   label: string;
-  type: 'text' | 'textarea' | 'date' | 'number' | 'select' | 'checkbox' | 'url' | 'email' | 'tel';
+  type: 'text' | 'textarea' | 'date' | 'time' | 'number' | 'select' | 'checkbox' | 'url' | 'email' | 'tel';
   required?: boolean;
   options?: { value: string; label: string }[];
   hint?: string;
@@ -107,8 +107,8 @@ export function RecordDialog({ open, onOpenChange, title, fields, initial, onSub
                   <Input
                     id={id}
                     type={f.type}
-                    dir={['url', 'email', 'tel', 'number', 'date'].includes(f.type) ? 'ltr' : undefined}
-                    className={['url', 'email', 'tel', 'number', 'date'].includes(f.type) ? 'text-right' : undefined}
+                    dir={['url', 'email', 'tel', 'number', 'date', 'time'].includes(f.type) ? 'ltr' : undefined}
+                    className={['url', 'email', 'tel', 'number', 'date', 'time'].includes(f.type) ? 'text-right' : undefined}
                     value={v == null ? '' : String(v)}
                     onChange={(e) => set(f.key, e.target.value)}
                   />

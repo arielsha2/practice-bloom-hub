@@ -18,7 +18,7 @@ import { CardChip } from '@/components/admin/coaching/CardProgress';
 import { RecordDialog } from '@/components/admin/coaching/RecordDialog';
 import { CLIENT_FIELDS } from '@/components/admin/coaching/coachingFields';
 import { CoachingClientFile } from '@/components/admin/coaching/CoachingClientFile';
-import { AlertTriangle, CalendarClock, CreditCard, ListTodo, Plus, Receipt, Ticket, Video } from 'lucide-react';
+import { AlertTriangle, CalendarClock, CalendarDays, CreditCard, ListTodo, Plus, Receipt, Ticket, Video } from 'lucide-react';
 
 const ATTENTION_ICON: Record<AttentionKind, typeof Ticket> = {
   card_ending: Ticket,
@@ -88,7 +88,10 @@ function Overview({ coaching }: { coaching: ReturnType<typeof useCoachingData> }
           <h1 className="text-3xl font-serif font-semibold text-foreground">ליווים אישיים</h1>
           <p className="text-sm text-muted-foreground mt-1">המטפלים בליווי, הכרטיסיות, התשלומים והמשימות. גלוי רק לאדמין.</p>
         </div>
-        <Button onClick={() => setAdding(true)}><Plus className="w-4 h-4 ml-1" />מטפל חדש</Button>
+        <div className="flex gap-2">
+          <Button variant="outline" asChild><Link to="/admin/calendar"><CalendarDays className="w-4 h-4 ml-1" />היומן</Link></Button>
+          <Button onClick={() => setAdding(true)}><Plus className="w-4 h-4 ml-1" />מטפל חדש</Button>
+        </div>
       </div>
 
       <Card>

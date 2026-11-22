@@ -323,6 +323,93 @@ export type Database = {
         }
         Relationships: []
       }
+      coaching_appointment_series: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          duration_min: number
+          end_date: string | null
+          id: string
+          interval_weeks: number
+          start_date: string
+          start_time: string
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          duration_min?: number
+          end_date?: string | null
+          id?: string
+          interval_weeks?: number
+          start_date: string
+          start_time: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          duration_min?: number
+          end_date?: string | null
+          id?: string
+          interval_weeks?: number
+          start_date?: string
+          start_time?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      coaching_appointments: {
+        Row: {
+          appt_date: string
+          client_id: string | null
+          created_at: string
+          duration_min: number
+          id: string
+          original_date: string | null
+          series_id: string | null
+          session_id: string | null
+          start_time: string
+          status: string
+          summary: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          appt_date: string
+          client_id?: string | null
+          created_at?: string
+          duration_min?: number
+          id?: string
+          original_date?: string | null
+          series_id?: string | null
+          session_id?: string | null
+          start_time: string
+          status?: string
+          summary?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          appt_date?: string
+          client_id?: string | null
+          created_at?: string
+          duration_min?: number
+          id?: string
+          original_date?: string | null
+          series_id?: string | null
+          session_id?: string | null
+          start_time?: string
+          status?: string
+          summary?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       coaching_clients: {
         Row: {
           city: string | null
