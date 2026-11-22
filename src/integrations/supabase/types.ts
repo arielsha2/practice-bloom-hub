@@ -323,6 +323,255 @@ export type Database = {
         }
         Relationships: []
       }
+      coaching_clients: {
+        Row: {
+          city: string | null
+          created_at: string
+          drive_folder_url: string | null
+          email: string | null
+          full_name: string
+          id: string
+          notes: string | null
+          phone: string | null
+          profession: string | null
+          source: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          drive_folder_url?: string | null
+          email?: string | null
+          full_name: string
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          profession?: string | null
+          source?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          drive_folder_url?: string | null
+          email?: string | null
+          full_name?: string
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          profession?: string | null
+          source?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      coaching_clinic_snapshots: {
+        Row: {
+          client_id: string
+          created_at: string
+          id: string
+          main_blocker: string | null
+          niche: string | null
+          notes: string | null
+          referral_sources: string | null
+          session_fee: number | null
+          snapshot_date: string
+          weekly_clients: number | null
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          id?: string
+          main_blocker?: string | null
+          niche?: string | null
+          notes?: string | null
+          referral_sources?: string | null
+          session_fee?: number | null
+          snapshot_date?: string
+          weekly_clients?: number | null
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          id?: string
+          main_blocker?: string | null
+          niche?: string | null
+          notes?: string | null
+          referral_sources?: string | null
+          session_fee?: number | null
+          snapshot_date?: string
+          weekly_clients?: number | null
+        }
+        Relationships: []
+      }
+      coaching_packages: {
+        Row: {
+          client_id: string
+          created_at: string
+          currency: string
+          end_decision: string | null
+          end_decision_note: string | null
+          id: string
+          sessions_included: number
+          start_date: string | null
+          status: string
+          title: string
+          total_price: number | null
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          currency?: string
+          end_decision?: string | null
+          end_decision_note?: string | null
+          id?: string
+          sessions_included: number
+          start_date?: string | null
+          status?: string
+          title?: string
+          total_price?: number | null
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          currency?: string
+          end_decision?: string | null
+          end_decision_note?: string | null
+          id?: string
+          sessions_included?: number
+          start_date?: string | null
+          status?: string
+          title?: string
+          total_price?: number | null
+        }
+        Relationships: []
+      }
+      coaching_payments: {
+        Row: {
+          amount: number
+          client_id: string
+          created_at: string
+          currency: string
+          due_date: string | null
+          id: string
+          method: string | null
+          note: string | null
+          package_id: string | null
+          paid_date: string | null
+          status: string
+        }
+        Insert: {
+          amount: number
+          client_id: string
+          created_at?: string
+          currency?: string
+          due_date?: string | null
+          id?: string
+          method?: string | null
+          note?: string | null
+          package_id?: string | null
+          paid_date?: string | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          client_id?: string
+          created_at?: string
+          currency?: string
+          due_date?: string | null
+          id?: string
+          method?: string | null
+          note?: string | null
+          package_id?: string | null
+          paid_date?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      coaching_sessions: {
+        Row: {
+          client_id: string
+          created_at: string
+          id: string
+          insights: string | null
+          main_topics: string | null
+          package_id: string | null
+          recorded: boolean
+          recording_url: string | null
+          session_date: string
+          status: string
+          uploaded_to_drive: boolean
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          id?: string
+          insights?: string | null
+          main_topics?: string | null
+          package_id?: string | null
+          recorded?: boolean
+          recording_url?: string | null
+          session_date: string
+          status?: string
+          uploaded_to_drive?: boolean
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          id?: string
+          insights?: string | null
+          main_topics?: string | null
+          package_id?: string | null
+          recorded?: boolean
+          recording_url?: string | null
+          session_date?: string
+          status?: string
+          uploaded_to_drive?: boolean
+        }
+        Relationships: []
+      }
+      coaching_tasks: {
+        Row: {
+          client_id: string
+          created_at: string
+          done: boolean
+          done_at: string | null
+          due_date: string | null
+          id: string
+          note: string | null
+          session_id: string | null
+          title: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          done?: boolean
+          done_at?: string | null
+          due_date?: string | null
+          id?: string
+          note?: string | null
+          session_id?: string | null
+          title: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          done?: boolean
+          done_at?: string | null
+          due_date?: string | null
+          id?: string
+          note?: string | null
+          session_id?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       cohorts: {
         Row: {
           created_at: string | null

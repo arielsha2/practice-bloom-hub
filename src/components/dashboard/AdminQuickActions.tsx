@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
-import { GraduationCap, FolderOpen, FileText, Users, Calendar, Sparkles, BarChart3, MessageSquareQuote } from 'lucide-react';
+import { GraduationCap, FolderOpen, FileText, Users, Calendar, Sparkles, BarChart3, MessageSquareQuote, HeartHandshake } from 'lucide-react';
 
 export function AdminQuickActions() {
   const navigate = useNavigate();
@@ -63,6 +63,13 @@ export function AdminQuickActions() {
       description: isRTL ? 'נתוני שימוש ותנועה' : 'Usage & traffic data',
       icon: BarChart3,
       path: '/admin/analytics',
+    },
+    {
+      id: 'coaching',
+      title: isRTL ? 'ליווים אישיים' : 'Coaching',
+      description: isRTL ? 'כרטיסיות, פגישות ותשלומים' : 'Cards, sessions, payments',
+      icon: HeartHandshake,
+      path: '/admin/coaching',
     },
   ];
 
