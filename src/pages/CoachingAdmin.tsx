@@ -18,12 +18,13 @@ import { CardChip } from '@/components/admin/coaching/CardProgress';
 import { RecordDialog } from '@/components/admin/coaching/RecordDialog';
 import { CLIENT_FIELDS } from '@/components/admin/coaching/coachingFields';
 import { CoachingClientFile } from '@/components/admin/coaching/CoachingClientFile';
-import { AlertTriangle, CalendarClock, CreditCard, ListTodo, Plus, Ticket, Video } from 'lucide-react';
+import { AlertTriangle, CalendarClock, CreditCard, ListTodo, Plus, Receipt, Ticket, Video } from 'lucide-react';
 
 const ATTENTION_ICON: Record<AttentionKind, typeof Ticket> = {
   card_ending: Ticket,
   payment_overdue: AlertTriangle,
   payment_soon: CreditCard,
+  receipt_missing: Receipt,
   recording: Video,
   task_overdue: ListTodo,
   quiet: CalendarClock,

@@ -464,6 +464,8 @@ export type Database = {
           note: string | null
           package_id: string | null
           paid_date: string | null
+          receipt_issued: boolean
+          receipt_number: string | null
           status: string
         }
         Insert: {
@@ -477,6 +479,8 @@ export type Database = {
           note?: string | null
           package_id?: string | null
           paid_date?: string | null
+          receipt_issued?: boolean
+          receipt_number?: string | null
           status?: string
         }
         Update: {
@@ -490,6 +494,8 @@ export type Database = {
           note?: string | null
           package_id?: string | null
           paid_date?: string | null
+          receipt_issued?: boolean
+          receipt_number?: string | null
           status?: string
         }
         Relationships: []

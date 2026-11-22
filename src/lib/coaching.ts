@@ -70,8 +70,24 @@ export interface PackageUsage {
   stage: CardStage;
 }
 
-export function packageUsage(pkg: CoachingPackage, sessions: CoachingSession[]): PackageUsage {
-  const mine = sessions.filter((s) => s.package_id === pkg.id);
+/**
+ * The card a session counts on. An explicit package_id wins. A session saved without a card (e.g. entered before
+ * the card existed) counts on the client's card that had started by the session date (the latest such), or, if it
+ * predates every card, on the earliest card. Returns null when the client has no card at all.
+ */
+export function effectivePackageId(s: CoachingSession, packages: CoachingPackage[]): string | null {
+  if (s.package_id) return s.package_id;
+  const mine = packages
+    .filter((p) => p.client_id === s.client_id)
+    .sort((a, b) => (a.start_date ?? a.created_at).localeCompare(b.start_date ?? b.created_at));
+  if (!mine.length) return null;
+  const started = mine.filter((p) => (p.start_date ?? p.created_at.slice(0, 10)) <= s.session_date);
+  return (started.length ? started[started.length - 1] : mine[0]).id;
+}
+
+export function packageUsage(pkg: CoachingPackage, sessions: CoachingSession[], packages: CoachingPackage[] = [pkg]): PackageUsage {
+  const all = packages.some((p) => p.id === pkg.id) ? packages : [...packages, pkg];
+  const mine = sessions.filter((s) => effectivePackageId(s, all) === pkg.id);
   const held = mine.filter((s) => s.status === 'held').length;
   const cancelled = mine.length - held;
   const left = Math.max(0, pkg.sessions_included - held);
@@ -89,12 +105,12 @@ export function currentPackage(clientId: string, packages: CoachingPackage[]): C
 }
 
 /** Number of each held session inside its card, in date order (1-based). Cancelled sessions get no number. */
-export function sessionNumbers(sessions: CoachingSession[]): Map<string, number> {
+export function sessionNumbers(sessions: CoachingSession[], packages: CoachingPackage[] = []): Map<string, number> {
   const out = new Map<string, number>();
   const groups = new Map<string, CoachingSession[]>();
   for (const s of sessions) {
     if (s.status !== 'held') continue;
-    const key = s.package_id ?? `none:${s.client_id}`;
+    const key = effectivePackageId(s, packages) ?? `none:${s.client_id}`;
     groups.set(key, [...(groups.get(key) ?? []), s]);
   }
   for (const list of groups.values()) {
@@ -141,7 +157,7 @@ export function clientRows(data: CoachingData, today: string): ClientRow[] {
     const held = sessions.filter((s) => s.status === 'held').map((s) => s.session_date).sort();
     return {
       client,
-      usage: pkg ? packageUsage(pkg, data.sessions) : null,
+      usage: pkg ? packageUsage(pkg, data.sessions, data.packages) : null,
       lastSession: held.length ? held[held.length - 1] : null,
       payments: paymentSummary(data.payments.filter((p) => p.client_id === client.id), today),
       openTasks: data.tasks.filter((t) => t.client_id === client.id && !t.done).length,
@@ -149,7 +165,8 @@ export function clientRows(data: CoachingData, today: string): ClientRow[] {
   });
 }
 
-export type AttentionKind = 'card_ending' | 'payment_overdue' | 'payment_soon' | 'recording' | 'task_overdue' | 'quiet';
+export type AttentionKind =
+  | 'card_ending' | 'payment_overdue' | 'payment_soon' | 'receipt_missing' | 'recording' | 'task_overdue' | 'quiet';
 
 export interface AttentionItem {
   kind: AttentionKind;
@@ -167,7 +184,7 @@ export function attentionItems(data: CoachingData, today: string): AttentionItem
 
   for (const pkg of data.packages) {
     if (pkg.status !== 'active' || pkg.end_decision) continue;
-    const u = packageUsage(pkg, data.sessions);
+    const u = packageUsage(pkg, data.sessions, data.packages);
     if (u.stage === 'ok') continue;
     const text =
       u.left === 0
@@ -187,6 +204,13 @@ export function attentionItems(data: CoachingData, today: string): AttentionItem
     } else if (d <= 7) {
       items.push({ kind: 'payment_soon', clientId: p.client_id, clientName: name(p.client_id), priority: 4, refId: p.id,
         text: `תשלום של ${formatMoney(p.amount, p.currency)} צפוי ב-${formatDate(p.due_date)} (${methodLabel(p.method)})` });
+    }
+  }
+
+  for (const p of data.payments) {
+    if (p.status === 'paid' && !p.receipt_issued) {
+      items.push({ kind: 'receipt_missing', clientId: p.client_id, clientName: name(p.client_id), priority: 2, refId: p.id,
+        text: `שולמו ${formatMoney(p.amount, p.currency)}${p.paid_date ? ` ב-${formatDate(p.paid_date)}` : ''} ועוד לא הופקה קבלה` });
     }
   }
 

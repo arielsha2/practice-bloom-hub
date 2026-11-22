@@ -11,7 +11,7 @@ import {
   AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  CLIENT_STATUS_LABEL, currentPackage, END_DECISION_LABEL, formatDate, formatMoney, methodLabel, packageUsage,
+  CLIENT_STATUS_LABEL, currentPackage, effectivePackageId, END_DECISION_LABEL, formatDate, formatMoney, methodLabel, packageUsage,
   paymentSummary, REMINDER_SESSIONS_LEFT, sessionNumbers, todayISO, type CoachingData,
 } from '@/lib/coaching';
 import type { CoachingTable } from '@/hooks/useCoachingData';
@@ -69,8 +69,8 @@ export function CoachingClientFile({ clientId, data, save, remove }: {
   }
 
   const current = currentPackage(clientId, data.packages);
-  const usage = current ? packageUsage(current, data.sessions) : null;
-  const numbers = sessionNumbers(data.sessions);
+  const usage = current ? packageUsage(current, data.sessions, data.packages) : null;
+  const numbers = sessionNumbers(data.sessions, data.packages);
   const pay = paymentSummary(payments, today);
   const pkgTitle = (id: string | null) => packages.find((p) => p.id === id)?.title ?? '—';
   const packageOptions = packages.map((p) => ({ value: p.id, label: `${p.title}${p.status === 'ended' ? ' (הסתיימה)' : ''}` }));
@@ -206,7 +206,7 @@ export function CoachingClientFile({ clientId, data, save, remove }: {
                     <span className="font-medium">
                       {s.status === 'held' ? `פגישה ${numbers.get(s.id) ?? ''}` : 'בוטלה'} · {formatDate(s.session_date)}
                     </span>
-                    {packages.length > 1 && <span className="text-muted-foreground"> · {pkgTitle(s.package_id)}</span>}
+                    {packages.length > 1 && <span className="text-muted-foreground"> · {pkgTitle(effectivePackageId(s, data.packages))}</span>}
                     {s.status === 'held' && (
                       <span className="text-muted-foreground">
                         {' · '}
@@ -258,10 +258,25 @@ export function CoachingClientFile({ clientId, data, save, remove }: {
                               {late ? 'באיחור, היה צפוי ב-' : 'צפוי ב-'}{formatDate(p.due_date)}
                             </span>}
                       </div>
+                      {p.status === 'paid' && (
+                        <div className={p.receipt_issued ? 'text-muted-foreground' : 'text-amber-700 dark:text-amber-400'}>
+                          {p.receipt_issued ? `קבלה הופקה${p.receipt_number ? ` (מס' ${p.receipt_number})` : ''}` : 'עוד לא הופקה קבלה'}
+                        </div>
+                      )}
                       {p.note && <div className="text-muted-foreground">{p.note}</div>}
                       {p.status === 'pending' && (
                         <Button size="sm" variant="outline" onClick={() => save('coaching_payments', { status: 'paid', paid_date: today }, p.id)}>
                           סמני ששולם היום
+                        </Button>
+                      )}
+                      {p.status === 'paid' && !p.receipt_issued && (
+                        <Button size="sm" variant="outline" onClick={() => setEdit({
+                          table: 'coaching_payments', title: 'הופקה קבלה', id: p.id,
+                          fields: [{ key: 'receipt_number', label: 'מספר קבלה (לא חובה)', type: 'text' }],
+                          initial: { receipt_number: '' },
+                          after: async () => { await save('coaching_payments', { receipt_issued: true }, p.id); },
+                        })}>
+                          סמני שהופקה קבלה
                         </Button>
                       )}
                     </div>
@@ -352,7 +367,7 @@ export function CoachingClientFile({ clientId, data, save, remove }: {
           {!current && <AddButton label="כרטיסיה חדשה" onClick={() => openNewPackage()} />}
           {packages.length === 0 && <Empty text="עוד אין כרטיסיות." />}
           {packages.map((p) => {
-            const u = packageUsage(p, data.sessions);
+            const u = packageUsage(p, data.sessions, data.packages);
             return (
               <Card key={p.id}>
                 <CardContent className="p-4 flex items-start justify-between gap-2">

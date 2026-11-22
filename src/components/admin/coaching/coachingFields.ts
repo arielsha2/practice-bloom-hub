@@ -52,6 +52,8 @@ export const PAYMENT_FIELDS: FieldSpec[] = [
   },
   { key: 'due_date', label: 'מתי התשלום צפוי', type: 'date', showIf: (v) => v.status === 'pending' },
   { key: 'paid_date', label: 'תאריך התשלום', type: 'date', showIf: (v) => v.status === 'paid' },
+  { key: 'receipt_issued', label: 'הופקה קבלה', type: 'checkbox', showIf: (v) => v.status === 'paid' },
+  { key: 'receipt_number', label: 'מספר קבלה', type: 'text', showIf: (v) => v.status === 'paid' && !!v.receipt_issued },
   { key: 'note', label: 'הערה', type: 'text', hint: 'למשל: תשלום 2 מתוך 3' },
 ];
 
