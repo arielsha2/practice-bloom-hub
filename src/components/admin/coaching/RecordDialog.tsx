@@ -98,7 +98,7 @@ export function RecordDialog({ open, onOpenChange, title, fields, initial, onSub
                     value={(v as string) ?? ''}
                     onChange={(e) => set(f.key, e.target.value)}
                   >
-                    {!f.required && <option value="">—</option>}
+                    {(!f.required || !v) && <option value="" disabled={f.required}>{f.required ? 'בחירה…' : '—'}</option>}
                     {f.options?.map((o) => (
                       <option key={o.value} value={o.value}>{o.label}</option>
                     ))}

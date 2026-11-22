@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { forgetKey } from '@/lib/vaultSession';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -58,6 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    // Drop any unlocked private-calendar key kept on this device (see lib/vaultSession).
+    await forgetKey();
     await supabase.auth.signOut();
   };
 

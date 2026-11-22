@@ -1,8 +1,9 @@
-// /admin/calendar — Eliana's weekly calendar (admin only). One-time and recurring meetings; clicking a meeting
-// marks whether it happened and holds a short summary. Ariel's patient calendar will live in separate
-// owner-only, encrypted tables, never here.
+// /admin/calendar — weekly calendars (admin only).
+//   ?cal=coaching (default): Eliana's coaching calendar, shared by the admins, linked to the coaching cards.
+//   ?cal=private: the signed-in user's own end-to-end encrypted patient calendar (Ariel's). Only that user can
+//                 read it, other admins included; see components/admin/calendar/PrivateCalendar.
 import { useMemo, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Header } from '@/components/landing/Header';
 import { Footer } from '@/components/landing/Footer';
 import { Button } from '@/components/ui/button';
@@ -12,32 +13,64 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { useCoachingData } from '@/hooks/useCoachingData';
 import { useCoachingCalendar } from '@/hooks/useCoachingCalendar';
-import {
-  addDays, DAY_NAMES, endTime, itemsBetween, minutesOf, needsMarking, weekStart, type CalendarItem,
-} from '@/lib/calendar';
-import { currentPackage, formatDate, packageUsage, todayISO } from '@/lib/coaching';
+import { addDays, itemsBetween, needsMarking, weekStart, type CalendarItem } from '@/lib/calendar';
+import { currentPackage, packageUsage, todayISO } from '@/lib/coaching';
 import { RecordDialog, type FieldSpec } from '@/components/admin/coaching/RecordDialog';
 import { AppointmentDialog } from '@/components/admin/calendar/AppointmentDialog';
-import { ChevronLeft, ChevronRight, Plus, Repeat } from 'lucide-react';
-
-const START_HOUR = 7;
-const END_HOUR = 22;
-const HOUR_PX = 56;
-
-const STATUS_STYLE: Record<string, string> = {
-  scheduled: 'bg-sky-50 border-sky-300 text-sky-950',
-  held: 'bg-emerald-50 border-emerald-400 text-emerald-950',
-  cancelled: 'bg-muted border-border text-muted-foreground line-through',
-  no_show: 'bg-rose-50 border-rose-300 text-rose-900',
-  unmarked: 'bg-amber-50 border-amber-400 text-amber-950',
-};
+import { REPEAT_OPTIONS, WeekGrid, WeekNav } from '@/components/admin/calendar/WeekGrid';
+import { PrivateCalendar } from '@/components/admin/calendar/PrivateCalendar';
+import { Lock, Plus } from 'lucide-react';
 
 export default function CalendarAdmin() {
   const { loading: authLoading, user } = useAuth();
   const { isAdmin, isLoading: adminLoading } = useIsAdmin();
-  const enabled = !!user && isAdmin;
-  const coaching = useCoachingData(enabled);
-  const calendar = useCoachingCalendar(enabled);
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('cal') === 'private' ? 'private' : 'coaching';
+
+  if (authLoading || adminLoading) {
+    return <div className="min-h-screen flex items-center justify-center text-muted-foreground">טוען…</div>;
+  }
+  if (!user) return <Navigate to="/auth" replace />;
+  if (!isAdmin) return <Navigate to="/" replace />;
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background" dir="rtl">
+      <Header />
+      <main className="flex-1 pt-20 pb-16">
+        <div className="container mx-auto px-4 max-w-6xl space-y-4">
+          <div className="flex gap-1 border-b border-border">
+            {([['coaching', 'היומן של אליענה'], ['private', 'היומן הפרטי שלי']] as const).map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setParams(k === 'coaching' ? {} : { cal: k }, { replace: true })}
+                className={`px-4 py-2 text-sm -mb-px border-b-2 flex items-center gap-1.5 ${tab === k ? 'border-primary text-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+              >
+                {k === 'private' && <Lock className="w-3.5 h-3.5" />}{label}
+              </button>
+            ))}
+          </div>
+          {tab === 'coaching' ? (
+            <CoachingCalendar />
+          ) : (
+            <>
+              <div>
+                <h1 className="text-3xl font-serif font-semibold text-foreground">היומן הפרטי שלי</h1>
+                <p className="text-sm text-muted-foreground mt-1">מוצפן במכשיר שלך. רק המשתמש שלך יכול לראות אותו, גם לא משתמשי אדמין אחרים.</p>
+              </div>
+              <PrivateCalendar userId={user.id} email={user.email ?? null} />
+            </>
+          )}
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function CoachingCalendar() {
+  const coaching = useCoachingData(true);
+  const calendar = useCoachingCalendar(true);
   const today = todayISO();
   const [week, setWeek] = useState(() => weekStart(today));
   const [open, setOpen] = useState<CalendarItem | null>(null);
@@ -50,7 +83,6 @@ export default function CalendarAdmin() {
   );
   const clients = coaching.data?.clients ?? [];
   const nameOf = (it: CalendarItem) => (it.clientId ? clients.find((c) => c.id === it.clientId)?.full_name ?? '—' : it.title ?? '—');
-  const unmarked = items.filter((it) => needsMarking(it, today)).length;
 
   const usageFor = (clientId: string | null) => {
     if (!clientId || !coaching.data) return null;
@@ -68,122 +100,39 @@ export default function CalendarAdmin() {
     { key: 'date', label: 'תאריך', type: 'date', required: true },
     { key: 'start_time', label: 'שעה', type: 'time', required: true },
     { key: 'duration_min', label: 'משך בדקות', type: 'number', required: true },
-    {
-      key: 'repeat_weeks', label: 'חזרה', type: 'select', required: true,
-      options: [{ value: '0', label: 'חד פעמית' }, { value: '1', label: 'קבועה, כל שבוע' }, { value: '2', label: 'קבועה, כל שבועיים' }],
-    },
+    { key: 'repeat_weeks', label: 'חזרה', type: 'select', required: true, options: REPEAT_OPTIONS },
     { key: 'end_date', label: 'עד תאריך (לא חובה)', type: 'date', showIf: (v) => v.repeat_weeks !== '0' },
   ], [clients]);
 
-  if (authLoading || adminLoading) {
-    return <div className="min-h-screen flex items-center justify-center text-muted-foreground">טוען…</div>;
-  }
-  if (!user) return <Navigate to="/auth" replace />;
-  if (!isAdmin) return <Navigate to="/" replace />;
-
   const error = (calendar.error ?? coaching.error) as Error | null;
+  const startAdding = (date: string, time: string) => setAdding({ date, start_time: time, duration_min: 60, repeat_weeks: '0' });
 
   return (
-    <div className="min-h-screen flex flex-col bg-background" dir="rtl">
-      <Header />
-      <main className="flex-1 pt-20 pb-16">
-        <div className="container mx-auto px-4 max-w-6xl space-y-4">
-          <div className="flex items-center justify-between gap-4 flex-wrap">
-            <div>
-              <h1 className="text-3xl font-serif font-semibold text-foreground">היומן של אליענה</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                פגישות הליווי. פגישה שסומנה "התקיימה" נספרת בכרטיסיה של המטפל. <Link to="/admin/coaching" className="text-primary hover:underline">לליווים האישיים</Link>
-              </p>
-            </div>
-            <Button onClick={() => setAdding({ date: today, start_time: '10:00', duration_min: 60, repeat_weeks: '0' })}>
-              <Plus className="w-4 h-4 ml-1" />פגישה חדשה
-            </Button>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            <Button variant="outline" size="icon" aria-label="השבוע הקודם" onClick={() => setWeek(addDays(week, -7))}><ChevronRight className="w-4 h-4" /></Button>
-            <Button variant="outline" size="icon" aria-label="השבוע הבא" onClick={() => setWeek(addDays(week, 7))}><ChevronLeft className="w-4 h-4" /></Button>
-            <Button variant="outline" onClick={() => setWeek(weekStart(today))}>היום</Button>
-            <span className="font-medium mr-2">{formatDate(days[0])} – {formatDate(days[6])}</span>
-            {unmarked > 0 && (
-              <span className="text-sm text-amber-700 mr-auto">{unmarked === 1 ? 'פגישה אחת שעברה עוד לא סומנה' : `${unmarked} פגישות שעברו עוד לא סומנו`}</span>
-            )}
-          </div>
-
-          {error && <Card><CardContent className="p-4 text-sm text-destructive">שגיאה בטעינה: {error.message}</CardContent></Card>}
-
-          <Card className="overflow-x-auto">
-            <div className="min-w-[760px]">
-              <div className="grid grid-cols-[56px_repeat(7,1fr)] border-b border-border sticky top-0 bg-card z-10">
-                <div />
-                {days.map((d, i) => (
-                  <div key={d} className={`text-center py-2 border-r border-border ${d === today ? 'bg-primary/10' : ''}`}>
-                    <div className="text-xs text-muted-foreground">{DAY_NAMES[i]}</div>
-                    <div className={`text-sm font-medium ${d === today ? 'text-primary' : ''}`}>{formatDate(d).slice(0, 5)}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="grid grid-cols-[56px_repeat(7,1fr)]">
-                <div>
-                  {Array.from({ length: END_HOUR - START_HOUR }, (_, h) => (
-                    <div key={h} style={{ height: HOUR_PX }} className="text-[11px] text-muted-foreground text-center pt-0.5 border-b border-border/60">
-                      {String(START_HOUR + h).padStart(2, '0')}:00
-                    </div>
-                  ))}
-                </div>
-                {days.map((d) => (
-                  <div
-                    key={d}
-                    className={`relative border-r border-border cursor-pointer ${d === today ? 'bg-primary/5' : ''}`}
-                    style={{ height: (END_HOUR - START_HOUR) * HOUR_PX }}
-                    onClick={(e) => {
-                      const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
-                      const hour = START_HOUR + Math.floor(y / HOUR_PX);
-                      const half = y % HOUR_PX >= HOUR_PX / 2 ? '30' : '00';
-                      setAdding({ date: d, start_time: `${String(hour).padStart(2, '0')}:${half}`, duration_min: 60, repeat_weeks: '0' });
-                    }}
-                  >
-                    {Array.from({ length: END_HOUR - START_HOUR }, (_, h) => (
-                      <div key={h} style={{ height: HOUR_PX }} className="border-b border-border/60" />
-                    ))}
-                    {items.filter((it) => it.date === d).map((it) => {
-                      const top = Math.max(0, ((minutesOf(it.start) - START_HOUR * 60) / 60) * HOUR_PX);
-                      const height = Math.max(24, (it.duration / 60) * HOUR_PX - 3);
-                      const style = needsMarking(it, today) ? STATUS_STYLE.unmarked : STATUS_STYLE[it.status];
-                      return (
-                        <button
-                          key={it.key}
-                          type="button"
-                          className={`absolute inset-x-1 rounded-md border px-1.5 py-1 text-right text-xs overflow-hidden hover:shadow-md transition-shadow ${style}`}
-                          style={{ top, height }}
-                          onClick={(e) => { e.stopPropagation(); setOpen(it); }}
-                        >
-                          <div className="font-medium truncate flex items-center gap-1">
-                            {it.series && <Repeat className="w-3 h-3 shrink-0 opacity-60" />}
-                            <span className="truncate">{nameOf(it)}</span>
-                          </div>
-                          <div className="opacity-75">{it.start}–{endTime(it.start, it.duration)}</div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Card>
-
-          <div className="flex gap-3 flex-wrap text-xs text-muted-foreground">
-            {[['scheduled', 'מתוכננת'], ['unmarked', 'עברה ולא סומנה'], ['held', 'התקיימה'], ['no_show', 'אי-הגעה'], ['cancelled', 'בוטלה']].map(([k, l]) => (
-              <span key={k} className="flex items-center gap-1.5"><span className={`inline-block w-3 h-3 rounded border ${STATUS_STYLE[k]}`} />{l}</span>
-            ))}
-          </div>
+    <>
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-3xl font-serif font-semibold text-foreground">היומן של אליענה</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            פגישות הליווי. פגישה שסומנה "התקיימה" נספרת בכרטיסיה של המטפל. <Link to="/admin/coaching" className="text-primary hover:underline">לליווים האישיים</Link>
+          </p>
         </div>
-      </main>
-      <Footer />
+        <Button onClick={() => startAdding(today, '10:00')}><Plus className="w-4 h-4 ml-1" />פגישה חדשה</Button>
+      </div>
+
+      <WeekNav
+        days={days} today={today} unmarked={items.filter((it) => needsMarking(it, today)).length}
+        onPrev={() => setWeek(addDays(week, -7))} onNext={() => setWeek(addDays(week, 7))} onToday={() => setWeek(weekStart(today))}
+      />
+      {error && <Card><CardContent className="p-4 text-sm text-destructive">שגיאה בטעינה: {error.message}</CardContent></Card>}
+
+      <WeekGrid days={days} today={today} items={items} nameOf={nameOf} onSlot={startAdding} onItem={setOpen} />
 
       <AppointmentDialog
         item={open}
         name={open ? nameOf(open) : ''}
+        href={open?.clientId ? `/admin/coaching/${open.clientId}` : undefined}
+        countsOnCard={!!open?.clientId}
+        summaryNote={`בלי שמות או פרטים מזהים של מטופלים, רק תיאור כללי.${open?.clientId ? ' הסיכום נשמר גם בתיק המטפל.' : ''}`}
         usage={usageFor(open?.clientId ?? null)}
         onClose={() => setOpen(null)}
         onSave={calendar.saveOccurrence}
@@ -214,6 +163,6 @@ export default function CalendarAdmin() {
           });
         }}
       />
-    </div>
+    </>
   );
 }

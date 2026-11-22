@@ -21,17 +21,23 @@ const STATUS_HINT: Record<ApptStatus, string> = {
   scheduled: 'עוד לא סומנה',
 };
 
-interface Props {
-  item: CalendarItem | null;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyItem = CalendarItem<any, any>;
+
+interface Props<T extends AnyItem> {
+  item: T | null;
   name: string;
-  usage: PackageUsage | null;          // the therapist's current card, when this is a coaching meeting
+  href?: string;                       // where the name links to (the therapist file)
+  countsOnCard?: boolean;              // show "counts / does not count" under each status
+  summaryNote: string;
+  usage?: PackageUsage | null;         // the therapist's current card, when this is a coaching meeting
   onClose: () => void;
-  onSave: (item: CalendarItem, p: OccurrencePatch) => Promise<boolean>;
-  onDeleteSingle: (item: CalendarItem) => Promise<boolean>;
-  onEndSeries: (item: CalendarItem) => Promise<boolean>;
+  onSave: (item: T, p: OccurrencePatch) => Promise<boolean>;
+  onDeleteSingle: (item: T) => Promise<boolean>;
+  onEndSeries: (item: T) => Promise<boolean>;
 }
 
-export function AppointmentDialog({ item, name, usage, onClose, onSave, onDeleteSingle, onEndSeries }: Props) {
+export function AppointmentDialog<T extends AnyItem>({ item, name, href, countsOnCard, summaryNote, usage, onClose, onSave, onDeleteSingle, onEndSeries }: Props<T>) {
   const [status, setStatus] = useState<ApptStatus>('scheduled');
   const [summary, setSummary] = useState('');
   const [date, setDate] = useState('');
@@ -66,7 +72,7 @@ export function AppointmentDialog({ item, name, usage, onClose, onSave, onDelete
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" dir="rtl">
         <DialogHeader>
           <DialogTitle className="text-right">
-            {item.clientId ? <Link to={`/admin/coaching/${item.clientId}`} className="hover:underline">{name}</Link> : name}
+            {href ? <Link to={href} className="hover:underline">{name}</Link> : name}
           </DialogTitle>
         </DialogHeader>
 
@@ -95,7 +101,7 @@ export function AppointmentDialog({ item, name, usage, onClose, onSave, onDelete
                 onClick={() => setStatus(s)}
               >
                 <span>{APPT_STATUS_LABEL[s]}</span>
-                {item.clientId && <span className="text-[11px] opacity-75 font-normal">{STATUS_HINT[s]}</span>}
+                {countsOnCard && <span className="text-[11px] opacity-75 font-normal">{STATUS_HINT[s]}</span>}
               </Button>
             ))}
           </div>
@@ -105,7 +111,7 @@ export function AppointmentDialog({ item, name, usage, onClose, onSave, onDelete
           <Label htmlFor="appt-summary">סיכום קצר</Label>
           <Textarea id="appt-summary" rows={4} value={summary} onChange={(e) => setSummary(e.target.value)} />
           <p className="text-xs text-muted-foreground">
-            בלי שמות או פרטים מזהים של מטופלים, רק תיאור כללי.{item.clientId ? ' הסיכום נשמר גם בתיק המטפל.' : ''}
+            {summaryNote}
           </p>
         </div>
 
@@ -152,7 +158,7 @@ export function AppointmentDialog({ item, name, usage, onClose, onSave, onDelete
               className="text-destructive"
               disabled={busy}
               onClick={() => {
-                const extra = item.appt?.session_id ? ' היא תימחק גם מתיק המטפל ולא תיספר בכרטיסיה.' : '';
+                const extra = countsOnCard && item.appt?.session_id ? ' היא תימחק גם מתיק המטפל ולא תיספר בכרטיסיה.' : '';
                 if (confirm(`למחוק את הפגישה?${extra}`)) run(() => onDeleteSingle(item));
               }}
             >

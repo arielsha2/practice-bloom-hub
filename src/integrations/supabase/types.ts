@@ -1654,6 +1654,150 @@ export type Database = {
         }
         Relationships: []
       }
+      private_appointment_series: {
+        Row: {
+          created_at: string
+          duration_min: number
+          end_date: string | null
+          id: string
+          interval_weeks: number
+          owner_id: string
+          patient_id: string
+          start_date: string
+          start_time: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          duration_min?: number
+          end_date?: string | null
+          id?: string
+          interval_weeks?: number
+          owner_id?: string
+          patient_id: string
+          start_date: string
+          start_time: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          duration_min?: number
+          end_date?: string | null
+          id?: string
+          interval_weeks?: number
+          owner_id?: string
+          patient_id?: string
+          start_date?: string
+          start_time?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      private_appointments: {
+        Row: {
+          appt_date: string
+          created_at: string
+          duration_min: number
+          enc_summary: string | null
+          id: string
+          original_date: string | null
+          owner_id: string
+          patient_id: string
+          series_id: string | null
+          start_time: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          appt_date: string
+          created_at?: string
+          duration_min?: number
+          enc_summary?: string | null
+          id?: string
+          original_date?: string | null
+          owner_id?: string
+          patient_id: string
+          series_id?: string | null
+          start_time: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appt_date?: string
+          created_at?: string
+          duration_min?: number
+          enc_summary?: string | null
+          id?: string
+          original_date?: string | null
+          owner_id?: string
+          patient_id?: string
+          series_id?: string | null
+          start_time?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      private_calendar_keys: {
+        Row: {
+          created_at: string
+          kdf_iterations: number
+          kdf_salt: string
+          owner_id: string
+          recovery_salt: string
+          updated_at: string
+          wrapped_key_password: string
+          wrapped_key_recovery: string
+        }
+        Insert: {
+          created_at?: string
+          kdf_iterations: number
+          kdf_salt: string
+          owner_id?: string
+          recovery_salt: string
+          updated_at?: string
+          wrapped_key_password: string
+          wrapped_key_recovery: string
+        }
+        Update: {
+          created_at?: string
+          kdf_iterations?: number
+          kdf_salt?: string
+          owner_id?: string
+          recovery_salt?: string
+          updated_at?: string
+          wrapped_key_password?: string
+          wrapped_key_recovery?: string
+        }
+        Relationships: []
+      }
+      private_patients: {
+        Row: {
+          active: boolean
+          created_at: string
+          enc: string
+          id: string
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          enc: string
+          id?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          enc?: string
+          id?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string | null
