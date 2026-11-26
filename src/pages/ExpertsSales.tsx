@@ -59,6 +59,7 @@ const MENTOR_DEMO_ID = "1PlQ9V45CEOVkjdTyHAC4hYsnCnpMktk9"; // screen recording,
 
 const waLink = (text: string) => `https://wa.me/${ELIANA_WHATSAPP}?text=${encodeURIComponent(text)}`;
 const askHref = waLink("היי אליענה, יש לי שאלה על תוכנית המומחים");
+const joinHref = waLink("היי אליענה, אני רוצה להצטרף לתוכנית המומחים");
 const consultHref = waLink("היי אליענה, אשמח לשיחת התייעצות קצרה איתך לפני ההחלטה על תוכנית המומחים");
 
 // The differentiator colour. On cream: terracotta with a soft marker under the line. On dark bands: the light terracotta.
@@ -177,7 +178,7 @@ function DriveVideo({ id, title, vertical = false }: { id: string; title: string
   );
 }
 
-// Days, hours, minutes and seconds to the real deadline. After it, says the registration closed.
+// Days, hours, minutes and seconds to the real deadline. After it, an invitation to get in touch and still join.
 function Countdown({ onDark = false }: { onDark?: boolean }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -185,7 +186,24 @@ function Countdown({ onDark = false }: { onDark?: boolean }) {
     return () => clearInterval(t);
   }, []);
   const left = DEADLINE.getTime() - now;
-  if (left <= 0) return <p className={`font-semibold ${onDark ? "text-background" : "text-primary"}`}>ההרשמה למחזור הזה נסגרה.</p>;
+  // After the deadline: no "closed" message. Whoever still wants to join is invited to get in touch.
+  if (left <= 0)
+    return (
+      <div className="flex flex-col items-center gap-3 text-center">
+        <p className={`font-semibold ${onDark ? "text-background" : "text-primary"}`}>עדיין רוצה להצטרף? אפשר, ובשמחה.</p>
+        <p className={`text-sm leading-relaxed ${onDark ? "text-background/80" : "text-muted-foreground"}`}>כותבים לי בוואטסאפ, ונבדוק יחד את ההצטרפות שלך.</p>
+        <a
+          href={joinHref}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => trackEvent("experts_late_join_click", {})}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <MessageCircle className="h-5 w-5" />
+          לכתוב לאליענה בוואטסאפ
+        </a>
+      </div>
+    );
   const s = Math.floor(left / 1000);
   const parts = [
     { v: Math.floor(s / 86400), l: "ימים" },
