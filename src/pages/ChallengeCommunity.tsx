@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { SEOHead } from "@/components/SEOHead";
 import { trackEvent } from "@/lib/analytics";
 import { resolveChallengeSource } from "@/lib/challengeSource";
-import { CtaButton, OUTCOMES, RegistrationForm, useChallengeVisit } from "@/components/challenge/ChallengeShared";
+import { CTA_LABEL, CtaButton, OUTCOMES, RegistrationForm, useChallengeVisit } from "@/components/challenge/ChallengeShared";
 import { Check } from "lucide-react";
 import elianaPortrait from "@/assets/founders/eliana-portrait.jpg";
 
@@ -13,8 +13,8 @@ import elianaPortrait from "@/assets/founders/eliana-portrait.jpg";
 // /challenge; visitors without a ?src are tagged "community".
 const HOW = [
   { big: "5 ימים", small: "20-24 בדצמבר, בכל יום ידע ותרגול מעשי" },
-  { big: "קבוצה סגורה", small: "בווטסאפ, כדי שתוכל להתרכז בתוכן ולשתף אותי בפרטי" },
-  { big: "סדנה חיה", small: "ביום רביעי, 23.12, החלק הכי חשוב באתגר" },
+  { big: "2 שידורים חיים", small: "בזום, שלישי 22.12 ורביעי 23.12, בשעה 9:00 בבוקר" },
+  { big: "קבוצה סגורה", small: "בווטסאפ, ואפשר לשתף אותי בפרטי" },
 ];
 
 const ChallengeCommunity = () => {
@@ -64,9 +64,9 @@ const ChallengeCommunity = () => {
                 אתגר חינמי של 5 ימים: ממטפל אנונימי למומחה מבוקש בתחומך.
               </p>
               <p className="text-lg text-background/65 leading-relaxed mb-8">
-                20-24 בדצמבר · קבוצת ווטסאפ סגורה · סדנה חיה ביום רביעי 23.12
+                20-24 בדצמבר · קבוצת ווטסאפ סגורה · 2 שידורים חיים (22.12 ו-23.12, 9:00)
               </p>
-              <CtaButton label="כן, אני מצטרף" location="community_hero" />
+              <CtaButton label={CTA_LABEL} location="community_hero" />
             </div>
             <div className="relative max-w-xs mx-auto lg:max-w-sm w-full">
               <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-[2rem] border border-[hsl(var(--terracotta)/0.5)]" />
@@ -83,21 +83,21 @@ const ChallengeCommunity = () => {
       {/* Personal note */}
       <section className="container mx-auto px-4 py-14 md:py-20 max-w-2xl text-center space-y-5">
         <p className="text-xl md:text-2xl leading-relaxed text-foreground/90">
-          אתה כבר מכיר את הדרך שלי: שיווק מודע, שמחובר לערכים שלך ולא דורש ממך להיות מישהו אחר.
+          הדרך שלי כבר מוכרת לך: שיווק מודע, שמחובר לערכים שלך ולא דורש ממך להיות מישהו אחר.
         </p>
         <p className="text-lg leading-relaxed text-foreground/80">
-          באתגר הזה ריכזתי את הצעדים הכי מעשיים שלה, כדי שתצא מחמשת הימים עם דברים מוכנים ביד, ולא רק עם השראה.
+          באתגר הזה ריכזתי את הצעדים הכי מעשיים שלה, כדי שבסוף חמשת הימים יהיו לך דברים מוכנים ביד, ולא רק השראה.
         </p>
       </section>
 
       {/* Outcomes + how it works */}
       <section className="band band-burgundy band-grain">
         <div className="container mx-auto px-4 py-14 md:py-20 max-w-4xl">
-          <h2 className="text-2xl md:text-3xl font-display text-center mb-8">מה תצא איתו בסוף האתגר</h2>
-          <ul className="grid sm:grid-cols-2 gap-4 mb-12">
+          <h2 className="text-2xl md:text-3xl font-display text-center mb-8">עם מה יוצאים מהאתגר</h2>
+          <ul className="space-y-4 mb-12">
             {OUTCOMES.map((o) => (
-              <li key={o} className="flex items-center gap-3 rounded-xl bg-primary-foreground/10 px-5 py-4 text-lg">
-                <Check className="w-5 h-5 shrink-0 text-[hsl(var(--terracotta))]" />
+              <li key={o} className="flex items-start gap-3 rounded-xl bg-primary-foreground/10 px-5 py-4 text-lg leading-relaxed">
+                <Check className="w-5 h-5 shrink-0 mt-1 text-[hsl(var(--terracotta))]" />
                 {o}
               </li>
             ))}
@@ -120,7 +120,7 @@ const ChallengeCommunity = () => {
             <div className="text-center mb-8">
               <h2 className="text-3xl md:text-4xl font-display text-primary mb-3">נתראה באתגר?</h2>
               <p className="text-lg text-foreground/80">
-                ההרשמה ללא עלות. אחרי ההרשמה תקבל קישור לקבוצת הווטסאפ של האתגר.
+                ההרשמה ללא עלות. מיד אחריה מופיע הקישור לקבוצת הווטסאפ של האתגר.
               </p>
             </div>
             <div className="rounded-3xl bg-card p-6 md:p-8 shadow-[var(--shadow-elevated)] border border-border">
