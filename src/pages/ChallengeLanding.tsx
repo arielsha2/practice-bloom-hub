@@ -277,7 +277,7 @@ const ChallengeLanding = () => {
               "המדריך שכתבו ד"ר אריאל שפירא ואליענה שפירא, "על שפת הקליניקה", נותן מקום לשאלות שכל מטפל מכיר, ובתהליך כמו טיפולי מוליך את המעיין בו למפגש עם עצמי בעל ערך, הנותן מקום לעצמי המטפל המקצועי וחש בנוח במקום זה. מצאתי את המדריך רלוונטי לכל מטפל, ומצמיח את כולנו להיות אנשי מקצוע מקצועיים וטובים יותר."
             </blockquote>
             <figcaption className="mt-6">
-              <span className="font-bold text-primary">יוני גז</span>
+              <span className="font-bold text-primary">פרופ' יוני גז</span>
               <span className="text-muted-foreground">, מרצה וחוקר במכללה האקדמית אחווה</span>
             </figcaption>
           </figure>
