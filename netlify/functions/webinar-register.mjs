@@ -11,8 +11,8 @@ const API = 'https://api.flodesk.com/v1';
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
-  const key = process.env.FLODESK_API_KEY;
-  const segment = process.env.FLODESK_SEGMENT_ID;
+  const key = process.env.FLODESK_API_KEY || process.env.flodek_api_key;
+  const segment = process.env.FLODESK_SEGMENT_ID || '6b195fb4202393ee8ec61a12'; // "webinar dec 26"
   if (!key || !segment) return json({ error: 'not_configured' }, 500);
 
   let body;
