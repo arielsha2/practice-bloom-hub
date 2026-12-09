@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Miriam+Libre:wght@400;700&family=Assistant:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-<!-- Tracking: same IDs as the challenge page. Live site only. (Lead is sent from the sign-up page, not here.) -->
+<!-- Tracking: same IDs as the challenge page. Live site only. Lead is sent here, after a successful sign-up (flag set by the sign-up page). -->
 <script>
   window.IS_LIVE = /(^|\.)therapykeys\.co\.il$|\.netlify\.app$/.test(location.hostname);
   if (window.IS_LIVE) {
@@ -20,6 +20,7 @@
     window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','G-0S69C9BTJD',{send_page_view:true});
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     fbq('init','1062245520186814');fbq('track','PageView');
+    var leadKey = null, canStore = true; try { leadKey = sessionStorage.getItem('webinar_lead_pending'); sessionStorage.removeItem('webinar_lead_pending'); } catch (_) { canStore = false; } if (leadKey || !canStore) fbq('track', 'Lead', { content_name: leadKey || 'clinic-webinar-2026-12-15' });
   }
 </script>
 
