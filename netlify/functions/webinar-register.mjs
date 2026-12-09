@@ -1,0 +1,61 @@
+// Netlify Function: sends a webinar registration (name + email) to Flodesk.
+// Lives at /.netlify/functions/webinar-register
+//
+// Set these in Netlify > Site configuration > Environment variables (never in the page itself):
+//   FLODESK_API_KEY     - Flodesk > Account settings > Integrations > API keys
+//   FLODESK_SEGMENT_ID  - the ID of the Flodesk segment for this webinar
+//                         (its welcome/workflow email sends the Zoom link)
+
+const API = 'https://api.flodesk.com/v1';
+
+export default async (req) => {
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+
+  const key = process.env.FLODESK_API_KEY;
+  const segment = process.env.FLODESK_SEGMENT_ID;
+  if (!key || !segment) return json({ error: 'not_configured' }, 500);
+
+  let body;
+  try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
+
+  const name = String(body.name || '').trim().slice(0, 100);
+  const email = String(body.email || '').trim().toLowerCase().slice(0, 200);
+  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return json({ error: 'invalid_input' }, 400);
+  }
+  const [first, ...rest] = name.split(/\s+/);
+
+  const headers = {
+    'Authorization': 'Basic ' + Buffer.from(key + ':').toString('base64'),
+    'Content-Type': 'application/json',
+    'User-Agent': 'TherapyKeys Webinar (https://therapykeys.co.il)',
+  };
+
+  // 1) Create or update the subscriber
+  const r1 = await fetch(`${API}/subscribers`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ email, first_name: first, last_name: rest.join(' ') || undefined }),
+  });
+  if (!r1.ok) {
+    console.error('flodesk subscriber failed', r1.status, await r1.text());
+    return json({ error: 'flodesk_failed' }, 502);
+  }
+
+  // 2) Add them to the webinar segment (this is what triggers the Flodesk workflow)
+  const r2 = await fetch(`${API}/subscribers/${encodeURIComponent(email)}/segments`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ segment_ids: [segment] }),
+  });
+  if (!r2.ok) {
+    console.error('flodesk segment failed', r2.status, await r2.text());
+    return json({ error: 'flodesk_segment_failed' }, 502);
+  }
+
+  return json({ ok: true });
+};
+
+function json(obj, status = 200) {
+  return new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
+}
