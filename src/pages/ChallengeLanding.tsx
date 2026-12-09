@@ -15,27 +15,26 @@ import { Check, Quote, X } from "lucide-react";
 import elianaPortrait from "@/assets/founders/eliana-portrait.jpg";
 import elianaAbout from "@/assets/founders/eliana-about.webp";
 
-// Copy rules for this page: gender-neutral (suffix pronouns such as שלך / אליך / אותך,
-// infinitives, first-person plural), no em dashes, and outcomes only: never spell out
-// the challenge's method or exercises here.
+// Copy rules for this page: no em dashes, and outcomes only: never spell out the
+// challenge's method or exercises here. Wording on this page was chosen line by line by
+// Eliana (Dec 2026); some lines are deliberately in the original masculine form.
 
 const HOW = [
-  { big: "5 ימים", small: "20-24 בדצמבר. בימים 1-2 סרטון קצר ומשימה מעשית, עם משוב אישי ממני" },
+  { big: "5 ימים", small: "20-24 בדצמבר, ידע עמוק ותרגול פרקטי. בימים 1-2 סרטון קצר ומשימה מעשית, עם משוב אישי ממני" },
   { big: "2 שידורים חיים", small: "בזום, שלישי 22.12 ורביעי 23.12, בשעה 9:00 בבוקר" },
   { big: "קבוצה סגורה", small: "בווטסאפ, ואפשר לשתף אותי בפרטי בתובנות ובתרגילים" },
 ];
 
 const FOR_YOU = [
-  "יש לך שנים של ניסיון בחדר, וברור לך שהעבודה שלך טובה. רק שבחוץ, עוד לא ממש רואים את זה.",
-  '"שיווק" תמיד הרגיש לך רועש מדי, וחשוב לך להביא מטופלים בדרך שמכבדת אותך ואותם.',
-  "קרה שמישהו פנה, ונעלם אחרי שיחה אחת. ונשארה שאלה: מה היה צריך להיות אחרת?",
+  "יש לך שנים של ניסיון, וברור לך שהעבודה שלך טובה. רק שבחוץ, עוד לא ממש רואים את זה.",
+  "כל פעם מחדש שמתעניין שפנה אליך נעלם ולא ממשיך לטיפול, משהו בביטחון שלך נסדק, ותחושת הדחייה הזו צובטת ואולי גם מערערת את תחושת המקצועיות שלך.",
   "יש סביבך קולגות, לא יותר מקצועיים ממך, עם יומן מלא ורשימת המתנה, ומשהו אצלך עדיין תקוע.",
-  "כבר ניסית כמה דברים שלא הצליחו, ומשהו בפנים עדיין לא מוכן לוותר על הקליניקה שחלמת עליה.",
+  "כבר ניסית כמה דרכים לשווק שלא הצליחו, ומשהו בפנים עדיין לא מוכן לוותר על הקליניקה שחלמת עליה.",
 ];
 
 const NOT_FOR = [
-  "מה שמחפשים זה פתרון קסם, בלי תנועה ובלי לנסות דברים בשטח.",
-  "מה שמחפשים זו נוסחה להעתיק, במקום לנסח משהו שהוא באמת שלך.",
+  "מה שחיפשת זה פתרון קסם, בלי תנועה ובלי לנסות דברים בשטח.",
+  "מה שחיפשת זו נוסחה להעתיק, במקום לנסח משהו שהוא באמת שלך.",
   "אין לך כ-15 דקות ביום, בין 20 ל-24 בדצמבר.",
 ];
 
@@ -61,7 +60,7 @@ const ChallengeLanding = () => {
     <div dir="rtl" className="min-h-screen bg-background text-foreground font-body">
       <SEOHead
         title="אתגר להיות מומחה מבוקש - עם אליענה שפירא"
-        description="אתגר חינמי של 5 ימים (20-24.12) למטפלות ומטפלים, יועצות ויועצים, מאמנות ומאמנים, שכבר צברו ניסיון בחדר: איך גם בחוץ יכירו את המומחיות שלך. עם אליענה שפירא."
+        description="אתגר חינמי של 5 ימים (20-24.12) למטפלים, יועצים ומאמנים שרוצים קליניקה מלאה ומבוקשת, בדרך אותנטית שמכבדת את המקצועיות שלהם. עם אליענה שפירא."
         canonicalUrl="/challenge"
         ogImage="/og-challenge-v4.jpg"
       />
@@ -96,18 +95,16 @@ const ChallengeLanding = () => {
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-display tracking-tight text-background leading-[1.2] mb-6">
                 ממטפל אנונימי
                 <br />
-                למומחה מבוקש
+                למומחה מבוקש בתחומך!
               </h1>
               <p className="text-xl md:text-2xl text-background/85 leading-relaxed mb-4">
-                המומחיות שלך כבר מזמן שם.
-                <br />
-                באתגר הזה נדאג שגם בחוץ יכירו את מה שברור לך מבפנים.
+                כזה שמעריכים את המומחיות שלו, ממליצים עליו ופונים אליו כל הזמן.
               </p>
               <p className="text-lg text-background/65 leading-relaxed mb-8 max-w-xl">
-                למטפלות ומטפלים, יועצות ויועצים, מאמנות ומאמנים, שכבר צברו ניסיון בחדר.
+                למטפלים, יועצים ומאמנים, אנשי מקצוע רציניים שרוצים קליניקה מלאה ומבוקשת, בדרך אותנטית שמכבדת את המקצועיות שלהם.
               </p>
               <CtaButton label={CTA_LABEL} location="hero" />
-              <p className="text-sm text-background/60 mt-3">ווטסאפ + 2 שידורים חיים | חינם</p>
+              <p className="text-sm text-background/60 mt-3">5 ימים | ללא עלות</p>
             </div>
             <div className="relative max-w-sm mx-auto lg:max-w-none w-full">
               <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-[2rem] border border-[hsl(var(--terracotta)/0.5)]" />
@@ -144,53 +141,52 @@ const ChallengeLanding = () => {
       <section className="container mx-auto px-4 py-16 md:py-24 max-w-3xl">
         <div className="space-y-6 text-lg leading-relaxed text-foreground/85">
           <p>
-            אני פוגשת הרבה אנשי טיפול מצוינים שמסבירים לעצמם את השקט הזה במשפט אחד: "כנראה זה אני. עוד לא מספיק." או: "חסרה לי כריזמה. אני פשוט לא טיפוס של שיווק."
-          </p>
-          <p>
-            ואז עוד הכשרה. עוד תעודה. תמיד טוב להתמקצע, אבל זה לא מה שיביא עוד פניות.
+            כשאתה מנסה להבין למה יש כזה פער בין היכולות הגבוהות שלך לבין מספר הפונים המצומצם, זה יכול לדכדך. לפעמים אתה מסביר לעצמך שכנראה אתה לא מספיק טוב, או שפשוט חסרה לך הכריזמה או היכולת השיווקית שהייתה ממלאת לך את הקליניקה.
           </p>
           <p className="text-xl text-primary font-semibold">
-            כי הפער הזה לא קשור ליכולות שלך. הוא קשור למקום שאליו הלכה כל ההשקעה.
+            אבל האמת היא שהפער הזה לא קשור ביכולות האישיות או המקצועיות שלך, אלא בפעולות שעשית לקידום הקליניקה.
           </p>
         </div>
 
         <div className="my-12 rounded-3xl bg-secondary p-8 md:p-10 text-center">
           <p className="text-2xl md:text-3xl font-display text-primary leading-snug">
-            עד היום השקעת המון לעומק,
+            עד היום, המשוואה בראש שלנו היא:
             <br />
-            וכמעט בכלל לא לרוחב.
+            יותר מקצועיות = יותר מטופלים
           </p>
         </div>
 
         <div className="space-y-6 text-lg leading-relaxed text-foreground/85">
           <p>
-            עשית הכשרות, צברת תעודות והתמקצעת בלי סוף, ובגלל זה העבודה שלך כל כך טובה. השינוי שקורה אצלך בחדר ברור לך, כמה טוב לאנשים שעובדים איתך, ובכל זאת זה לא מביא מספיק פניות.
+            עשית הכשרות, צברת תעודות והתמקצעת בלי סוף, ובגלל זה העבודה שלך כל כך טובה.
+            <br />
+            ברור לך איזה שינוי קורה אצלך בחדר וכמה טוב לאנשים שעובדים איתך, ובכל זאת משהו לא מתרומם וכל המקצועיות שלך לא מביאה מספיק פניות.
           </p>
           <p className="font-semibold text-foreground">
             כי עבודה מעולה שקורית מאחורי דלת סגורה לא מקבלת תהודה. וגם המטופלים הכי מרוצים לא תמיד ממליצים.
           </p>
-          <p>
-            ויש מחיר לזה שלא רואים אותך. לא רק ביומן. יש אנשים שצריכים בדיוק את מה שיש לך לתת, והם פשוט לא יודעים שהקליניקה שלך קיימת. כמו תרופה טובה, שאף אחד לא שמע עליה.
+          <p className="py-4 text-center text-3xl md:text-4xl font-display text-primary leading-snug" dir="rtl">
+            מקצועיות ≠ ביקוש
           </p>
           <p>
-            <span className="font-semibold text-primary">השקעה לרוחב היא בדיוק זה:</span> ליצור תהודה לעבודה שלך, כדי שיותר אנשים ישמעו עליך ויבינו את הערך שיש לך לתת.
+            <span className="font-semibold text-primary">מה שחסר לך זו ההשקעה לרוחב:</span> ליצור תהודה לעבודה שלך, שיותר אנשים ישמעו עליך, יבינו את הערך שיש לך לתת וירצו להגיע דווקא אליך.
+          </p>
+          <p>
+            ואני יודעת שזה יכול להרגיש כמו חידה: מסביבך מטפלים ומאמנים לא יותר טובים ממך מקבלים פניות והפניות, ואולי אפילו יש להם רשימת המתנה. איך הם עושים את זה, ומה הם יודעים שאני לא?
           </p>
         </div>
 
         <div className="mt-12 text-center space-y-6">
-          <p className="text-lg leading-relaxed text-foreground/85">
-            את זה פשוט לא מלמדים אותנו בלימודים ובהכשרות. ולכן זה מרגיש כמו חידה.
-          </p>
-          <p className="text-lg leading-relaxed text-foreground/85">
-            אני מטפלת בעצמי, ואני יודעת: שיווק טיפולי לא צועק "תראו אותי".
-          </p>
           <p className="text-2xl md:text-3xl font-display text-primary leading-snug">
-            הוא לוחש "אני רואה אותך".
+            היית רוצה לפתור סוף סוף את התעלומה?
           </p>
           <p className="text-lg leading-relaxed text-foreground/85">
-            בדיוק בשביל זה הכנתי לך אתגר חינמי של 5 ימים. קבוצת ווטסאפ סגורה, משימה קצרה כל יום, ו-2 שידורים חיים איתי, ממומחה שמכירים רק בתוך החדר, למומחה שגם בחוץ מכירים.
+            הכנתי לך אתגר ללא עלות, שבו אגלה לך את השלבים להפוך ממטפל שהוא מומחה בתוך החדר, לכזה שגם בחוץ מכירים בערך הגדול שהוא נותן ורוצים לעבוד דווקא איתו.
           </p>
-          <CtaButton label={CTA_LABEL} location="after_story" />
+          <p className="text-lg leading-relaxed text-foreground/85">
+            האתגר יתקיים בקבוצת ווטסאפ סגורה, עם תכנים מוקלטים, משימות קצרות ו-2 שידורי לייב איתי. בכל יום נלמד שלב נוסף בדרך להפוך למומחה מבוקש.
+          </p>
+          <CtaButton label="כן! אני רוצה להיות מומחה מבוקש" location="after_story" />
         </div>
       </section>
 
@@ -198,7 +194,7 @@ const ChallengeLanding = () => {
       <section className="bg-secondary/60">
         <div className="container mx-auto px-4 py-16 md:py-24 max-w-4xl">
           <div className="text-center"><p className="section-eyebrow">האתגר</p></div>
-          <h2 className="text-3xl md:text-4xl font-display text-primary text-center">5 ימים, צעד אחד בכל יום</h2>
+          <h2 className="text-3xl md:text-4xl font-display text-primary text-center">מה נגלה באתגר</h2>
           <span className="section-divider mb-10" />
           <ol className="space-y-4">
             {CHALLENGE_DAYS.map((d) => (
@@ -220,6 +216,10 @@ const ChallengeLanding = () => {
               </li>
             ))}
           </ol>
+          <h3 className="text-2xl md:text-4xl font-display text-primary text-center mt-12 leading-snug">
+            יותר אנשים מתאימים פונים אליך לטיפול,
+            <br className="hidden sm:block" /> כשהם בטוחים שהגיעו למקום הנכון.
+          </h3>
         </div>
       </section>
 
@@ -271,7 +271,7 @@ const ChallengeLanding = () => {
             ))}
           </div>
 
-          <p className="text-center text-muted-foreground mb-6">ומה אומרים בכירים בתחום על הדרך שלי:</p>
+          <p className="text-center text-muted-foreground mb-6">ומה אומרים אנשים בכירים בתחום הפסיכותרפיה:</p>
           <figure className="rounded-3xl border-2 border-primary/15 bg-card p-8 md:p-10 max-w-3xl mx-auto">
             <blockquote className="text-lg md:text-xl leading-relaxed text-foreground/85">
               "המדריך שכתבו ד"ר אריאל שפירא ואליענה שפירא, "על שפת הקליניקה", נותן מקום לשאלות שכל מטפל מכיר, ובתהליך כמו טיפולי מוליך את המעיין בו למפגש עם עצמי בעל ערך, הנותן מקום לעצמי המטפל המקצועי וחש בנוח במקום זה. מצאתי את המדריך רלוונטי לכל מטפל, ומצמיח את כולנו להיות אנשי מקצוע מקצועיים וטובים יותר."
@@ -286,6 +286,9 @@ const ChallengeLanding = () => {
 
       {/* Reassurance */}
       <section className="container mx-auto px-4 py-16 md:py-24 max-w-3xl text-center space-y-6">
+        <p className="text-lg leading-relaxed text-foreground/85">
+          לקחתי את הניסיון המצטבר שלי, יותר מעשור של עבודה כמטפלת רגשית, ואת מה שלמדתי ממטפלים שליוויתי בשנים האחרונות, וריכזתי באתגר עקרונות עומק שיעזרו לך להפוך למומחה מבוקש.
+        </p>
         <p className="text-xl md:text-2xl font-display text-primary leading-snug">
           וחשוב לי לומר לך: לא חסרה לך כריזמה, ולא צריך להשתמש בשיטות מניפולטיביות.
         </p>
@@ -335,24 +338,16 @@ const ChallengeLanding = () => {
           <div className="space-y-4 text-lg leading-relaxed text-foreground/85">
             <h2 className="text-3xl md:text-4xl font-display text-primary">קצת עליי</h2>
             <p className="font-semibold text-foreground">
-              היי, אני אליענה שפירא. מטפלת זוגית ויועצת חינוכית (M.A), ומלווה אנשי טיפול לקליניקה יציבה ומבוקשת.
+              היי, אני אליענה שפירא, מטפלת זוגית ויועצת חינוכית (M.A). בשנים האחרונות אני מנחה ומלווה מטפלים, יועצים ומאמנים לקליניקה מבוקשת ורווחית.
             </p>
             <p>
-              בבית הספר, כל רגע נכנסו לי לחדר: "אפשר לקבוע איתך?"
-              <br />
-              ואז יצאתי לעצמאות. והטלפון לא צלצל.
+              תמיד היה לי ברור שיום אחד תהיה לי קליניקה, אבל שנים זה הרגיש לי מסובך מדי. ראיתי גם מטפלים מעולים סביבי שמונעים מעצמם הגשמה, רק כי שיווק נראה להם אגרסיבי, חשוף או פשוט לא מתאים לאופי שלהם.
             </p>
             <p>
-              הייתי בטוחה שזה רק עניין של זמן. יש לי כל כך הרבה מה לתת, והאנשים פשוט לא הגיעו.
+              לפני כמה שנים הקמתי יחד עם בעלי, ד"ר אריאל שפירא, פסיכולוג קליני, את "על שפת הקליניקה": קהילה של אלפי מטפלים ומאמנים שרוצים קליניקה מלאה באופן שמתאים לערכים שלהם. <strong className="text-foreground">שיווק מודע</strong> מאפשר לנו לשדר את הערך והמומחיות שלנו בעולם מתוך הקשבה עמוקה למטופלים שלנו.
             </p>
             <p>
-              הבנתי שאני חייבת ללמוד שיווק. רק שכל מה שמצאתי היה אגרסיבי ומכירתי, ולא התחברתי לזה בכלל.
-            </p>
-            <p>
-              עם הזמן גיליתי שיש דרך אחרת. כזו שמתחילה מאותה מיומנות שעושה אותנו טובים בחדר: לראות את האדם שמולך.
-            </p>
-            <p>
-              לפני כמה שנים הקמתי עם בעלי, ד"ר אריאל שפירא, פסיכולוג קליני, את "על שפת הקליניקה": קהילה של אלפי אנשי טיפול. באתגר ריכזתי את מה שלמדתי בשנים האלה, יותר מעשור של עבודה כמטפלת, מהקליניקה שלי ומכל מי שליוויתי.
+              היום אני עוזרת למטפלים, יועצים ומאמנים להביא לידי ביטוי את המתנה המקצועית שלהם, באופן שמשקף את הידע והכישרון שלהם ומאפשר נתינה גדולה, תגמול משמח ותחושת משמעות.
             </p>
           </div>
         </div>
@@ -363,20 +358,16 @@ const ChallengeLanding = () => {
         <div className="container mx-auto px-4 py-16 md:py-24">
           <div className="max-w-lg mx-auto">
             <div className="text-center mb-8">
-              <h2 className="text-3xl md:text-4xl font-display text-primary mb-3">המומחיות שלך כבר שם.</h2>
-              <p className="text-lg text-foreground/80">באתגר נדאג שגם בחוץ יכירו אותה.</p>
+              <h2 className="text-3xl md:text-4xl font-display text-primary mb-3">רוצה להיות מומחה מבוקש?</h2>
+              <p className="text-lg text-foreground/80">מחכה לך באתגר!</p>
               <p className="text-sm text-muted-foreground mt-2">5 ימים · 20-24 בדצמבר · ווטסאפ + 2 שידורים חיים · חינם</p>
             </div>
             <div className="rounded-3xl bg-card p-6 md:p-8 shadow-[var(--shadow-elevated)] border border-border">
               <RegistrationForm source={source} />
             </div>
-            <div className="mt-10 text-center text-lg leading-relaxed text-foreground/80 space-y-1">
-              <p className="font-semibold text-primary">נ.ב.</p>
-              <p>אם קראת עד כאן, כנראה שמשהו פה מוכר לך.</p>
-              <p>לא צריך עוד הכשרה כדי שיגיעו אליך.</p>
-              <p>צריך דרך שגם בחוץ יכירו את מה שקורה אצלך בחדר.</p>
-              <p>נתראה בקבוצה?</p>
-            </div>
+            <p className="mt-10 text-center text-xl md:text-2xl font-display text-primary leading-snug">
+              הגיע הזמן שגם מחוץ לקליניקה יכירו את המומחיות שלך וירצו לפנות דווקא אליך!
+            </p>
           </div>
         </div>
       </section>

@@ -38,8 +38,8 @@ export const CHALLENGE_DAYS = [
   { num: "01", date: "ראשון 20.12", live: null, title: "מכירים אותך כמומחה", line: "המומחיות שלך, בתחום שאנשים באמת מחפשים." },
   { num: "02", date: "שני 21.12", live: null, title: "רוצים דווקא אותך", line: "מסר רלוונטי, שגורם לבחור דווקא בך." },
   { num: "03", date: "שלישי 22.12", live: "שידור חי, 9:00", title: "להיות מומחה מבוקש", line: "מפת הדרכים: איך יכירו ויעריכו אותך, גם מי שעוד לא מכיר אותך." },
-  { num: "04", date: "רביעי 23.12", live: "שידור חי, 9:00", title: "פניות מתאימות, באופן קבוע", line: "המנגנון לקליניקה יציבה." },
-  { num: "05", date: "חמישי 24.12", live: null, title: "לפרוס כנפיים", line: "תודעה של מומחה, לצמיחה מתמדת." },
+  { num: "04", date: "רביעי 23.12", live: "שידור חי, 9:00", title: "פניות מתאימות, באופן קבוע", line: "המנגנון לקליניקה יציבה ומבוקשת." },
+  { num: "05", date: "חמישי 24.12", live: null, title: "מסלול ההמראה", line: "תודעת מומחה לצמיחה מתמדת." },
 ];
 
 /** Records the page visit once per tab session (admin card: visits vs sign-ups). */
@@ -143,18 +143,11 @@ export function RegistrationForm({ source }: { source: string | null }) {
           </a>
         </Button>
         <div className="text-foreground/80 leading-relaxed pt-2">
-          <p className="font-semibold text-primary mb-1">כדאי לשמור ביומן כבר עכשיו:</p>
+          <p className="font-semibold text-primary mb-1">כדאי לשריין ביומן כבר עכשיו:</p>
           <p>ראשון 20.12 | יום 1 של האתגר</p>
           <p>שלישי 22.12, 9:00 | שידור חי ראשון</p>
           <p>רביעי 23.12, 9:00 | שידור חי שני</p>
         </div>
-        <p className="text-foreground/80 leading-relaxed">
-          ועד שנתחיל, שאלה קטנה לחשוב עליה:
-          <br />
-          כששואלים אותך במה העיסוק שלך, מה התשובה היום?
-          <br />
-          נעבוד עליה ביום הראשון.
-        </p>
       </div>
     );
   }
@@ -171,7 +164,7 @@ export function RegistrationForm({ source }: { source: string | null }) {
       </div>
       <label className="flex items-start gap-2.5 text-sm text-foreground/75 cursor-pointer pt-1">
         <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5" />
-        <span>כן, אשמח לקבל במייל את התזכורות לאתגר ולשידורים, וגם תכנים ועדכונים (אפשר להסיר בכל רגע)</span>
+        <span>כן, אשמח לקבל במייל את התזכורות לאתגר ולשידורים, וגם תכנים ועדכונים (אפשר להסיר בכל עת)</span>
       </label>
       {error && <p className="text-sm text-destructive font-medium" role="alert">{error}</p>}
       <Button
@@ -180,11 +173,9 @@ export function RegistrationForm({ source }: { source: string | null }) {
         disabled={status === "sending"}
         className="w-full bg-[#ff6f61] hover:bg-[#ff5a4d] text-white shadow-lg text-lg h-auto py-4 whitespace-normal"
       >
-        {status === "sending" ? <Loader2 className="w-5 h-5 animate-spin" /> : CTA_LABEL}
+        {status === "sending" ? <Loader2 className="w-5 h-5 animate-spin" /> : "כן, צרפי אותי לאתגר!"}
       </Button>
-      <p className="text-xs text-center text-muted-foreground">
-        חינם, בלי כרטיס אשראי. ואם זה לא מתאים, יוצאים מהקבוצה בלחיצה.
-      </p>
+      <p className="text-xs text-center text-muted-foreground">האתגר ללא עלות</p>
     </form>
   );
 }
