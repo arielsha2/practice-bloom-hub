@@ -31,19 +31,22 @@ export default async (req) => {
     'User-Agent': 'TherapyKeys Webinar (https://therapykeys.co.il)',
   };
 
-  // 1) Create or update the subscriber
+  // 1) Create or update the subscriber, adding them to the webinar segment in the same call
+  //    (joining the segment is what triggers the Flodesk workflow)
   const r1 = await fetch(`${API}/subscribers`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ email, first_name: first, last_name: rest.join(' ') || undefined }),
+    body: JSON.stringify({ email, first_name: first, last_name: rest.join(' ') || undefined, segment_ids: [segment] }),
   });
   if (!r1.ok) {
     console.error('flodesk subscriber failed', r1.status, await r1.text());
     return json({ error: 'flodesk_failed' }, 502);
   }
+  const sub = await r1.json().catch(() => ({}));
+  if ((sub.segments || []).some(s => s && s.id === segment)) return json({ ok: true });
 
-  // 2) Add them to the webinar segment (this is what triggers the Flodesk workflow)
-  const r2 = await fetch(`${API}/subscribers/${encodeURIComponent(email)}/segments`, {
+  // 2) Fallback: add them to the segment by subscriber id
+  const r2 = await fetch(`${API}/subscribers/${encodeURIComponent(sub.id || email)}/segments`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ segment_ids: [segment] }),
