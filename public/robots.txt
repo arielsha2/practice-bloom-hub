@@ -19,5 +19,6 @@ Disallow: /admin/
 Disallow: /admin-insights
 Disallow: /media-library
 Disallow: /mentor/website-builder
+Disallow: /downloads/
 
 Sitemap: https://therapykeys.co.il/sitemap.xml
