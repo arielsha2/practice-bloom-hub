@@ -473,7 +473,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
       });
       if (!res.ok) throw new Error('bad status ' + res.status);
       track('webinar_registered', { webinar: WEBINAR_KEY, source });
-      try { window.fbq && fbq('track', 'Lead', { content_name: WEBINAR_KEY }); } catch (_) {}
+      try { sessionStorage.setItem('webinar_lead_pending', WEBINAR_KEY); } catch (_) {} // Lead is sent from the thank-you page
       try { localStorage.setItem('webinar_registered:' + WEBINAR_KEY, '1'); } catch (_) {}
       setTimeout(() => { location.href = THANK_YOU_URL + (source !== 'direct' ? '?src=' + encodeURIComponent(source) : ''); }, 350);
     } catch (_) {
