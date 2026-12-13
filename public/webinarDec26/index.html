@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>איך ליצור קליניקה יציבה ומבוקשת - הדרכה חיה עם אליענה שפירא</title>
 <meta name="claude:search" content="דף הרשמה בעברית להדרכה חיה בזום למטפלים, מאמנים ויועצים. הגולש ממלא שם ומייל בטופס בראש הדף ונרשם. עיצוב בגווני בורדו, פחם וחול, עם המלצות ותמונה של המנחה." />
-<meta name="description" content="הדרכה חיה וללא עלות למטפלים, מאמנים ויועצים: איך ליצור קליניקה יציבה ומבוקשת, בלי שיווק פרובוקטיבי ובלי לוותר על העומק המקצועי. יום שלישי 15.12, 20:30 בזום." />
+<meta name="description" content="הדרכת Live, ללא עלות, למטפלים, מאמנים ויועצים: איך ליצור קליניקה יציבה ומבוקשת, בלי שיווק פרובוקטיבי ובלי לוותר על העומק המקצועי. יום שלישי 15.12, 20:30 בזום." />
 <link rel="canonical" href="https://therapykeys.co.il/webinarDec26" />
 <meta property="og:title" content="איך ליצור קליניקה יציבה ומבוקשת - הדרכה חיה עם אליענה שפירא" />
-<meta property="og:description" content="הדרכה חיה וללא עלות למטפלים, מאמנים ויועצים. יום שלישי 15.12, 20:30 בזום." />
+<meta property="og:description" content="הדרכת Live, ללא עלות, למטפלים, מאמנים ויועצים. יום שלישי 15.12, 20:30 בזום." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://therapykeys.co.il/webinardec26/" />
 <meta property="og:image" content="https://therapykeys.co.il/og-webinar-dec26.jpg" />
@@ -98,6 +98,35 @@ section{position:relative;overflow:hidden}
 .btn:focus-visible{outline:3px solid var(--terracotta);outline-offset:3px}
 .btn[disabled]{opacity:.7;cursor:wait;transform:none}
 
+/* hero (light, in the spirit of the references: cream, big burgundy title, photo in a soft arch) */
+.hero-light{background:radial-gradient(ellipse at 15% 20%,hsl(19 45% 55% / .14),transparent 55%),radial-gradient(ellipse at 90% 90%,hsl(337 74% 17% / .06),transparent 50%),var(--bg);color:var(--fg)}
+.hl-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);grid-template-areas:"head photo" "rest photo";grid-template-rows:auto 1fr;column-gap:clamp(32px,5vw,72px);align-items:start;padding:clamp(40px,6vw,80px) 20px clamp(48px,7vw,88px)}
+.hl-head{grid-area:head;align-self:end}
+.hl-rest{grid-area:rest}
+.hl-photo{grid-area:photo;align-self:center}
+.hero-light .eyebrow{font-size:16px;letter-spacing:.04em;color:var(--accent)}
+.hero-light h1{font-size:clamp(40px,6vw,68px);line-height:1.12;color:var(--primary);margin-bottom:22px;text-wrap:balance}
+.hero-light .sub{font-size:clamp(20px,2.1vw,24px);line-height:1.6;color:hsl(15 11% 11% / .82);margin-bottom:26px;max-width:30em}
+.hero-light .sub mark{background:linear-gradient(transparent 58%,hsl(19 45% 55% / .3) 58%);color:var(--primary);font-weight:700;padding:0 2px}
+.hl-when{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:700 clamp(18px,1.9vw,21px)/1.4 "Miriam Libre",sans-serif;color:var(--primary);padding-top:18px;border-top:1px solid hsl(337 74% 17% / .18);max-width:30em}
+.hl-when svg{width:24px;height:24px;color:var(--accent);flex:none}
+.hl-when span{font:400 16px/1.4 Assistant,sans-serif;color:var(--muted)}
+.hl-cta{margin-top:26px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.timer{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--muted)}
+.timer .t{display:inline-flex;gap:6px;direction:rtl}
+.timer .u{display:inline-flex;align-items:baseline;gap:3px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:2px 8px}
+.timer .u b{font:700 16px "Miriam Libre",sans-serif;color:var(--primary);font-variant-numeric:tabular-nums}
+.timer .u i{font-style:normal;font-size:12px;color:var(--muted)}
+.arch{position:relative;max-width:340px;margin:0 auto}
+.arch::before{content:"";position:absolute;inset:6% -7% -4% 7%;border-radius:220px 220px 32px 32px;background:hsl(19 45% 55% / .35)}
+.arch img{position:relative;display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:220px 220px 32px 32px;box-shadow:var(--shadow-elevated)}
+.hl-name{text-align:center;margin-top:20px}
+.hl-name b{display:block;font:700 22px "Miriam Libre",sans-serif;color:var(--primary)}
+.hl-name span{display:block;font-size:16px;color:var(--muted);margin-top:2px}
+.form-band{background:hsl(35 30% 92% / .6);padding:clamp(40px,6vw,64px) 0;scroll-margin-top:8px}
+.form-band .card-form{max-width:540px;margin:0 auto}
+.form-wrap{position:relative;z-index:1}
+
 /* top bar */
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:20px;position:relative;z-index:2}
 .top .name{font:700 18px "Miriam Libre",sans-serif;color:hsl(38 44% 96% / .9)}
@@ -185,6 +214,12 @@ section{position:relative;overflow:hidden}
 footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
 
 @media (max-width:900px){
+  .hl-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "photo" "rest";grid-template-rows:auto;row-gap:24px}
+  .arch{max-width:230px}
+  .hl-name b{font-size:19px}
+  .hl-name span{font-size:15px}
+  .hl-cta{align-items:stretch}
+  .timer{justify-content:center}
   .hero-grid,.about,.fit{grid-template-columns:minmax(0,1fr)}
   .card-form::after{transform:translate(-8px,8px)}
   .portrait{max-width:300px}
@@ -193,6 +228,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   body{font-size:17px}
   .topics,.tgrid{grid-template-columns:minmax(0,1fr)}
   .top a{display:none}
+  .timer{flex-direction:column;gap:6px;width:100%}
   .btn{width:100%;padding:16px 20px}
 }
 /* motion: fade-in on scroll, check marks drawing, button pulse, card tilt */
@@ -218,45 +254,52 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   <symbol id="i-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></symbol>
 </svg>
 
-<!-- 1. HERO -->
-<section class="band-charcoal grain hero">
-  <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span><span class="w1"></span><span class="w2"></span></div>
-  <div class="wrap top">
-    <span class="name">אליענה שפירא</span>
-    <a href="#register" data-cta="top_bar">להרשמה להדרכה</a>
-  </div>
-  <div class="wrap hero-grid">
-    <div>
-      <p class="eyebrow">הדרכה חיה וללא עלות | למטפלים, מאמנים ויועצים</p>
+<!-- 1. HERO (light, with the photo) -->
+<section class="hero-light">
+  <div class="wrap hl-grid">
+    <div class="hl-head">
+      <p class="eyebrow">הדרכת Live, ללא עלות | למטפלים, מאמנים ויועצים</p>
       <h1>איך ליצור קליניקה יציבה ומבוקשת</h1>
-      <p class="sub">יותר מטופלים מתאימים, יותר הכרה מקצועית, והכנסה שמשקפת סוף סוף את רמת המומחיות שלך.</p>
-      <div class="when">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>
-        <div>
-          <strong>יום שלישי, 15.12 | 20:30</strong>
-          <span>שעה וחצי בזום, כולל זמן לשאלות - אני נשארת עד הסוף :)</span>
-        </div>
+      <p class="sub">יותר מטופלים מתאימים, יותר הכרה מקצועית, <mark>והכנסה שמשקפת סוף סוף את רמת המומחיות שלך.</mark></p>
+    </div>
+    <div class="hl-rest">
+      <div class="hl-when">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>
+        יום שלישי, 15.12 | 20:30 <span>שעה וחצי בזום, כולל זמן לשאלות</span>
+      </div>
+      <div class="hl-cta">
+        <a class="btn btn-pulse" href="#register" data-cta="hero">כן, רוצה להשתתף בהדרכה!</a>
+        <p class="timer" id="timer" hidden></p>
       </div>
     </div>
-
-    <div class="card-form" id="register">
-      <h2>שמירת מקום בהדרכה</h2>
-      <p class="lead">יום שלישי 15.12, 20:30, בזום</p>
-      <form id="reg" novalidate>
-        <div class="field">
-          <label for="f-name">שם <b>*</b></label>
-          <input id="f-name" name="name" autocomplete="name" required />
-        </div>
-        <div class="field">
-          <label for="f-email">מייל <b>*</b></label>
-          <input id="f-email" name="email" type="email" dir="ltr" style="text-align:right" autocomplete="email" required />
-        </div>
-        <p class="err" id="err" role="alert"></p>
-        <button class="btn btn-pulse" type="submit" id="submit">כן, רוצה להשתתף בהדרכה!</button>
-        <p class="fine">ללא עלות. הקישור לזום יישלח במייל.</p>
-        <p class="note" id="note"></p>
-      </form>
+    <div class="hl-photo">
+      <div class="arch"><img src="/webinarDec26/eliana-green.webp" alt="אליענה שפירא" width="1199" height="1312" fetchpriority="high" /></div>
+      <p class="hl-name"><b>אליענה שפירא, M.A</b><span>מטפלת זוגית ויועצת חינוכית · מלווה מטפלים בבניית קליניקה מבוקשת</span></p>
     </div>
+  </div>
+</section>
+
+<!-- 1b. REGISTRATION -->
+<section class="form-band" id="register-band">
+  <div class="wrap form-wrap">
+      <div class="card-form" id="register">
+        <h2>שמירת מקום בהדרכה</h2>
+        <p class="lead">יום שלישי 15.12, 20:30, בזום</p>
+        <form id="reg" novalidate>
+          <div class="field">
+            <label for="f-name">שם <b>*</b></label>
+            <input id="f-name" name="name" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="f-email">מייל <b>*</b></label>
+            <input id="f-email" name="email" type="email" dir="ltr" style="text-align:right" autocomplete="email" required />
+          </div>
+          <p class="err" id="err" role="alert"></p>
+          <button class="btn btn-pulse" type="submit" id="submit">כן, רוצה להשתתף בהדרכה!</button>
+          <p class="fine">ללא עלות. הקישור לזום יישלח במייל.</p>
+          <p class="note" id="note"></p>
+        </form>
+      </div>
   </div>
 </section>
 
@@ -304,7 +347,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
 <!-- 5. ABOUT -->
 <section class="pad">
   <div class="wrap mid about">
-    <div class="portrait"><img src="/assets/eliana-about-Bw6vBfEV.webp" alt="אליענה שפירא" loading="lazy" /></div>
+    <div class="portrait"><img src="/webinarDec26/eliana-portrait.jpg" alt="אליענה שפירא" loading="lazy" style="object-position:50% 20%" /></div>
     <div class="txt">
       <h2>נעים להכיר, אני אליענה שפירא</h2>
       <p class="role">מטפלת זוגית ויועצת חינוכית (M.A). בשנים האחרונות אני מלווה מטפלים, יועצים ומאמנים בבניית קליניקה מבוקשת ורווחית.</p>
@@ -381,6 +424,21 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   document.getElementById('fit-yes').innerHTML = fitYes.map(t => li(t, 'check')).join('');
   document.getElementById('fit-no').innerHTML = fitNo.map(t => li(t, 'x')).join('');
   document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // ---- Small countdown under the hero button ----
+  const START = new Date('2026-12-15T20:30:00+02:00').getTime();
+  const timer = document.getElementById('timer');
+  const pad = n => String(n).padStart(2, '0');
+  const tick = () => {
+    const left = START - Date.now();
+    if (left <= -2 * 3600e3) { timer.hidden = true; return; }
+    timer.hidden = false;
+    if (left <= 0) { timer.textContent = 'ההדרכה מתקיימת עכשיו'; return; }
+    const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1e3) % 60;
+    const u = (v, l) => '<span class="u"><b>' + pad(v) + '</b><i>' + l + '</i></span>';
+    timer.innerHTML = 'ההדרכה מתחילה בעוד <span class="t">' + (d ? u(d, 'ימים') : '') + u(h, 'שעות') + u(m, 'דקות') + u(s, 'שניות') + '</span>';
+  };
+  tick(); setInterval(tick, 1000);
 
   // ---- Motion (skipped when the device asks for reduced motion) ----
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
