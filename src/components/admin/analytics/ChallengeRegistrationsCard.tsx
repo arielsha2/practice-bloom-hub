@@ -26,7 +26,19 @@ interface ViewRow {
   already_registered?: boolean;
 }
 
-const GROUP_ORDER: SourceGroup[] = ["site", "community", "lecture", "whatsapp", "fbgroup", "paid", "referral", "direct", "other"];
+const GROUP_ORDER: SourceGroup[] = ["site", "community", "lecture", "whatsapp", "fbgroup", "facebook", "email", "paid", "referral", "direct", "other"];
+
+// Webinars reuse the challenge tables (challenge_registrations / challenge_page_views),
+// keyed by the webinar key set in the webinar page (public/webinarDec26/index.html, WEBINAR_KEY).
+export const WEBINAR_ROUNDS = [{ key: "clinic-webinar-2026-12-15", label: "הדרכה 15.12.2026" }];
+
+interface Round { key: string; label: string }
+interface Props {
+  rounds?: Round[];
+  title?: string;
+  /** File name prefix of the Excel download. */
+  csvName?: string;
+}
 
 function toCsv(rows: RegistrationRow[]): string {
   const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
@@ -46,12 +58,16 @@ function toCsv(rows: RegistrationRow[]): string {
   return "﻿" + [header.map(esc).join(","), ...lines].join("\r\n");
 }
 
-export function ChallengeRegistrationsCard() {
+export function ChallengeRegistrationsCard({
+  rounds = CHALLENGE_ROUNDS,
+  title = "נרשמים לאתגר, לפי מקור",
+  csvName = "challenge-registrations",
+}: Props = {}) {
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<RegistrationRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [views, setViews] = useState<ViewRow[]>([]);
-  const [round, setRound] = useState(CHALLENGE_KEY);
+  const [round, setRound] = useState(rounds === CHALLENGE_ROUNDS ? CHALLENGE_KEY : rounds[0].key);
 
   useEffect(() => {
     void load();
@@ -84,7 +100,7 @@ export function ChallengeRegistrationsCard() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `challenge-registrations-${round.replace("anonymous-to-expert-", "")}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${csvName}-${round.replace("anonymous-to-expert-", "").replace("clinic-webinar-", "")}-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -171,10 +187,10 @@ export function ChallengeRegistrationsCard() {
       <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
         <CardTitle className="flex items-center gap-2">
           <Trophy className="w-5 h-5 text-primary" />
-          נרשמים לאתגר, לפי מקור
+          {title}
         </CardTitle>
         <div className="flex gap-1">
-          {CHALLENGE_ROUNDS.map((r) => (
+          {rounds.map((r) => (
             <Button key={r.key} variant={r.key === round ? "default" : "outline"} size="sm" onClick={() => setRound(r.key)}>
               {r.label}
             </Button>
@@ -190,7 +206,7 @@ export function ChallengeRegistrationsCard() {
       <CardContent>
         {error ? (
           <p className="text-sm text-destructive">שגיאה: {error}</p>
-        ) : total === 0 ? (
+        ) : total === 0 && views.length === 0 ? (
           <p className="text-sm text-muted-foreground">עדיין אין נרשמים.</p>
         ) : (
           <div className="space-y-6">

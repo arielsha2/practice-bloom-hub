@@ -23,7 +23,7 @@ import { DiagnosisLeadScoreCard } from '@/components/mentor/DiagnosisLeadScoreCa
 import { DiagnosisFeedbackCard } from '@/components/mentor/DiagnosisFeedbackCard';
 import { BusinessFunnelOverview } from '@/components/admin/analytics/BusinessFunnelOverview';
 import { PaymentIssuesCard } from '@/components/admin/analytics/PaymentIssuesCard';
-import { ChallengeRegistrationsCard } from '@/components/admin/analytics/ChallengeRegistrationsCard';
+import { ChallengeRegistrationsCard, WEBINAR_ROUNDS } from '@/components/admin/analytics/ChallengeRegistrationsCard';
 import { CardFunnelCard } from '@/components/admin/analytics/CardFunnelCard';
 import { CardSummaryCard } from '@/components/admin/analytics/CardSummaryCard';
 import { MirrorFeedbackCard } from '@/components/admin/analytics/MirrorFeedbackCard';
@@ -77,6 +77,8 @@ export default function AdminAnalytics() {
               <PaymentIssuesCard />
 
               <ChallengeRegistrationsCard />
+
+              <ChallengeRegistrationsCard rounds={WEBINAR_ROUNDS} title="נרשמים להדרכה, לפי מקור" csvName="webinar-registrations" />
 
               <CardSummaryCard />
               <ExpertsLeadsCard />

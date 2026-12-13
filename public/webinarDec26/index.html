@@ -527,11 +527,60 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
     setTimeout(() => { try { document.getElementById('f-name').focus({ preventScroll: true }); } catch (_) {} }, 500);
   }));
 
-  // Traffic source, same logic as the challenge page (?src= or utm_*)
+  // Traffic source, same logic as the challenge page (src/lib/challengeSource.ts):
+  //   ?src=wa-x / fbg-x / fb / email ...   kept as is
+  //   ?utm_source=facebook&utm_medium=paid&utm_campaign=x  -> "paid:facebook:x"
+  //   no parameter but came from another site               -> "ref:<host>"
+  //   nothing                                               -> null ("direct")
+  // The first source seen in a tab wins.
   const qs = new URLSearchParams(location.search);
   const clean = v => (v || '').trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9_.\-:]/g, '').slice(0, 60);
-  const source = clean(qs.get('src')) || clean(qs.get('utm_source')) || 'direct';
+  const PAID = ['paid', 'cpc', 'ppc', 'paid_social', 'paidsocial', 'ads', 'ad'];
+  const fromUrl = () => {
+    const src = clean(qs.get('src'));
+    if (src) return src;
+    const us = clean(qs.get('utm_source'));
+    if (us) {
+      const base = PAID.includes(clean(qs.get('utm_medium'))) ? 'paid:' + us : us;
+      const camp = clean(qs.get('utm_campaign'));
+      return camp ? base + ':' + camp : base;
+    }
+    try {
+      if (document.referrer) {
+        const host = new URL(document.referrer).hostname.replace(/^www\./, '');
+        if (host && host !== location.hostname.replace(/^www\./, '')) return 'ref:' + host;
+      }
+    } catch (_) {}
+    return null;
+  };
+  let sourceRaw = null;
+  try { sourceRaw = sessionStorage.getItem('webinar_source:' + WEBINAR_KEY); } catch (_) {}
+  if (!sourceRaw) {
+    sourceRaw = fromUrl();
+    if (sourceRaw) try { sessionStorage.setItem('webinar_source:' + WEBINAR_KEY, sourceRaw); } catch (_) {}
+  }
+  const source = sourceRaw || 'direct';
   track('webinar_view', { webinar: WEBINAR_KEY, source });
+
+  // Visits and sign-ups per source for the admin dashboard ("נרשמים להדרכה, לפי מקור").
+  // Same tables as the challenge, keyed by WEBINAR_KEY. Public (anon) key: insert-only for visitors.
+  const SB_URL = 'https://umtqmhzzxbfvokbiwsmr.supabase.co';
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtdHFtaHp6eGJmdm9rYml3c21yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY2NjI5ODIsImV4cCI6MjA4MjIzODk4Mn0.lVF-CCkqp0VlTjCmXbVKhYIjBrp9y7_hWacMHk7AxCE';
+  const sbInsert = (table, row) => fetch(SB_URL + '/rest/v1/' + table, {
+    method: 'POST',
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify(row), keepalive: true
+  });
+  const registeredHere = () => { try { return localStorage.getItem('webinar_registered:' + WEBINAR_KEY) === '1'; } catch (_) { return false; } };
+  if (window.IS_LIVE) {
+    let visitorId = null, firstInTab = true;
+    try {
+      visitorId = localStorage.getItem('challenge_visitor_id');
+      if (!visitorId) { visitorId = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)); localStorage.setItem('challenge_visitor_id', visitorId); }
+    } catch (_) { visitorId = Math.random().toString(36).slice(2) + Date.now().toString(36); }
+    try { firstInTab = !sessionStorage.getItem('webinar_view_logged:' + WEBINAR_KEY); sessionStorage.setItem('webinar_view_logged:' + WEBINAR_KEY, '1'); } catch (_) {}
+    if (firstInTab) sbInsert('challenge_page_views', { challenge_key: WEBINAR_KEY, source: sourceRaw, visitor_id: visitorId, already_registered: registeredHere() }).catch(() => {});
+  }
 
   // ---- Form ----
   const form = document.getElementById('reg');
@@ -569,6 +618,11 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
         body: JSON.stringify({ name, email, source })
       });
       if (!res.ok) throw new Error('bad status ' + res.status);
+      // Record the sign-up for the dashboard; never blocks the redirect for long (a repeat email just fails as a duplicate).
+      await Promise.race([
+        sbInsert('challenge_registrations', { challenge_key: WEBINAR_KEY, full_name: name.slice(0, 120), email, phone: null, source: sourceRaw }).catch(() => {}),
+        new Promise(r => setTimeout(r, 1500))
+      ]);
       track('webinar_registered', { webinar: WEBINAR_KEY, source });
       try { sessionStorage.setItem('webinar_lead_pending', WEBINAR_KEY); } catch (_) {} // Lead is sent from the thank-you page
       try { localStorage.setItem('webinar_registered:' + WEBINAR_KEY, '1'); } catch (_) {}

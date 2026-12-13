@@ -117,7 +117,10 @@ export function isRegistered(challengeKey: string): boolean {
 // Organic shares use ?src=wa-<group> (WhatsApp) or ?src=fbg-<group> (Facebook
 // groups); only latin letters, digits and "-" survive clean(), so Hebrew
 // names in ?src are dropped.
-export type SourceGroup = "site" | "community" | "lecture" | "whatsapp" | "fbgroup" | "paid" | "referral" | "direct" | "other";
+// Also: ?src=email[-x] (newsletters / Flodesk), ?src=fb[-x] (an organic Facebook
+// post or profile), ?src=whatsapp[-x].
+export type SourceGroup =
+  | "site" | "community" | "lecture" | "whatsapp" | "fbgroup" | "facebook" | "email" | "paid" | "referral" | "direct" | "other";
 
 export const SOURCE_GROUP_LABELS: Record<SourceGroup, string> = {
   site: "מהאתר",
@@ -125,6 +128,8 @@ export const SOURCE_GROUP_LABELS: Record<SourceGroup, string> = {
   lecture: "מתנת ההרצאה",
   whatsapp: "קבוצות ווטסאפ",
   fbgroup: "קבוצות פייסבוק",
+  facebook: "פייסבוק (פוסט אורגני)",
+  email: "מיילים (ניוזלטר)",
   paid: "פרסום ממומן",
   referral: "הפניה מאתר אחר",
   direct: "ישיר (בלי מקור)",
@@ -136,9 +141,18 @@ export function sourceGroup(source: string | null): SourceGroup {
   if (source === "site") return "site";
   if (source === "community") return "community";
   if (source.startsWith("lecture")) return "lecture";
-  if (source === "wa" || source.startsWith("wa-")) return "whatsapp";
+  if (source === "wa" || source.startsWith("wa-") || source.startsWith("whatsapp")) return "whatsapp";
   if (source === "fbg" || source.startsWith("fbg-")) return "fbgroup";
   if (source.startsWith("paid:")) return "paid";
-  if (source.startsWith("ref:")) return "referral";
+  if (/^(email|mail|newsletter|flodesk)([-:_.]|$)/.test(source)) return "email";
+  if (/^(fb|facebook)([-:_.]|$)/.test(source)) return "facebook";
+  if (source.startsWith("ref:")) {
+    // In-app browsers often send only a referrer: still credit the channel.
+    const host = source.slice(4);
+    if (/(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(host)) return "facebook";
+    if (/(^|\.)(mail\.google\.com|outlook\.(live|office)\.com|mail\.yahoo\.com)$/.test(host)) return "email";
+    if (/(^|\.)whatsapp\.com$/.test(host)) return "whatsapp";
+    return "referral";
+  }
   return "other";
 }
