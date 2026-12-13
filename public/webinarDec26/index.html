@@ -107,14 +107,15 @@ section{position:relative;overflow:hidden}
 .hero-light .eyebrow{font-size:16px;letter-spacing:.04em;color:var(--accent)}
 .hero-light h1{font-size:clamp(40px,6vw,68px);line-height:1.12;color:var(--primary);margin-bottom:22px;text-wrap:balance}
 .hero-light .sub{font-size:clamp(20px,2.1vw,24px);line-height:1.6;color:hsl(15 11% 11% / .82);margin-bottom:26px;max-width:30em}
-.hero-light .sub mark{background:linear-gradient(transparent 58%,hsl(19 45% 55% / .3) 58%);color:var(--primary);font-weight:700;padding:0 2px}
+.hero-light .sub mark{display:inline-block;margin-top:4px;background:linear-gradient(transparent 58%,hsl(19 45% 55% / .3) 58%);color:var(--primary);font-weight:700;padding:0 2px}
 .hl-when{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:700 clamp(18px,1.9vw,21px)/1.4 "Miriam Libre",sans-serif;color:var(--primary);padding-top:18px;border-top:1px solid hsl(337 74% 17% / .18);max-width:30em}
 .hl-when svg{width:24px;height:24px;color:var(--accent);flex:none}
 .hl-when span{font:400 16px/1.4 Assistant,sans-serif;color:var(--muted)}
-.hl-cta{margin-top:26px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.timer{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--muted)}
-.timer .t{display:inline-flex;gap:6px;direction:rtl}
-.timer .u{display:inline-flex;align-items:baseline;gap:3px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:2px 8px}
+.hl-cta{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:20px;max-width:30em}
+.hl-cta .btn{min-width:min(100%,360px)}
+.timer{display:inline-flex;flex-direction:column;align-items:center;gap:10px;font-size:15px;color:var(--muted)}
+.timer .t{display:inline-flex;gap:10px;direction:rtl}
+.timer .u{display:inline-flex;align-items:baseline;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5px 12px}
 .timer .u b{font:700 16px "Miriam Libre",sans-serif;color:var(--primary);font-variant-numeric:tabular-nums}
 .timer .u i{font-style:normal;font-size:12px;color:var(--muted)}
 .arch{position:relative;max-width:340px;margin:0 auto}
@@ -124,7 +125,15 @@ section{position:relative;overflow:hidden}
 .hl-name b{display:block;font:700 22px "Miriam Libre",sans-serif;color:var(--primary)}
 .hl-name span{display:block;font-size:16px;color:var(--muted);margin-top:2px}
 .form-band{background:hsl(35 30% 92% / .6);padding:clamp(40px,6vw,64px) 0;scroll-margin-top:8px}
-.form-band .card-form{max-width:540px;margin:0 auto}
+.form-band .card-form{max-width:980px;margin:0 auto;padding:clamp(22px,3vw,32px) clamp(20px,3vw,36px)}
+.form-band .card-form h2{text-align:center;margin-bottom:4px}
+.form-band .card-form .lead{text-align:center;margin-bottom:18px}
+.reg-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.reg-row .field{margin:0}
+.reg-row .field label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.reg-row .field input{border-radius:999px;padding:0 20px}
+.reg-row .btn{width:auto;margin:0;white-space:nowrap;border-radius:999px;padding:14px 28px}
+.form-band .err{text-align:center}
 .form-wrap{position:relative;z-index:1}
 
 /* top bar */
@@ -166,8 +175,17 @@ section{position:relative;overflow:hidden}
 /* what we'll cover */
 .intro{font-size:19px;line-height:1.8;color:hsl(15 11% 11% / .85);text-align:center;max-width:42em;margin:0 auto 36px}
 .intro strong{color:var(--primary)}
-.topics{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.topics li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:16px 2px 16px 2px;padding:20px 22px;box-shadow:var(--shadow-soft);font-size:18px;line-height:1.6}
+.topics{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:820px}
+.topics li{display:flex;gap:18px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:16px 2px 16px 2px;padding:20px 22px;box-shadow:var(--shadow-soft);font-size:18px;line-height:1.6;text-wrap:pretty}
+.topics .ln{display:block}
+.tic{flex:none;width:44px;height:44px;border-radius:50%;background:hsl(19 45% 55% / .14);display:flex;align-items:center;justify-content:center}
+.tic svg{width:22px;height:22px;color:var(--accent)}
+.cover-h{font-size:clamp(30px,4.4vw,46px);line-height:1.25;color:var(--primary);text-align:center;text-wrap:balance}
+.cover-h em{display:block;font-style:normal;color:var(--accent)}
+.cover-sub{text-align:center;font:700 clamp(18px,2vw,22px)/1.5 "Miriam Libre",sans-serif;color:var(--accent);margin-top:14px}
+.lang{max-width:46em;margin:0 auto 36px;text-align:center;font-size:clamp(19px,2vw,21px);line-height:1.85;color:hsl(15 11% 11% / .85);text-wrap:pretty}
+.lang strong{color:var(--primary)}
+.topics-lead{text-align:center;font:700 20px "Miriam Libre",sans-serif;color:var(--primary);margin-bottom:18px}
 .ic{flex:none;width:22px;height:22px;margin-top:4px;color:var(--terracotta)}
 .highlight{margin-top:40px;border-radius:28px;background:var(--primary);color:var(--on-primary);padding:clamp(26px,4vw,44px);position:relative;overflow:hidden}
 .highlight .tag{display:inline-block;font:700 14px "Miriam Libre",sans-serif;color:var(--terracotta);margin-bottom:10px}
@@ -218,7 +236,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   .arch{max-width:230px}
   .hl-name b{font-size:19px}
   .hl-name span{font-size:15px}
-  .hl-cta{align-items:stretch}
+  .hl-cta{align-items:stretch;max-width:none}
   .timer{justify-content:center}
   .hero-grid,.about,.fit{grid-template-columns:minmax(0,1fr)}
   .card-form::after{transform:translate(-8px,8px)}
@@ -227,6 +245,9 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
 @media (max-width:640px){
   body{font-size:17px}
   .topics,.tgrid{grid-template-columns:minmax(0,1fr)}
+  .topics .ln{display:inline}
+  .reg-row{grid-template-columns:minmax(0,1fr)}
+  .reg-row .btn{width:100%}
   .top a{display:none}
   .timer{flex-direction:column;gap:6px;width:100%}
   .btn{width:100%;padding:16px 20px}
@@ -249,6 +270,12 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
 
 <!-- inline icons -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="t-income" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="t-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+  <symbol id="t-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="t-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="t-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></symbol>
+  <symbol id="t-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.8z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></symbol>
@@ -260,7 +287,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
     <div class="hl-head">
       <p class="eyebrow">הדרכת Live, ללא עלות | למטפלים, מאמנים ויועצים</p>
       <h1>איך ליצור קליניקה יציבה ומבוקשת</h1>
-      <p class="sub">יותר מטופלים מתאימים, יותר הכרה מקצועית, <mark>והכנסה שמשקפת סוף סוף את רמת המומחיות שלך.</mark></p>
+      <p class="sub">יותר מטופלים מתאימים, יותר הכרה מקצועית,<br /><mark>והכנסה שמשקפת סוף סוף את רמת המומחיות שלך.</mark></p>
     </div>
     <div class="hl-rest">
       <div class="hl-when">
@@ -274,32 +301,8 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
     </div>
     <div class="hl-photo">
       <div class="arch"><img src="/webinarDec26/eliana-green.webp" alt="אליענה שפירא" width="1199" height="1312" fetchpriority="high" /></div>
-      <p class="hl-name"><b>אליענה שפירא, M.A</b><span>מטפלת זוגית ויועצת חינוכית · מלווה מטפלים בבניית קליניקה מבוקשת</span></p>
+      <p class="hl-name"><b>אליענה שפירא, M.A</b><span>מטפלת זוגית · מלווה מטפלים בבניית קליניקה מבוקשת</span></p>
     </div>
-  </div>
-</section>
-
-<!-- 1b. REGISTRATION -->
-<section class="form-band" id="register-band">
-  <div class="wrap form-wrap">
-      <div class="card-form" id="register">
-        <h2>שמירת מקום בהדרכה</h2>
-        <p class="lead">יום שלישי 15.12, 20:30, בזום</p>
-        <form id="reg" novalidate>
-          <div class="field">
-            <label for="f-name">שם <b>*</b></label>
-            <input id="f-name" name="name" autocomplete="name" required />
-          </div>
-          <div class="field">
-            <label for="f-email">מייל <b>*</b></label>
-            <input id="f-email" name="email" type="email" dir="ltr" style="text-align:right" autocomplete="email" required />
-          </div>
-          <p class="err" id="err" role="alert"></p>
-          <button class="btn btn-pulse" type="submit" id="submit">כן, רוצה להשתתף בהדרכה!</button>
-          <p class="fine">ללא עלות. הקישור לזום יישלח במייל.</p>
-          <p class="note" id="note"></p>
-        </form>
-      </div>
   </div>
 </section>
 
@@ -312,16 +315,45 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   </div>
 </section>
 
+<!-- 1b. REGISTRATION -->
+<section class="form-band" id="register-band">
+  <div class="wrap form-wrap">
+      <div class="card-form" id="register">
+        <h2>שמירת מקום בהדרכה</h2>
+        <p class="lead">יום שלישי 15.12, 20:30, בזום</p>
+        <form id="reg" novalidate>
+          <div class="reg-row">
+            <div class="field">
+              <label for="f-name">שם</label>
+              <input id="f-name" name="name" autocomplete="name" placeholder="שם *" required />
+            </div>
+            <div class="field">
+              <label for="f-email">מייל</label>
+              <input id="f-email" name="email" type="email" dir="ltr" style="text-align:right" autocomplete="email" placeholder="מייל *" required />
+            </div>
+            <button class="btn btn-pulse" type="submit" id="submit">כן, רוצה להשתתף!</button>
+          </div>
+          <p class="err" id="err" role="alert"></p>
+          <p class="fine">ללא עלות. הקישור לזום יישלח במייל.</p>
+          <p class="note" id="note"></p>
+        </form>
+      </div>
+  </div>
+</section>
+
 <!-- 3. WHAT WE'LL COVER -->
 <section class="pad">
   <div class="wrap mid">
-    <h2 class="h2">אז איך מטפלים הופכים ממטפלים אנונימיים למומחים מבוקשים?</h2>
+    <p class="eyebrow" style="display:block;text-align:center">מה נגלה בהדרכה</p>
+    <h2 class="cover-h">איך ליצור קליניקה יציבה ומבוקשת, <em>עם הכנסה רווחית וצפויה מראש</em></h2>
+    <p class="cover-sub">בלי להיות מכירתיים, בדרך שמתאימה לאנשי טיפול וריפוי</p>
     <span class="divider"></span>
-    <p class="intro">בהדרכה אגלה לך את <strong>המנגנון לקליניקה רווחית ומבוקשת</strong>: ארבע חוליות, שעובדות רק כשהן מחוברות זו לזו. נדבר על:</p>
+    <p class="lang">שיווק לא צריך להרגיש פרובוקטיבי, דוחף או משכנע. <strong>שיווק של אנשי טיפול אמור לשקף את המומחיות שלהם</strong>, ובהדרכה אראה לך איך עושים את זה באופן שמרגיש לך נעים.</p>
+    <p class="topics-lead">נדבר על:</p>
     <ul class="topics" id="topics"></ul>
     <div class="highlight grain">
       <span class="tag">ובנוסף</span>
-      <p><strong>נבין יחד איפה המנגנון שלך נתקע היום.</strong>אנשים מתעניינים, אבל השיחה מסתיימת ב"תודה, אני אחשוב על זה"? אומרים לך שהמחיר גבוה מדי? נזהה מה לא עובד אצלך, ואיך מתקנים את זה.</p>
+      <p><strong>נבין יחד איפה זה נתקע אצלך היום.</strong>אנשים מתעניינים, אבל השיחה מסתיימת ב"תודה, אני אחשוב על זה"? אומרים לך שהמחיר גבוה מדי? נזהה מה לא עובד אצלך, ואיך מתקנים את זה.</p>
     </div>
   </div>
 </section>
@@ -350,7 +382,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
     <div class="portrait"><img src="/webinarDec26/eliana-portrait.jpg" alt="אליענה שפירא" loading="lazy" style="object-position:50% 20%" /></div>
     <div class="txt">
       <h2>נעים להכיר, אני אליענה שפירא</h2>
-      <p class="role">מטפלת זוגית ויועצת חינוכית (M.A). בשנים האחרונות אני מלווה מטפלים, יועצים ומאמנים בבניית קליניקה מבוקשת ורווחית.</p>
+      <p class="role">מטפלת זוגית (M.A). בשנים האחרונות אני מלווה מטפלים, יועצים ומאמנים בבניית קליניקה מבוקשת ורווחית.</p>
       <p>תמיד היה לי ברור שתהיה לי קליניקה. בשירות הציבורי ביקשו כל הזמן להיפגש איתי, אבל כשפתחתי קליניקה פרטית, היה שקט. וראיתי סביבי מטפלים מעולים שמוותרים על החלום, רק כי שיווק נראה להם אגרסיבי, חשוף, או פשוט לא מתאים לאופי שלהם.</p>
       <p>לפני כמה שנים הקמתי יחד עם בעלי, ד"ר אריאל שפירא, פסיכולוג קליני, את "על שפת הקליניקה": קהילה של יותר מ-5,000 אנשי מקצוע, שרוצים קליניקה מלאה בדרך שמתאימה לערכים שלהם.</p>
       <p>היום אני מלמדת את מה שלמדתי בדרך: איך הערך שנותנים בחדר נראה גם בחוץ, כך שהקליניקה משקפת את הידע והכישרון, ומאפשרת נתינה גדולה, תגמול משמח ותחושת משמעות.</p>
@@ -361,7 +393,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
 <!-- 6. TESTIMONIALS (from the challenge page, unchanged) -->
 <section class="band-sand pad">
   <div class="wrap" style="max-width:1080px">
-    <h2 class="h2">מה אמרו על הדרכות קודמות</h2>
+    <h2 class="h2">מה מטפלים כמוך מספרים על העבודה יחד</h2>
     <span class="divider"></span>
     <div class="tgrid">
       <figure class="tcard">
@@ -402,13 +434,14 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   const ENDPOINT = '/.netlify/functions/webinar-register'; // sends name + email to Flodesk
   const THANK_YOU_URL = '/webinarDec26/thanks';            // thank-you page (next step)
 
+  // [icon, first line, second line]: the break falls where the sentence breaks (on phones the lines simply flow)
   const topics = [
-    'איך הופכים הכנסה מקרית ומזדמנת לפרנסה מצויינת, צפויה ויציבה?',
-    'איך להביא בדיוק את המטופלים שרצית, בשעות ובמחירים שמתאימים לך?',
-    'מטופל פנה אליך - עכשיו, איך מספרים על הטיפול באופן שיגרום לו לרצות לעבוד איתך ומיד לתאם פגישה?',
-    'איך להרגיש ראויים ומקצועיים בכיסא המטפל, מבלי להתנצל, ולדעת לשדר החוצה את הערך הגבוה שלך?',
-    'איך ליצור קשר עם האנשים המתאימים שימליצו למטופלים עליך ברצון?',
-    'ואיך סוף סוף להיות אותו מומחה מבוקש שמחכים בתור כדי להגיע אליו?'
+    ['income', 'איך הופכים הכנסה מקרית ומזדמנת', 'לפרנסה מצוינת, צפויה ויציבה?'],
+    ['target', 'איך להביא בדיוק את המטופלים שרצית,', 'בשעות ובמחירים שמתאימים לך?'],
+    ['chat', 'מטופל פנה אליך - עכשיו, איך מספרים על הטיפול', 'באופן שיגרום לו לרצות לעבוד איתך ומיד לתאם פגישה?'],
+    ['heart', 'איך להרגיש ראויים ומקצועיים בכיסא המטפל, מבלי להתנצל,', 'ולדעת לשדר החוצה את הערך הגבוה שלך?'],
+    ['people', 'איך ליצור קשר עם האנשים המתאימים', 'שימליצו למטופלים עליך ברצון?'],
+    ['star', 'ואיך סוף סוף להיות אותו מומחה מבוקש', 'שמחכים בתור כדי להגיע אליו?']
   ];
   const fitYes = [
     'כבר צברת ניסיון מקצועי ועשית פעולות שיווק, אבל זה מרגיש כמו לירות לכל הכיוונים, וחשוב לך למקד את המאמץ והאנרגיה בפעולות מדויקות.',
@@ -420,7 +453,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
     'חיפשת טריקים שיווקיים לויראליות ברשתות.'
   ];
   const li = (t, icon) => `<li><svg class="ic" aria-hidden="true"><use href="#i-${icon}"/></svg><span>${t}</span></li>`;
-  document.getElementById('topics').innerHTML = topics.map(t => li(t, 'check')).join('');
+  document.getElementById('topics').innerHTML = topics.map(([icon, a, b]) => `<li><span class="tic" aria-hidden="true"><svg><use href="#t-${icon}"/></svg></span><span><span class="ln">${a}</span> <span class="ln">${b}</span></span></li>`).join('');
   document.getElementById('fit-yes').innerHTML = fitYes.map(t => li(t, 'check')).join('');
   document.getElementById('fit-no').innerHTML = fitNo.map(t => li(t, 'x')).join('');
   document.getElementById('yr').textContent = new Date().getFullYear();
@@ -444,7 +477,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!calm && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('motion');
-    const groups = ['.opening p', 'section .h2', '.intro', '.topics li', '.highlight', '.fit .box', '.fit li', '.portrait', '.about .txt > *', '.tcard', '.senior-lead', '.senior', '.close .small', '.ps'];
+    const groups = ['.opening p', 'section .h2', '.cover-h', '.cover-sub', '.lang', '.intro', '.topics li', '.highlight', '.fit .box', '.fit li', '.portrait', '.about .txt > *', '.tcard', '.senior-lead', '.senior', '.close .small', '.ps'];
     const io = new IntersectionObserver(entries => entries.forEach(en => {
       if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
     }), { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
