@@ -118,9 +118,9 @@ export function isRegistered(challengeKey: string): boolean {
 // groups); only latin letters, digits and "-" survive clean(), so Hebrew
 // names in ?src are dropped.
 // Also: ?src=email[-x] (newsletters / Flodesk), ?src=fb[-x] (an organic Facebook
-// post or profile), ?src=whatsapp[-x].
+// post or profile), ?src=whatsapp[-x], ?src=inst / ig / instagram[-x].
 export type SourceGroup =
-  | "site" | "community" | "lecture" | "whatsapp" | "fbgroup" | "facebook" | "email" | "paid" | "referral" | "direct" | "other";
+  | "site" | "community" | "lecture" | "whatsapp" | "fbgroup" | "facebook" | "instagram" | "email" | "paid" | "referral" | "direct" | "other";
 
 export const SOURCE_GROUP_LABELS: Record<SourceGroup, string> = {
   site: "מהאתר",
@@ -129,6 +129,7 @@ export const SOURCE_GROUP_LABELS: Record<SourceGroup, string> = {
   whatsapp: "קבוצות ווטסאפ",
   fbgroup: "קבוצות פייסבוק",
   facebook: "פייסבוק (פוסט אורגני)",
+  instagram: "אינסטגרם",
   email: "מיילים (ניוזלטר)",
   paid: "פרסום ממומן",
   referral: "הפניה מאתר אחר",
@@ -146,12 +147,14 @@ export function sourceGroup(source: string | null): SourceGroup {
   if (source.startsWith("paid:")) return "paid";
   if (/^(email|mail|newsletter|flodesk)([-:_.]|$)/.test(source)) return "email";
   if (/^(fb|facebook)([-:_.]|$)/.test(source)) return "facebook";
+  if (/^(inst|insta|ig|instagram)([-:_.]|$)/.test(source)) return "instagram";
   if (source.startsWith("ref:")) {
     // In-app browsers often send only a referrer: still credit the channel.
     const host = source.slice(4);
     if (/(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(host)) return "facebook";
     if (/(^|\.)(mail\.google\.com|outlook\.(live|office)\.com|mail\.yahoo\.com)$/.test(host)) return "email";
     if (/(^|\.)whatsapp\.com$/.test(host)) return "whatsapp";
+    if (/(^|\.)instagram\.com$/.test(host)) return "instagram";
     return "referral";
   }
   return "other";

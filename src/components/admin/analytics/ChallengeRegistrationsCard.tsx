@@ -26,7 +26,7 @@ interface ViewRow {
   already_registered?: boolean;
 }
 
-const GROUP_ORDER: SourceGroup[] = ["site", "community", "lecture", "whatsapp", "fbgroup", "facebook", "email", "paid", "referral", "direct", "other"];
+const GROUP_ORDER: SourceGroup[] = ["site", "community", "lecture", "whatsapp", "fbgroup", "facebook", "instagram", "email", "paid", "referral", "direct", "other"];
 
 // Webinars reuse the challenge tables (challenge_registrations / challenge_page_views),
 // keyed by the webinar key set in the webinar page (public/webinarDec26/index.html, WEBINAR_KEY).
