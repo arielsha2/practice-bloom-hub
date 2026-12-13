@@ -120,7 +120,8 @@ section{position:relative;overflow:hidden}
 .timer .u i{font-style:normal;font-size:12px;color:var(--muted)}
 .arch{position:relative;max-width:340px;margin:0 auto}
 .arch::before{content:"";position:absolute;inset:6% -7% -4% 7%;border-radius:220px 220px 32px 32px;background:hsl(19 45% 55% / .35)}
-.arch img{position:relative;display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:220px 220px 32px 32px;box-shadow:var(--shadow-elevated)}
+.arch-frame{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:220px 220px 32px 32px;box-shadow:var(--shadow-elevated)}
+.arch img{display:block;width:100%;height:100%;object-fit:cover;object-position:54% 0%;transform:scale(1.45);transform-origin:54% 0%}
 .hl-name{text-align:center;margin-top:20px}
 .hl-name b{display:block;font:700 22px "Miriam Libre",sans-serif;color:var(--primary)}
 .hl-name span{display:block;font-size:16px;color:var(--muted);margin-top:2px}
@@ -300,7 +301,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
       </div>
     </div>
     <div class="hl-photo">
-      <div class="arch"><img src="/webinarDec26/eliana-green.webp" alt="אליענה שפירא" width="1199" height="1312" fetchpriority="high" /></div>
+      <div class="arch"><span class="arch-frame"><img src="/webinarDec26/eliana-green.webp" alt="אליענה שפירא" width="1199" height="1312" fetchpriority="high" /></span></div>
       <p class="hl-name"><b>אליענה שפירא, M.A</b><span>מטפלת זוגית · מלווה מטפלים בבניית קליניקה מבוקשת</span></p>
     </div>
   </div>
