@@ -32,6 +32,26 @@ const GROUP_ORDER: SourceGroup[] = ["site", "community", "lecture", "whatsapp", 
 // keyed by the webinar key set in the webinar page (public/webinarDec26/index.html, WEBINAR_KEY).
 export const WEBINAR_ROUNDS = [{ key: "clinic-webinar-2026-12-15", label: "הדרכה 15.12.2026" }];
 
+// Numbers from Google Analytics for the day before the site started counting
+// (copied by hand from Eliana's GA report, 13.12.2026). Shown apart from the
+// counted rows and never added to them: a person may appear in both.
+interface BaselineRow { label: string; users: string; signups: string; rate: string }
+interface Baseline { title: string; note: string; rows: BaselineRow[] }
+const WEBINAR_BASELINES: Record<string, Baseline> = {
+  "clinic-webinar-2026-12-15": {
+    title: "לפני הספירה באתר: Google Analytics, 13.12.2026",
+    note: 'נתוני היום מ-Google Analytics, לפני שהדשבורד התחיל לספור. "נרשמים" = מי שהגיע לדף התודה. בסך הכול נרשמו ביום הזה כ-17 איש. לא מחוברים לטבלאות למעלה, כי אותו אדם עשוי להופיע בשתיהן.',
+    rows: [
+      { label: "מייל, Flodesk (flds)", users: "10", signups: "7", rate: "כ-70%" },
+      { label: "ווטסאפ (whatsapp, wts וגרסאות נוספות)", users: "כ-16", signups: "5", rate: "כ-30%" },
+      { label: "אינסטגרם (ig, inst)", users: "2", signups: "1", rate: "—" },
+      { label: "קבוצות פייסבוק (fbg)", users: "1", signups: "1", rate: "—" },
+      { label: "ממודעות פייסבוק (כנראה, בלי src)", users: "5", signups: "0", rate: "—" },
+      { label: "בלי src בכלל", users: "10", signups: "2", rate: "—" },
+    ],
+  },
+};
+
 interface Round { key: string; label: string }
 interface Props {
   rounds?: Round[];
@@ -206,10 +226,39 @@ export function ChallengeRegistrationsCard({
       <CardContent>
         {error ? (
           <p className="text-sm text-destructive">שגיאה: {error}</p>
-        ) : total === 0 && views.length === 0 ? (
+        ) : total === 0 && views.length === 0 && !WEBINAR_BASELINES[round] ? (
           <p className="text-sm text-muted-foreground">עדיין אין נרשמים.</p>
         ) : (
           <div className="space-y-6">
+            {total === 0 && <p className="text-sm text-muted-foreground">עדיין אין נרשמים שנספרו באתר.</p>}
+            {WEBINAR_BASELINES[round] && (
+              <CollapsibleSection title={WEBINAR_BASELINES[round].title} summary="כ-17 נרשמו">
+                <p className="text-xs text-muted-foreground mb-2">{WEBINAR_BASELINES[round].note}</p>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="text-right">מקור</TableHead>
+                        <TableHead className="text-right">משתמשים בדף</TableHead>
+                        <TableHead className="text-right">נרשמים</TableHead>
+                        <TableHead className="text-right">אחוז הרשמה</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {WEBINAR_BASELINES[round].rows.map((r) => (
+                        <TableRow key={r.label}>
+                          <TableCell>{r.label}</TableCell>
+                          <TableCell>{r.users}</TableCell>
+                          <TableCell>{r.signups}</TableCell>
+                          <TableCell className="font-semibold">{r.rate}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CollapsibleSection>
+            )}
+            {total > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               <div className="rounded-lg border border-border p-3">
                 <p className="text-xs text-muted-foreground">סה"כ</p>
@@ -227,6 +276,7 @@ export function ChallengeRegistrationsCard({
                 </div>
               ))}
             </div>
+            )}
 
             {since && (
               <CollapsibleSection title="כניסות מול נרשמים, לפי מקור" summary={`${funnelRows.length} מקורות · ${totals.signups} נרשמו`}>

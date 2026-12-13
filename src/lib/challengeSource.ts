@@ -142,10 +142,10 @@ export function sourceGroup(source: string | null): SourceGroup {
   if (source === "site") return "site";
   if (source === "community") return "community";
   if (source.startsWith("lecture")) return "lecture";
-  if (source === "wa" || source.startsWith("wa-") || source.startsWith("whatsapp")) return "whatsapp";
+  if (source === "wa" || source.startsWith("wa-") || source.startsWith("whatsapp") || source === "wts" || source.startsWith("wts-")) return "whatsapp";
   if (source === "fbg" || source.startsWith("fbg-")) return "fbgroup";
   if (source.startsWith("paid:")) return "paid";
-  if (/^(email|mail|newsletter|flodesk)([-:_.]|$)/.test(source)) return "email";
+  if (/^(email|mail|newsletter|flodesk|flds)([-:_.]|$)/.test(source)) return "email";
   if (/^(fb|facebook)([-:_.]|$)/.test(source)) return "facebook";
   if (/^(inst|insta|ig|instagram)([-:_.]|$)/.test(source)) return "instagram";
   if (source.startsWith("ref:")) {
