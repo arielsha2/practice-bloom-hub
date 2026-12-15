@@ -48,6 +48,7 @@ const PRICE_ANCHOR = "7,647";
 const PRICE = "6,977";
 const PRICE_SINGLE = "6,477";
 const INSTALLMENT = "581";
+const PRICE_VALID_UNTIL = "30.12.26";
 const INSTALLMENTS = 12;
 const PRICING: ExpertsPricing = { installmentsUrl: PAY_INSTALLMENTS_URL, singleUrl: PAY_SINGLE_URL, price: PRICE, priceSingle: PRICE_SINGLE, installment: INSTALLMENT, installments: INSTALLMENTS };
 const OPENING = "30.12.2026";
@@ -966,6 +967,7 @@ const ExpertsSales = () => {
               <p className="mt-2 text-lg">
                 מחיר מיוחד למשתתפי האתגר: <span className="font-semibold text-primary">{PRICE} ₪</span>
               </p>
+              <p className="mt-1 text-sm font-semibold text-accent">המחיר בתוקף עד {PRICE_VALID_UNTIL}</p>
               <p className="mt-5 font-display text-6xl leading-none text-primary md:text-7xl">
                 {INSTALLMENT} <span className="text-3xl">₪</span>
               </p>
