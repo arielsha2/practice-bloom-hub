@@ -42,10 +42,12 @@ import type { ExpertsPlan, ExpertsPricing } from "@/components/experts/ExpertsLe
 const PAY_INSTALLMENTS_URL = "https://pay.grow.link/NzkyMDE~075bd9d926572f18c0411c01e6756d65-NDMwODQyMA";
 const PAY_SINGLE_URL = "https://pay.grow.link/NzkyMDE~e15034e37e45bcfd61c05f371abdd390-NDMwODQyMg";
 const ELIANA_WHATSAPP = "972523379716";
-const PRICE_ANCHOR = "7,447";
-const PRICE = "6,777";
-const PRICE_SINGLE = "6,277";
-const INSTALLMENT = "565";
+// Raised by ₪200 each on 15.12.2026 (was 7,447 / 6,777 / 6,277, ₪565 a month). The monthly amount is the
+// installments total / 12, rounded. The Grow payment links carry their own amounts and must be changed in Grow too.
+const PRICE_ANCHOR = "7,647";
+const PRICE = "6,977";
+const PRICE_SINGLE = "6,477";
+const INSTALLMENT = "581";
 const INSTALLMENTS = 12;
 const PRICING: ExpertsPricing = { installmentsUrl: PAY_INSTALLMENTS_URL, singleUrl: PAY_SINGLE_URL, price: PRICE, priceSingle: PRICE_SINGLE, installment: INSTALLMENT, installments: INSTALLMENTS };
 const OPENING = "30.12.2026";
@@ -56,6 +58,8 @@ const DEADLINE_TEXT = "ההרשמה נסגרת ביום שני, 23.11.2026, בש
 // Google Drive videos (shared "anyone with the link"), played in Drive's own player.
 const CHAIM_VIDEO_ID = "1OzoXsJf4Tq6js49wRqozoIDEpU6g_ANn"; // vertical selfie video, 1080x1920
 const MENTOR_DEMO_ID = "1PlQ9V45CEOVkjdTyHAC4hYsnCnpMktk9"; // screen recording, 1920x1080
+// Served from /public (vertical 1080x1920, 58 s, moov atom at the start so it streams before fully downloading).
+const GALIA_VIDEO_SRC = "/videos/experts-galia.mp4";
 
 const waLink = (text: string) => `https://wa.me/${ELIANA_WHATSAPP}?text=${encodeURIComponent(text)}`;
 const askHref = waLink("היי אליענה, יש לי שאלה על תוכנית המומחים");
@@ -174,6 +178,16 @@ function DriveVideo({ id, title, vertical = false }: { id: string; title: string
   return (
     <div className={`overflow-hidden rounded-3xl border border-border bg-black shadow-[var(--shadow-elevated)] ${vertical ? "mx-auto aspect-[9/16] w-full max-w-[340px]" : "aspect-video w-full"}`}>
       <iframe src={`https://drive.google.com/file/d/${id}/preview`} title={title} allow="autoplay; fullscreen" allowFullScreen loading="lazy" className="h-full w-full border-0" />
+    </div>
+  );
+}
+
+// A vertical video file of our own, in the same frame as DriveVideo. "#t=0.1" makes the browser show the first frame
+// as the cover; preload="metadata" keeps the 30 MB file from loading until someone presses play.
+function LocalVideo({ src, title }: { src: string; title: string }) {
+  return (
+    <div className="mx-auto aspect-[9/16] w-full max-w-[340px] overflow-hidden rounded-3xl border border-border bg-black shadow-[var(--shadow-elevated)]">
+      <video src={`${src}#t=0.1`} title={title} aria-label={title} controls playsInline preload="metadata" className="h-full w-full object-cover" />
     </div>
   );
 }
@@ -480,16 +494,20 @@ const ExpertsSales = () => {
       <section className="band band-cream pb-8 pt-4 md:pb-12">
         <div className="container mx-auto max-w-4xl px-4">
           <h2 className="reveal text-center font-display text-3xl leading-snug text-primary md:text-5xl">רואים תוצאות בשטח, אנשים מגיעים אל הקליניקה</h2>
-          <div className="reveal mt-8 grid items-center gap-8 md:grid-cols-[340px_1fr]">
-            <DriveVideo id={CHAIM_VIDEO_ID} title="העדות של חיים אדרת" vertical />
-            <div>
-              <Quote className="h-8 w-8 text-accent" />
-              <blockquote className="mt-3 font-display text-2xl leading-[1.6] text-primary">“אני יכול לומר שאני רואה תוצאות בשטח. אנשים באים לקליניקה.”</blockquote>
-              <p className="mt-4 text-sm text-muted-foreground">חיים אדרת, עובד סוציאלי בהתמחות קלינית, מטפל בהתמכרויות ומנחה קורסים לצוותי חינוך, בוגר התוכנית הקודמת</p>
-              <div className="mt-6">
-                <JoinButton location="chaim_video" />
-              </div>
-            </div>
+          {/* Two vertical testimonial videos side by side (one under the other on phones), one join button under both. */}
+          <div className="reveal mt-8 grid items-start gap-10 md:grid-cols-2">
+            <figure className="flex flex-col items-center text-center">
+              <DriveVideo id={CHAIM_VIDEO_ID} title="העדות של חיים אדרת" vertical />
+              <blockquote className="mt-5 font-display text-xl leading-[1.6] text-primary md:text-2xl">“אני יכול לומר שאני רואה תוצאות בשטח. אנשים באים לקליניקה.”</blockquote>
+              <figcaption className="mt-3 max-w-[340px] text-sm text-muted-foreground">חיים אדרת, עובד סוציאלי בהתמחות קלינית, מטפל בהתמכרויות ומנחה קורסים לצוותי חינוך, בוגר התוכנית הקודמת</figcaption>
+            </figure>
+            <figure className="flex flex-col items-center text-center">
+              <LocalVideo src={GALIA_VIDEO_SRC} title="העדות של גליה" />
+              <figcaption className="mt-5 max-w-[340px] text-sm text-muted-foreground">גליה, בוגרת התוכנית הקודמת</figcaption>
+            </figure>
+          </div>
+          <div className="reveal mt-10 flex justify-center">
+            <JoinButton location="chaim_video" />
           </div>
         </div>
       </section>
