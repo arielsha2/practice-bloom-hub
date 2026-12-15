@@ -502,8 +502,8 @@ const ExpertsSales = () => {
               <figcaption className="mt-3 max-w-[340px] text-sm text-muted-foreground">חיים אדרת, עובד סוציאלי בהתמחות קלינית, מטפל בהתמכרויות ומנחה קורסים לצוותי חינוך, בוגר התוכנית הקודמת</figcaption>
             </figure>
             <figure className="flex flex-col items-center text-center">
-              <LocalVideo src={GALIA_VIDEO_SRC} title="העדות של גליה" />
-              <figcaption className="mt-5 max-w-[340px] text-sm text-muted-foreground">גליה, בוגרת התוכנית הקודמת</figcaption>
+              <LocalVideo src={GALIA_VIDEO_SRC} title="העדות של גליה גביש" />
+              <figcaption className="mt-5 max-w-[340px] text-sm text-muted-foreground">גליה גביש, מטפלת LiCBT</figcaption>
             </figure>
           </div>
           <div className="reveal mt-10 flex justify-center">
