@@ -44,7 +44,7 @@ const PAY_SINGLE_URL = "https://pay.grow.link/NzkyMDE~e15034e37e45bcfd61c05f371a
 const ELIANA_WHATSAPP = "972523379716";
 // Raised by ₪200 each on 15.12.2026 (was 7,447 / 6,777 / 6,277, ₪565 a month). The monthly amount is the
 // installments total / 12, rounded. The Grow payment links carry their own amounts and must be changed in Grow too.
-const PRICE_ANCHOR = "7,647";
+const PRICE_ANCHOR = "7,677"; // as said in the 15.12 webinar: 6,977 = 700 less
 const PRICE = "6,977";
 const PRICE_SINGLE = "6,477";
 const INSTALLMENT = "581";
@@ -52,9 +52,10 @@ const PRICE_VALID_UNTIL = "30.12.26";
 const INSTALLMENTS = 12;
 const PRICING: ExpertsPricing = { installmentsUrl: PAY_INSTALLMENTS_URL, singleUrl: PAY_SINGLE_URL, price: PRICE, priceSingle: PRICE_SINGLE, installment: INSTALLMENT, installments: INSTALLMENTS };
 const OPENING = "30.12.2026";
-// Registration closes on Monday 23.11.2026 at 14:00, Israel time (winter, UTC+2).
-const DEADLINE = new Date("2026-11-23T14:00:00+02:00");
-const DEADLINE_TEXT = "ההרשמה נסגרת ביום שני, 23.11.2026, בשעה 14:00";
+// Webinar bonus (said in the 15.12 webinar): an extra fine-tuning meeting for whoever joins by Thursday 17.12.2026
+// at 23:59, Israel time (winter, UTC+2). Registration itself stays open until 29.12.
+const DEADLINE = new Date("2026-12-17T23:59:00+02:00");
+const DEADLINE_TEXT = "בונוס פגישת דיוקים אישית נוספת לנרשמים עד יום חמישי, 17.12, בשעה 23:59";
 
 // Google Drive videos (shared "anyone with the link"), played in Drive's own player.
 const CHAIM_VIDEO_ID = "1OzoXsJf4Tq6js49wRqozoIDEpU6g_ANn"; // vertical selfie video, 1080x1920
