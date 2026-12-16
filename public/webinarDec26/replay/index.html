@@ -98,6 +98,12 @@ section{position:relative;overflow:hidden}
 .chip + .chip::before{content:"";position:absolute;top:28%;right:-15px;width:8px;height:8px;border-left:2px solid hsl(20 48% 42% / .55);border-bottom:2px solid hsl(20 48% 42% / .55);transform:translateY(-50%) rotate(45deg)}
 .chip .tc{position:absolute;bottom:7px;left:7px;direction:ltr;font:600 12px/1 Assistant,sans-serif;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.62);color:#fff;border-radius:5px;padding:4px 6px}
 .chip .ttl{padding:10px 12px 12px;font-size:16px;line-height:1.45;font-weight:600;color:var(--fg);text-wrap:balance}
+.chip button{all:unset;display:flex;flex-direction:column;flex:1;cursor:pointer;border-radius:14px;text-align:right}
+.chip{transition:transform .2s,box-shadow .2s}
+.chip:hover{transform:translateY(-3px);box-shadow:0 14px 28px -14px rgba(75,11,36,.45)}
+.chip button:focus-visible{outline:3px solid var(--terracotta);outline-offset:2px}
+.jump{margin:12px auto 0;max-width:640px;text-align:center;font-size:17px;color:var(--primary);background:hsl(19 45% 55% / .12);border:1px solid hsl(19 45% 55% / .35);border-radius:12px;padding:10px 14px}
+.jump b{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 
 /* invitation band */
 .invite-band{background:var(--primary);color:var(--on-primary);padding:clamp(56px,8vw,96px) 0;text-align:center}
@@ -146,12 +152,13 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
 </svg>
 
 <!-- 1. FIRST SCREEN: title, recording, timer, button -->
-<section class="top">
+<section class="top" data-track="video">
   <div class="wrap">
     <h1><span>הקלטת ההדרכה</span>איך ליצור קליניקה יציבה ומבוקשת</h1>
     <div class="player" id="video-live">
       <iframe id="player" title="הקלטת ההדרכה: איך ליצור קליניקה יציבה ומבוקשת" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
+    <p class="jump" id="jump" hidden></p>
     <div class="gone" id="video-gone" hidden>
       <h2>ההקלטה כבר לא זמינה</h2>
       <p>ההרשמה לתוכנית המומחים פתוחה עד 29.12</p>
@@ -161,8 +168,9 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   </div>
 </section>
 
-<!-- 2. CHAPTERS (Drive's player cannot jump to a time, so these are times to drag the bar to) -->
-<section class="chapters" id="chapters">
+<!-- 2. CHAPTERS (Drive's player cannot jump to a time: a click scrolls up to the player and says where the part
+     starts. The clicks are logged, they show which parts people wanted to see.) -->
+<section class="chapters" id="chapters" data-track="chapters">
   <div class="wrap">
     <h2>מה נגלה בהדרכה</h2>
     <ul class="chips" id="chips"></ul>
@@ -170,7 +178,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
 </section>
 
 <!-- 3. INVITATION -->
-<section class="invite-band grain">
+<section class="invite-band grain" data-track="invite">
   <div class="wrap" style="max-width:820px">
     <div class="lines">
       <p>יש לך ניסיון, כישרון והרבה מקצועיות</p>
@@ -223,7 +231,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   // to the brand burgundy (75,11,36), so the middle tiles stay in the same family instead of turning bright red.
   const shade = i => { const k = i / (chapters.length - 1), A = [192, 121, 89], B = [75, 11, 36]; return "rgb(" + A.map((v, j) => Math.round(v + (B[j] - v) * k)).join(",") + ")"; };
   document.getElementById('chips').innerHTML = chapters.map(([t, label, title], i) =>
-    `<li class="chip" style="--shade:${shade(i)}"><div class="thumb">${label}<span class="tc">${t}</span></div><div class="ttl">${title}</div></li>`
+    `<li class="chip" style="--shade:${shade(i)}"><button type="button" data-ch="${i}"><div class="thumb">${label}<span class="tc">${t}</span></div><div class="ttl">${title}</div></button></li>`
   ).join('');
   document.getElementById('yr').textContent = new Date().getFullYear();
   const waHref = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(WA_TEXT);
@@ -276,7 +284,67 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
     params = Object.assign({ page_path: location.pathname + location.search, replay: REPLAY_KEY, source }, params || {});
     try { window.gtag && gtag('event', name, params); } catch (_) {}
     try { window.clarity && clarity('event', name); } catch (_) {}
+    const own = { replay_view: ['view'], replay_cta_click: ['cta_click', params.location], replay_play_click: ['play_click'],
+                  replay_testimonial_play: ['testimonial_play', params.who], replay_chapter_click: ['chapter_click', params.chapter] }[name];
+    if (own) logRows([{ event: own[0], detail: own[1] || null }]);
   };
+
+  // ---- Own engagement log: public.page_engagement, read by /admin/webinar-stats (same logic as src/lib/engagement.ts).
+  // visitor id shared with the sales page (same localStorage), so one person's visits to both pages connect.
+  const SB_URL = 'https://umtqmhzzxbfvokbiwsmr.supabase.co';
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtdHFtaHp6eGJmdm9rYml3c21yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY2NjI5ODIsImV4cCI6MjA4MjIzODk4Mn0.lVF-CCkqp0VlTjCmXbVKhYIjBrp9y7_hWacMHk7AxCE';
+  let vid = null, auth = null;
+  try {
+    vid = localStorage.getItem('tk_vid');
+    if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, ''); localStorage.setItem('tk_vid', vid); }
+    // signed in to TherapyKeys in this browser: the stored session says who it is (only a valid token may store user_id)
+    const sess = JSON.parse(localStorage.getItem('sb-umtqmhzzxbfvokbiwsmr-auth-token') || 'null');
+    if (sess && sess.access_token && sess.user && sess.expires_at * 1000 > Date.now() + 60000) auth = sess;
+  } catch (_) {}
+  if (!vid) vid = 'nostorage' + Math.random().toString(36).slice(2, 10);
+  const logOn = window.IS_LIVE || localStorage.getItem('tk_engagement_dev');
+  let ref = '';
+  try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (_) {}
+  const src = qs.get('src') || qs.get('utm_source') || (ref && ref !== location.hostname ? ref : '') || null;
+  function logRows(rows) {
+    if (!logOn || !rows.length) return;
+    const base = { page: 'webinar_replay', visitor_id: vid, src: src && src.slice(0, 80), device: matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop', user_id: auth ? auth.user.id : null, detail: null, seconds: null, email: null };
+    try {
+      fetch(SB_URL + '/rest/v1/page_engagement', { method: 'POST', keepalive: true,
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + (auth ? auth.access_token : SB_KEY), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(rows.map(r => Object.assign({}, base, r))) }).catch(() => {});
+    } catch (_) {}
+  }
+  // Seconds each section sits in the middle of the screen while the tab is visible. Time on "video" (or with the
+  // player full screen) is the closest we can get to watching time with Drive's player.
+  const secs = {};
+  setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    if (document.fullscreenElement) { secs.video = (secs.video || 0) + 1; return; }
+    const mid = innerHeight / 2;
+    for (const el of document.querySelectorAll('[data-track]')) {
+      const r = el.getBoundingClientRect();
+      if (!el.hidden && r.top <= mid && r.bottom > mid) { secs[el.dataset.track] = (secs[el.dataset.track] || 0) + 1; break; }
+    }
+  }, 1000);
+  const flush = () => {
+    const rows = Object.keys(secs).filter(k => secs[k] > 0).map(k => ({ event: 'section_time', detail: k, seconds: secs[k] }));
+    Object.keys(secs).forEach(k => delete secs[k]);
+    logRows(rows);
+  };
+  setInterval(flush, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  addEventListener('pagehide', flush);
+
+  // Chapter tiles: scroll up to the player and say where that part starts (Drive's player cannot jump by itself)
+  const jump = document.getElementById('jump');
+  document.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => {
+    const [t, label, title] = chapters[+b.dataset.ch];
+    jump.innerHTML = label + ', ' + title + ': מדקה <b>' + t + '</b> בסרטון';
+    jump.hidden = false;
+    document.getElementById('video-live').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    track('replay_chapter_click', { chapter: (t + ' ' + title).slice(0, 80) });
+  }));
   track('replay_view', { expired: expired() });
   // GA/Clarity only: no Meta "Lead" here, so ad campaigns that optimise for sign-ups are not skewed by clicks.
   document.querySelectorAll('[data-cta]').forEach(a => a.addEventListener('click', () => track('replay_cta_click', { location: a.dataset.cta })));

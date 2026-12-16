@@ -22,7 +22,17 @@ import {
 import { SEOHead } from "@/components/SEOHead";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useRevealOnScroll } from "@/hooks/useReveal";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent as trackAnalytics, type TrackProps } from "@/lib/analytics";
+import { logEngagement, usePageEngagement } from "@/lib/engagement";
+
+// Every click on this page goes to GA/Clarity as before AND to our own engagement log (admin page
+// /admin/webinar-stats), so the buttons people press can be read next to how long they stayed on each section.
+function trackEvent(name: string, props: TrackProps = {}) {
+  trackAnalytics(name, props);
+  const short = name.replace(/^experts_/, "");
+  if (short === "testimonial_play") logEngagement("experts_sales", [{ event: "testimonial_play", detail: String(props.who ?? "") }]);
+  else logEngagement("experts_sales", [{ event: "cta_click", detail: [short, props.location, props.plan].filter(Boolean).join(":").slice(0, 80) }]);
+}
 import elianaHero from "@/assets/founders/eliana-hero.webp";
 import elianaAbout from "@/assets/founders/eliana-about.webp";
 import { ProgramMockup } from "@/components/experts/ProgramMockup";
@@ -393,6 +403,7 @@ const FAQ = [
 
 const ExpertsSales = () => {
   useRevealOnScroll();
+  usePageEngagement("experts_sales");
   const [showBar, setShowBar] = useState(false);
   const [lead, setLead] = useState<{ plan: ExpertsPlan; location: string } | null>(null);
   const openJoin = (plan: ExpertsPlan, location: string) => {
@@ -451,7 +462,7 @@ const ExpertsSales = () => {
       />
 
       {/* ============================================================ HERO (cream, photo on the left) */}
-      <section className="band band-cream relative overflow-hidden">
+      <section data-track="hero" className="band band-cream relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full blur-[150px]" style={{ background: "hsl(var(--terracotta) / 0.16)" }} />
         </div>
@@ -499,7 +510,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ THE GAP */}
-      <section className="band band-cream py-16 md:py-24">
+      <section data-track="gap" className="band band-cream py-16 md:py-24">
         <div className="container mx-auto max-w-3xl px-4">
           <div className="reveal space-y-6 text-center text-xl leading-[1.9] md:text-2xl">
             <p>כי בתוך הקליניקה ברור לך שיש לך הרבה מה לתת. אבל בחוץ, לא תמיד רואים את זה.</p>
@@ -521,7 +532,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ CHAIM'S VIDEO, right after "זה אפשרי" */}
-      <section className="band band-cream pb-8 pt-4 md:pb-12">
+      <section data-track="chaim_video" className="band band-cream pb-8 pt-4 md:pb-12">
         <div className="container mx-auto max-w-4xl px-4">
           <h2 className="reveal text-center font-display text-3xl leading-snug text-primary md:text-5xl">רואים תוצאות בשטח, אנשים מגיעים אל הקליניקה</h2>
           {/* Two vertical testimonial videos side by side (one under the other on phones), one join button under both. */}
@@ -543,7 +554,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ THE PROBLEM */}
-      <section className="band band-cream pb-16 md:pb-24">
+      <section data-track="problem" className="band band-cream pb-16 md:pb-24">
         <div className="container mx-auto max-w-3xl px-4">
           <Eyebrow>הפער</Eyebrow>
           <h2 className="reveal font-display text-3xl leading-snug text-primary md:text-5xl">השקעת שנים בהכשרה המקצועית שלך. אבל כמה אנשים יודעים כמה יש לך לתת?</h2>
@@ -611,7 +622,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ TWO PEOPLE (the method) */}
-      <section className="band band-charcoal band-grain py-16 md:py-24">
+      <section data-track="method" className="band band-charcoal band-grain py-16 md:py-24">
         <div className="container relative z-10 mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow>השיטה</Eyebrow>
@@ -654,7 +665,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ THE PROGRAM: two foundations */}
-      <section className="band band-cream py-16 md:py-24">
+      <section data-track="program" className="band band-cream py-16 md:py-24">
         <div className="container mx-auto max-w-5xl px-4">
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow>התוכנית</Eyebrow>
@@ -699,7 +710,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ ABOUT ELIANA (after the two foundations, with a second photo) */}
-      <section className="band band-charcoal band-grain py-16 md:py-24">
+      <section data-track="about" className="band band-charcoal band-grain py-16 md:py-24">
         <div className="container relative z-10 mx-auto max-w-5xl px-4">
           <div className="grid items-center gap-10 md:grid-cols-[1fr_1.3fr]">
             <div className="reveal relative mx-auto w-full max-w-sm">
@@ -733,7 +744,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ IMAGINE */}
-      <section className="band band-burgundy band-grain py-16 md:py-24">
+      <section data-track="imagine" className="band band-burgundy band-grain py-16 md:py-24">
         <div className="container relative z-10 mx-auto px-4">
           <h2 className="reveal mx-auto max-w-3xl text-center font-display text-3xl leading-snug md:text-5xl">ככה יכולה להיראות ההתנהלות שלך בעוד כמה חודשים</h2>
           <div className="mx-auto mt-12 grid max-w-5xl gap-5 md:grid-cols-2">
@@ -763,7 +774,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ EIGHT AREAS (the road map) */}
-      <section className="band band-cream py-16 md:py-24">
+      <section data-track="roadmap" className="band band-cream py-16 md:py-24">
         <div className="container mx-auto max-w-4xl px-4">
           <Eyebrow>מפת הדרך</Eyebrow>
           <h2 className="reveal font-display text-3xl leading-snug text-primary md:text-5xl">הדרך שלך לקליניקה יציבה ומבוקשת</h2>
@@ -799,7 +810,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ TESTIMONIALS: Miriam and the psychologist, side by side */}
-      <section className="band band-burgundy band-grain py-16 md:py-24">
+      <section data-track="testimonials" className="band band-burgundy band-grain py-16 md:py-24">
         <div className="container relative z-10 mx-auto max-w-6xl px-4">
           <div className="text-center">
             <Eyebrow>מהבוגרות</Eyebrow>
@@ -823,7 +834,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ FOUR MONTHS */}
-      <section className="band band-charcoal band-grain py-16 md:py-24">
+      <section data-track="four_months" className="band band-charcoal band-grain py-16 md:py-24">
         <div className="container relative z-10 mx-auto max-w-5xl px-4">
           <div className="text-center">
             <Eyebrow>המבנה</Eyebrow>
@@ -862,7 +873,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ THE PROGRAM INCLUDES (a benefit for every part) */}
-      <section className="band band-cream py-16 md:py-24">
+      <section data-track="includes" className="band band-cream py-16 md:py-24">
         <div className="container mx-auto max-w-5xl px-4">
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow>התוכנית כוללת</Eyebrow>
@@ -907,7 +918,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ BONUS */}
-      <section className="band band-burgundy band-grain py-16 md:py-20">
+      <section data-track="bonus" className="band band-burgundy band-grain py-16 md:py-20">
         <div className="container relative z-10 mx-auto max-w-3xl px-4 text-center">
           <span className="inline-block rounded-full border border-[hsl(var(--terracotta)/0.6)] px-4 py-1 text-xs font-semibold tracking-wide text-[hsl(var(--terracotta))]">בונוס מיוחד</span>
           <h2 className="reveal mt-4 font-display text-3xl leading-snug md:text-5xl">מאחורי הקלעים של השיווק שלי</h2>
@@ -921,7 +932,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ IS IT FOR YOU */}
-      <section className="band band-cream py-16 md:py-24">
+      <section data-track="fit" className="band band-cream py-16 md:py-24">
         <div className="container mx-auto max-w-4xl px-4">
           <h2 className="reveal text-center font-display text-3xl text-primary md:text-5xl">האם “המומחים” מתאימה לך?</h2>
           <p className="reveal mx-auto mt-5 max-w-2xl text-center text-lg leading-[1.9]">
@@ -951,7 +962,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ JOIN + PRICE */}
-      <section id="join" className="band band-charcoal band-grain scroll-mt-4 py-16 md:py-24">
+      <section data-track="join" id="join" className="band band-charcoal band-grain scroll-mt-4 py-16 md:py-24">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -bottom-40 -left-40 h-[460px] w-[460px] rounded-full blur-[150px]" style={{ background: "hsl(var(--accent) / 0.2)" }} />
         </div>
@@ -1045,7 +1056,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ WAIT A BIT? */}
-      <section className="band band-cream py-16 md:py-24">
+      <section data-track="wait" className="band band-cream py-16 md:py-24">
         <div className="container mx-auto max-w-3xl px-4">
           <h2 className="reveal font-display text-3xl text-primary md:text-4xl">אולי כדאי לחכות עוד קצת?</h2>
           <p className="reveal mt-5 text-lg">אולי עולות מחשבות כמו:</p>
@@ -1069,7 +1080,7 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ FINAL CTA */}
-      <section className="band band-cream py-16 md:py-24">
+      <section data-track="final_cta" className="band band-cream py-16 md:py-24">
         <div className="container mx-auto max-w-3xl px-4 text-center">
           <h2 className="reveal font-display text-3xl leading-snug text-primary md:text-5xl">הגיע הזמן שהמומחיות שלך תקבל מקום בעולם</h2>
           <div className="reveal mt-6 space-y-4 text-lg leading-[1.9]">
@@ -1089,10 +1100,10 @@ const ExpertsSales = () => {
       </section>
 
       {/* ============================================================ FAQ */}
-      <section className="band band-cream pb-24 pt-4">
+      <section data-track="faq" className="band band-cream pb-24 pt-4">
         <div className="container mx-auto max-w-3xl px-4">
           <h2 className="reveal text-center font-display text-3xl text-primary md:text-4xl">שאלות נפוצות</h2>
-          <Accordion type="single" collapsible className="mt-8 rounded-3xl border border-border bg-card px-6">
+          <Accordion type="single" collapsible className="mt-8 rounded-3xl border border-border bg-card px-6" onValueChange={(v) => { const i = Number(v.slice(1)); if (v && FAQ[i]) logEngagement("experts_sales", [{ event: "faq_open", detail: `${i + 1}. ${FAQ[i].q}`.slice(0, 80) }]); }}>
             {FAQ.map((f, i) => (
               <AccordionItem key={f.q} value={`q${i}`} className="border-border">
                 <AccordionTrigger className="py-5 text-start font-display text-lg text-primary hover:no-underline">{f.q}</AccordionTrigger>

@@ -3,6 +3,7 @@ import { ArrowLeft, Check, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { trackEvent } from "@/lib/analytics";
+import { logEngagement } from "@/lib/engagement";
 
 // The two steps before payment on the "המומחים" sales page:
 // 1. name, phone and e-mail go to the `leads` table (anyone may insert, only admins read; source = "hamumchim:form");
@@ -66,6 +67,8 @@ export function ExpertsLeadDialog({
       console.error("lead not saved", err);
     }
     trackEvent("experts_lead_submitted", { location });
+    // ties this browser's visits (replay and sales page) to the person, for /admin/webinar-stats
+    logEngagement("experts_sales", [{ event: "identify", detail: `${n}`.slice(0, 80), email: m.slice(0, 200) }]);
     setBusy(false);
     setStep("choose");
   };

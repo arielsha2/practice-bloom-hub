@@ -1573,6 +1573,48 @@ export type Database = {
         }
         Relationships: []
       }
+      page_engagement: {
+        Row: {
+          created_at: string
+          detail: string | null
+          device: string | null
+          email: string | null
+          event: string
+          id: number
+          page: string
+          seconds: number | null
+          src: string | null
+          user_id: string | null
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          device?: string | null
+          email?: string | null
+          event: string
+          id?: number
+          page: string
+          seconds?: number | null
+          src?: string | null
+          user_id?: string | null
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          device?: string | null
+          email?: string | null
+          event?: string
+          id?: number
+          page?: string
+          seconds?: number | null
+          src?: string | null
+          user_id?: string | null
+          visitor_id?: string
+        }
+        Relationships: []
+      }
       payment_grant_events: {
         Row: {
           created_at: string

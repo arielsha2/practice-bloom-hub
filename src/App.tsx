@@ -43,6 +43,7 @@ const MentorTestimonialsAdmin = lazy(() => import("./pages/MentorTestimonialsAdm
 const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
 const CoachingAdmin = lazy(() => import("./pages/CoachingAdmin"));
 const CalendarAdmin = lazy(() => import("./pages/CalendarAdmin"));
+const WebinarStatsAdmin = lazy(() => import("./pages/WebinarStatsAdmin"));
 const ShivukKlinika = lazy(() => import("./pages/ShivukKlinika"));
 const ShivukLoMitchabel = lazy(() => import("./pages/ShivukLoMitchabel"));
 const ShinuyPnimiShivuk = lazy(() => import("./pages/ShinuyPnimiShivuk"));
@@ -111,6 +112,7 @@ const App = () => (
               <Route path="/admin/coaching" element={<CoachingAdmin />} />
               <Route path="/admin/coaching/:clientId" element={<CoachingAdmin />} />
               <Route path="/admin/calendar" element={<CalendarAdmin />} />
+              <Route path="/admin/webinar-stats" element={<WebinarStatsAdmin />} />
               <Route path="/שיווק-קליניקה-למטפלים" element={<ShivukKlinika />} />
               <Route path="/shivuk-klinika-lamtapelim" element={<ShivukKlinika />} />
               <Route path="/shivuk-lo-mitchabel" element={<ShivukLoMitchabel />} />
