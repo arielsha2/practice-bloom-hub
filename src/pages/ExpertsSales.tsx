@@ -392,6 +392,15 @@ const ExpertsSales = () => {
     document.head.appendChild(l);
   }, []);
 
+  // Arriving with a hash (e.g. /hamumchim#join from the webinar replay page): the section exists only after render,
+  // so the browser's own jump misses it. Scroll there once the page has laid out.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 300);
+    return () => clearTimeout(t);
+  }, []);
+
   // The sticky bar appears once the first screen has been scrolled past, and goes away at the price section.
   useEffect(() => {
     const onScroll = () => {
