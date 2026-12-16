@@ -102,10 +102,18 @@ section{position:relative;overflow:hidden}
 .invite-band .lines p{font-size:clamp(20px,2.3vw,25px);line-height:1.9;color:hsl(38 44% 96% / .88)}
 .invite-band .lines .strong{font:700 clamp(24px,3.2vw,34px)/1.45 "Miriam Libre",sans-serif;color:var(--on-primary);margin-top:18px;text-wrap:balance}
 .invite-band .lines .lead{font:700 clamp(19px,2vw,22px)/1.5 "Miriam Libre",sans-serif;color:var(--terracotta);margin-top:26px}
-.vids{display:flex;justify-content:center;gap:clamp(20px,4vw,48px);flex-wrap:wrap;margin-top:40px}
+.vids{display:flex;justify-content:center;align-items:flex-start;gap:clamp(20px,4vw,48px);flex-wrap:wrap;margin-top:28px}
 .vid{margin:0;width:min(100%,300px)}
-.vid .frame{aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
-.vid iframe,.vid video{display:block;width:100%;height:100%;border:0;object-fit:cover}
+/* both testimonials: our own files, same frame, same play button. 9:15 trims 1/16 of the height, used to
+   line the heads up (Chaim anchored to the bottom, Galia to the top). */
+.vid .frame{position:relative;aspect-ratio:9/15;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
+.vid video{display:block;width:100%;height:100%;border:0;object-fit:cover}
+.vid .play{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;border:0;padding:0 0 46%;background:linear-gradient(180deg,transparent 60%,rgba(0,0,0,.25));cursor:pointer}
+.vid .play span{width:68px;height:68px;border-radius:50%;background:hsl(38 44% 96% / .92);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px -6px rgba(0,0,0,.45);transition:transform .2s}
+.vid .play:hover span{transform:scale(1.06)}
+.vid .play svg{width:26px;height:26px;color:var(--primary);margin-left:4px}
+.vid .play:focus-visible{outline:3px solid var(--terracotta);outline-offset:-3px}
+.vids-title{font:700 clamp(24px,3.2vw,34px)/1.4 "Miriam Libre",sans-serif;color:var(--on-primary);margin-top:56px;text-wrap:balance}
 .vid figcaption{margin-top:12px;font-size:15px;line-height:1.55;color:hsl(38 44% 96% / .75);text-wrap:balance}
 .vid figcaption b{display:block;color:var(--on-primary);font-size:16px}
 .invite-band .cta{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:44px}
@@ -144,7 +152,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
     </div>
     <div class="gone" id="video-gone" hidden>
       <h2>ההקלטה כבר לא זמינה</h2>
-      <p>תודה שבאת עד לכאן. ההרשמה לתוכנית המומחים פתוחה עד 29.12.</p>
+      <p>ההרשמה לתוכנית המומחים פתוחה עד 29.12</p>
     </div>
     <div class="timer" id="timer" data-label="ההקלטה זמינה עד יום חמישי, 17.12, בשעה 23:59"></div>
     <a class="btn" href="/hamumchim?src=webinar-replay#join" data-cta="top">להצטרפות לתוכנית המומחים ←</a>
@@ -164,18 +172,20 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
 <section class="invite-band grain">
   <div class="wrap" style="max-width:820px">
     <div class="lines">
-      <p>יש לך ניסיון, כישרון והרבה מקצועיות. מי שמגיע אליך עובר שינוי משמעותי.</p>
-      <p>אבל בחוץ, אין מספיק אנשים שיודעים את זה עליך.</p>
-      <p class="strong">ואת זה אפשר לשנות.</p>
-      <p class="lead">לכן פתחתי את תוכנית המומחים.</p>
+      <p>יש לך ניסיון, כישרון והרבה מקצועיות</p>
+      <p>מי שמגיע אליך עובר שינוי משמעותי</p>
+      <p>אבל בחוץ אין מספיק אנשים שיודעים את זה עליך</p>
+      <p class="strong">ואת זה אפשר לשנות</p>
+      <p class="lead">לכן פתחתי את תוכנית המומחים</p>
     </div>
+    <h3 class="vids-title">רואים תוצאות בשטח: אנשים מגיעים אל הקליניקה</h3>
     <div class="vids">
       <figure class="vid">
-        <div class="frame"><iframe data-src="https://drive.google.com/file/d/1OzoXsJf4Tq6js49wRqozoIDEpU6g_ANn/preview" title="העדות של חיים אדרת" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
-        <figcaption><b>חיים אדרת</b>עובד סוציאלי בהתמחות קלינית, מטפל בהתמכרויות, בוגר התוכנית</figcaption>
+        <div class="frame"><video src="/videos/experts-chaim.mp4" poster="/videos/experts-chaim-poster.jpg" title="העדות של חיים אדרת" playsinline preload="none" style="object-position:50% 100%"></video><button class="play" type="button" aria-label="לצפייה בעדות של חיים אדרת"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span></button></div>
+        <figcaption><b>חיים אדרת</b>עובד סוציאלי קליני ומטפל בהתמכרויות<br />בוגר התוכנית</figcaption>
       </figure>
       <figure class="vid">
-        <div class="frame"><video src="/videos/experts-galia.mp4#t=0.1" title="העדות של גליה גביש" controls playsinline preload="metadata"></video></div>
+        <div class="frame"><video src="/videos/experts-galia.mp4" poster="/videos/experts-galia-poster.jpg" title="העדות של גליה גביש" playsinline preload="none" style="object-position:50% 0%"></video><button class="play" type="button" aria-label="לצפייה בעדות של גליה גביש"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span></button></div>
         <figcaption><b>גליה גביש</b>מטפלת LiCBT</figcaption>
       </figure>
     </div>
@@ -246,13 +256,14 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   };
   if (tick()) { const iv = setInterval(() => { if (!tick()) clearInterval(iv); }, 1000); }
 
-  // Testimonial iframe loads only when it comes near the screen (keeps the first screen fast).
-  const lazy = [...document.querySelectorAll('iframe[data-src]')];
-  const load = f => { if (!f.src) f.src = f.dataset.src; };
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { load(e.target); io.unobserve(e.target); } }), { rootMargin: '400px 0px' });
-    lazy.forEach(f => io.observe(f));
-  } else lazy.forEach(load);
+  // Testimonials: our play button starts the video and hands over to the browser controls; one plays at a time.
+  const vids = [...document.querySelectorAll(".vid video")];
+  document.querySelectorAll(".vid .play").forEach((btn, i) => btn.addEventListener("click", () => {
+    const v = vids[i];
+    vids.forEach(o => { if (o !== v) o.pause(); });
+    btn.hidden = true; v.controls = true; v.play().catch(() => {});
+    track("replay_testimonial_play", { who: i === 0 ? "chaim" : "galia" });
+  }));
 
   // ---- Analytics (no-ops in preview) ----
   const qs = new URLSearchParams(location.search);
