@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   ArrowLeft,
@@ -11,6 +11,7 @@ import {
   MessageCircle,
   Mic,
   PhoneCall,
+  Play,
   Quote,
   Sparkles,
   Target,
@@ -58,10 +59,12 @@ const DEADLINE = new Date("2026-12-17T23:59:00+02:00");
 const DEADLINE_TEXT = "בונוס פגישת דיוקים אישית נוספת לנרשמים עד יום חמישי, 17.12, בשעה 23:59";
 
 // Google Drive videos (shared "anyone with the link"), played in Drive's own player.
-const CHAIM_VIDEO_ID = "1OzoXsJf4Tq6js49wRqozoIDEpU6g_ANn"; // vertical selfie video, 1080x1920
 const MENTOR_DEMO_ID = "1PlQ9V45CEOVkjdTyHAC4hYsnCnpMktk9"; // screen recording, 1920x1080
 // Served from /public (vertical 1080x1920, 58 s, moov atom at the start so it streams before fully downloading).
 const GALIA_VIDEO_SRC = "/videos/experts-galia.mp4";
+// Chaim's final testimonial (the Drive file "המלצה_חיים_סופי"), re-encoded to 720x1280 for the web. Served from
+// /public like Galia's so both share one player look (the Drive player added a black bar and its own controls).
+const CHAIM_VIDEO_SRC = "/videos/experts-chaim.mp4";
 
 const waLink = (text: string) => `https://wa.me/${ELIANA_WHATSAPP}?text=${encodeURIComponent(text)}`;
 const askHref = waLink("היי אליענה, יש לי שאלה על תוכנית המומחים");
@@ -184,12 +187,28 @@ function DriveVideo({ id, title, vertical = false }: { id: string; title: string
   );
 }
 
-// A vertical video file of our own, in the same frame as DriveVideo. "#t=0.1" makes the browser show the first frame
-// as the cover; preload="metadata" keeps the 30 MB file from loading until someone presses play.
-function LocalVideo({ src, title }: { src: string; title: string }) {
+// A vertical testimonial of our own, same look for every one (also on /webinarDec26/replay): a cover image, one
+// cream play button below the face, browser controls only after play. The 9:15 frame trims 1/16 of the height, which
+// "position" uses to line the heads up (Chaim anchored to the bottom, Galia to the top). Nothing loads before play.
+function TestimonialVideo({ src, poster, title, position, who }: { src: string; poster: string; title: string; position: string; who: string }) {
+  const [started, setStarted] = useState(false);
+  const ref = useRef<HTMLVideoElement>(null);
+  const start = () => {
+    document.querySelectorAll<HTMLVideoElement>(".testimonial-video").forEach((v) => { if (v !== ref.current) v.pause(); });
+    setStarted(true);
+    ref.current?.play().catch(() => {});
+    trackEvent("experts_testimonial_play", { who });
+  };
   return (
-    <div className="mx-auto aspect-[9/16] w-full max-w-[340px] overflow-hidden rounded-3xl border border-border bg-black shadow-[var(--shadow-elevated)]">
-      <video src={`${src}#t=0.1`} title={title} aria-label={title} controls playsInline preload="metadata" className="h-full w-full object-cover" />
+    <div className="relative mx-auto aspect-[9/15] w-full max-w-[340px] overflow-hidden rounded-3xl bg-black shadow-[var(--shadow-elevated)]">
+      <video ref={ref} src={src} poster={poster} title={title} aria-label={title} controls={started} playsInline preload="none" className="testimonial-video h-full w-full object-cover" style={{ objectPosition: position }} />
+      {!started && (
+        <button type="button" onClick={start} aria-label={title} className="group absolute inset-0 flex items-end justify-center bg-gradient-to-b from-transparent from-60% to-black/25 pb-[46%]">
+          <span className="flex h-[68px] w-[68px] items-center justify-center rounded-full bg-[hsl(38_44%_96%/0.92)] shadow-lg transition-transform group-hover:scale-105">
+            <Play className="ml-1 h-6 w-6 fill-primary text-primary" />
+          </span>
+        </button>
+      )}
     </div>
   );
 }
@@ -508,13 +527,13 @@ const ExpertsSales = () => {
           {/* Two vertical testimonial videos side by side (one under the other on phones), one join button under both. */}
           <div className="reveal mt-8 grid items-start gap-10 md:grid-cols-2">
             <figure className="flex flex-col items-center text-center">
-              <DriveVideo id={CHAIM_VIDEO_ID} title="העדות של חיים אדרת" vertical />
+              <TestimonialVideo src={CHAIM_VIDEO_SRC} poster="/videos/experts-chaim-poster.jpg" title="העדות של חיים אדרת" position="50% 100%" who="chaim" />
               <blockquote className="mt-5 font-display text-xl leading-[1.6] text-primary md:text-2xl">“אני יכול לומר שאני רואה תוצאות בשטח. אנשים באים לקליניקה.”</blockquote>
-              <figcaption className="mt-3 max-w-[340px] text-sm text-muted-foreground">חיים אדרת, עובד סוציאלי בהתמחות קלינית, מטפל בהתמכרויות ומנחה קורסים לצוותי חינוך, בוגר התוכנית הקודמת</figcaption>
+              <figcaption className="mt-3 max-w-[340px] text-sm leading-relaxed text-muted-foreground"><span className="block font-semibold text-primary">חיים אדרת</span>עובד סוציאלי קליני ומטפל בהתמכרויות<br />בוגר התוכנית הקודמת</figcaption>
             </figure>
             <figure className="flex flex-col items-center text-center">
-              <LocalVideo src={GALIA_VIDEO_SRC} title="העדות של גליה גביש" />
-              <figcaption className="mt-5 max-w-[340px] text-sm text-muted-foreground">גליה גביש, מטפלת LiCBT</figcaption>
+              <TestimonialVideo src={GALIA_VIDEO_SRC} poster="/videos/experts-galia-poster.jpg" title="העדות של גליה גביש" position="50% 0%" who="galia" />
+              <figcaption className="mt-5 max-w-[340px] text-sm leading-relaxed text-muted-foreground"><span className="block font-semibold text-primary">גליה גביש</span>מטפלת LiCBT</figcaption>
             </figure>
           </div>
           <div className="reveal mt-10 flex justify-center">
