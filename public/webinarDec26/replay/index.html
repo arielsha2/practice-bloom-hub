@@ -156,7 +156,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   <div class="wrap">
     <h1><span>הקלטת ההדרכה</span>איך ליצור קליניקה יציבה ומבוקשת</h1>
     <div class="player" id="video-live">
-      <iframe id="player" title="הקלטת ההדרכה: איך ליצור קליניקה יציבה ומבוקשת" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <div id="player"></div>
     </div>
     <p class="jump" id="jump" hidden></p>
     <div class="gone" id="video-gone" hidden>
@@ -168,8 +168,8 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   </div>
 </section>
 
-<!-- 2. CHAPTERS (Drive's player cannot jump to a time: a click scrolls up to the player and says where the part
-     starts. The clicks are logged, they show which parts people wanted to see.) -->
+<!-- 2. CHAPTERS (a click scrolls up to the player and starts the video at that part. The clicks are logged: they
+     show which parts people wanted to see.) -->
 <section class="chapters" id="chapters" data-track="chapters">
   <div class="wrap">
     <h2>מה נגלה בהדרכה</h2>
@@ -213,12 +213,13 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   const REPLAY_KEY = 'clinic-webinar-2026-12-15-replay';
   // The recording ends Thursday 17.12.2026 at 23:59, Israel time (winter, UTC+2).
   const DEADLINE = new Date('2026-12-17T23:59:00+02:00').getTime();
-  // Google Drive file (shared "anyone with the link"). Its player cannot be told to jump to a time.
-  const DRIVE_ID = '1o_JMPq1kVfE2i0WRZGMQ2_mXDv2ZOgqV';
+  // YouTube video (the same recording, uploaded 16.12). The IFrame API lets the chapter tiles jump to a time and
+  // tells us which minutes were actually played.
+  const YT_ID = 'LruMY1pUdbg';
   const WHATSAPP = '972523379716';
   const WA_TEXT = 'היי אליענה, צפיתי בהקלטת ההדרכה ויש לי שאלה על תוכנית המומחים';
 
-  // [time, label on the tile, title] Times are from the Zoom recording (same file as on Drive).
+  // [time, label on the tile, title] Times are from the Zoom recording (same file as on YouTube).
   const chapters = [
     ['03:23', 'פתיחה', 'ארבע חוליות הקליניקה'],
     ['31:55', 'חוליה 1', 'נוכחות מקצועית שיוצרת ביקוש'],
@@ -244,17 +245,33 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   // ---- Video ----
   const live = document.getElementById('video-live'), gone = document.getElementById('video-gone');
   const timer = document.getElementById('timer');
+  let player = null, ready = false, started = false;
   const setVideo = () => {
     if (expired()) {
       live.hidden = true; gone.hidden = false; timer.hidden = true;
-      document.getElementById('player').removeAttribute('src');
+      try { player && player.destroy(); } catch (_) {}
+      player = null; ready = false;
       document.getElementById('chapters').hidden = true;
       return;
     }
-    const f = document.getElementById('player');
-    if (!f.getAttribute('src')) f.src = 'https://drive.google.com/file/d/' + DRIVE_ID + '/preview';
+    if (window.YT && YT.Player) { makePlayer(); return; }
+    window.onYouTubeIframeAPIReady = makePlayer;
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(s);
   };
-  setVideo();
+  function makePlayer() {
+    if (player || expired()) return;
+    player = new YT.Player('player', {
+      videoId: YT_ID,
+      host: 'https://www.youtube-nocookie.com',
+      playerVars: { rel: 0, playsinline: 1, hl: 'he', modestbranding: 1 },
+      events: {
+        onReady: () => { ready = true; const f = player.getIframe(); f.title = 'הקלטת ההדרכה: איך ליצור קליניקה יציבה ומבוקשת'; },
+        onStateChange: e => { if (e.data === 1 && !started) { started = true; track('replay_play_click'); } }
+      }
+    });
+  }
 
   // ---- Countdown ----
   const pad = n => String(n).padStart(2, '0');
@@ -315,9 +332,16 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
         body: JSON.stringify(rows.map(r => Object.assign({}, base, r))) }).catch(() => {});
     } catch (_) {}
   }
-  // Seconds each section sits in the middle of the screen while the tab is visible. Time on "video" (or with the
-  // player full screen) is the closest we can get to watching time with Drive's player.
+  // Seconds each section sits in the middle of the screen while the tab is visible.
   const secs = {};
+  // Watching: every second the video is playing adds one second to the minute of the video being played ("m:12" =
+  // minute 12, i.e. 12:00-12:59). Counted also when the tab is in the background (people listen). This is what shows
+  // where people stayed, skipped and stopped.
+  setInterval(() => {
+    if (!ready || !player || player.getPlayerState() !== 1) return;
+    const k = 'm:' + Math.floor(player.getCurrentTime() / 60);
+    secs[k] = (secs[k] || 0) + 1;
+  }, 1000);
   setInterval(() => {
     if (document.visibilityState !== 'visible') return;
     if (document.fullscreenElement) { secs.video = (secs.video || 0) + 1; return; }
@@ -336,20 +360,27 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
   addEventListener('pagehide', flush);
 
-  // Chapter tiles: scroll up to the player and say where that part starts (Drive's player cannot jump by itself)
+  // Chapter tiles: scroll up to the player and play from where that part starts. If the player has not loaded
+  // (YouTube blocked), say where the part starts instead.
   const jump = document.getElementById('jump');
+  const toSec = t => t.split(':').reduce((a, v) => a * 60 + +v, 0);
   document.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => {
     const [t, label, title] = chapters[+b.dataset.ch];
-    jump.innerHTML = label + ', ' + title + ': מדקה <b>' + t + '</b> בסרטון';
-    jump.hidden = false;
+    if (ready && player) {
+      jump.hidden = true;
+      player.seekTo(toSec(t), true);
+      player.playVideo();
+    } else {
+      jump.innerHTML = label + ', ' + title + ': מדקה <b>' + t + '</b> בסרטון';
+      jump.hidden = false;
+    }
     document.getElementById('video-live').scrollIntoView({ behavior: 'smooth', block: 'start' });
     track('replay_chapter_click', { chapter: (t + ' ' + title).slice(0, 80) });
   }));
   track('replay_view', { expired: expired() });
   // GA/Clarity only: no Meta "Lead" here, so ad campaigns that optimise for sign-ups are not skewed by clicks.
   document.querySelectorAll('[data-cta]').forEach(a => a.addEventListener('click', () => track('replay_cta_click', { location: a.dataset.cta })));
-  // A rough "started watching" signal: the iframe takes focus when someone clicks play inside it.
-  addEventListener('blur', () => { if (document.activeElement && document.activeElement.id === 'player') track('replay_play_click'); }, { once: true });
+  setVideo();
 }
 </script>
 </body>

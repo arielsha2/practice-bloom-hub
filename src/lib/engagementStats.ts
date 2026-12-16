@@ -43,6 +43,46 @@ export const SALES_SECTIONS: [string, string][] = [
 
 export const CHAPTERS = ["03:23", "31:55", "44:02", "54:53", "1:08:34", "1:21:33"];
 
+/** Replay chapters as [start minute, short label], for marking the watch curve. */
+export const CHAPTER_MARKS: [number, string][] = [
+  [3, "פתיחה"], [31, "חוליה 1"], [44, "חוליה 2"], [54, "חוליה 3"], [68, "חוליה 4"], [81, "ההזמנה"],
+];
+
+/** "m:12" rows are seconds of the video played inside minute 12 (logged by the replay page's YouTube player). */
+const isMinute = (detail: string | null) => !!detail && detail.startsWith("m:");
+
+/** A visitor "watched" a minute when at least this many seconds of it played. */
+export const WATCHED_MIN_SEC = 20;
+
+export type WatchCurve = {
+  watchers: number; // visitors who played at least one minute
+  minutes: { minute: number; viewers: number }[]; // from minute 0 to the last minute anyone watched
+  medianWatchedMin: number; // minutes watched per watcher
+  reachedInvite: number; // watchers who watched a minute at or after the invitation
+};
+
+export function watchCurve(all: EngagementRow[]): WatchCurve {
+  const per = new Map<string, Map<number, number>>(); // visitor -> minute -> seconds
+  for (const r of all) {
+    if (r.page !== "webinar_replay" || r.event !== "section_time" || !isMinute(r.detail) || !r.seconds) continue;
+    const m = Number(r.detail!.slice(2));
+    if (!Number.isFinite(m) || m < 0 || m > 600) continue;
+    const v = per.get(r.visitor_id) ?? new Map<number, number>();
+    v.set(m, (v.get(m) ?? 0) + r.seconds);
+    per.set(r.visitor_id, v);
+  }
+  const watched = [...per.values()].map((v) => [...v].filter(([, s]) => s >= WATCHED_MIN_SEC).map(([m]) => m)).filter((ms) => ms.length);
+  const last = Math.max(-1, ...watched.flat());
+  const minutes = Array.from({ length: last + 1 }, (_, minute) => ({ minute, viewers: watched.filter((ms) => ms.includes(minute)).length }));
+  const invite = CHAPTER_MARKS[CHAPTER_MARKS.length - 1][0];
+  return {
+    watchers: watched.length,
+    minutes,
+    medianWatchedMin: median(watched.map((ms) => ms.length)),
+    reachedInvite: watched.filter((ms) => ms.some((m) => m >= invite)).length,
+  };
+}
+
 const median = (xs: number[]) => {
   if (!xs.length) return 0;
   const s = [...xs].sort((a, b) => a - b);
@@ -98,7 +138,7 @@ export function summarizePage(all: EngagementRow[], page: string, sectionDefs: [
 
   const perVisitor = new Map<string, Map<string, number>>(); // visitor -> section -> seconds
   for (const r of rows) {
-    if (r.event !== "section_time" || !r.detail || !r.seconds) continue;
+    if (r.event !== "section_time" || !r.detail || !r.seconds || isMinute(r.detail)) continue;
     const m = perVisitor.get(r.visitor_id) ?? new Map();
     m.set(r.detail, (m.get(r.detail) ?? 0) + r.seconds);
     perVisitor.set(r.visitor_id, m);
@@ -136,6 +176,7 @@ export type Person = {
   lastSeen: string;
   replaySec: number;
   videoSec: number;
+  watchedSec: number; // seconds of the recording actually played
   chapters: string[];
   salesSec: number;
   topSections: string[]; // the sales-page sections they stayed on longest
@@ -161,7 +202,7 @@ export function people(all: EngagementRow[]): Person[] {
     const key = userId ? `u:${userId}` : email ? `e:${email}` : `v:${vid}`;
     const p = out.get(key) ?? {
       visitorIds: [], userId, email, name: ident?.detail ?? null, firstSeen: rows[0].created_at, lastSeen: rows[0].created_at,
-      replaySec: 0, videoSec: 0, chapters: [], salesSec: 0, topSections: [], faqs: [], joinClicks: 0, leftDetails: false,
+      replaySec: 0, videoSec: 0, watchedSec: 0, chapters: [], salesSec: 0, topSections: [], faqs: [], joinClicks: 0, leftDetails: false,
     };
     p.visitorIds.push(vid);
     p.email ??= email;
@@ -170,7 +211,8 @@ export function people(all: EngagementRow[]): Person[] {
     for (const r of rows) {
       if (r.created_at < p.firstSeen) p.firstSeen = r.created_at;
       if (r.created_at > p.lastSeen) p.lastSeen = r.created_at;
-      if (r.event === "section_time" && r.seconds) {
+      if (r.event === "section_time" && r.seconds && isMinute(r.detail)) p.watchedSec += r.seconds;
+      else if (r.event === "section_time" && r.seconds) {
         if (r.page === "webinar_replay") {
           p.replaySec += r.seconds;
           if (r.detail === "video") p.videoSec += r.seconds;

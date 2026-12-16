@@ -10,8 +10,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  REPLAY_SECTIONS, SALES_SECTIONS, fmtSec, funnel, israelDay, people, summarizePage,
-  type CountStat, type EngagementRow, type PageSummary,
+  CHAPTER_MARKS, REPLAY_SECTIONS, SALES_SECTIONS, WATCHED_MIN_SEC, fmtSec, funnel, israelDay, people, summarizePage, watchCurve,
+  type CountStat, type EngagementRow, type PageSummary, type WatchCurve,
 } from "@/lib/engagementStats";
 
 const CTA_LABEL: Record<string, string> = {
@@ -169,6 +169,57 @@ function PageCard({ title, s, extraTitle, extraEmpty, children }: { title: strin
   );
 }
 
+/** How many people were watching each minute of the recording: where they stayed, skipped ahead and stopped. */
+function WatchCurveCard({ w }: { w: WatchCurve }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const max = Math.max(1, ...w.minutes.map((m) => m.viewers));
+  const mm = (m: number) => `${Math.floor(m / 60) ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}` : m}`;
+  const chapterAt = (m: number) => [...CHAPTER_MARKS].reverse().find(([start]) => m >= start)?.[1] ?? "לפני הפתיחה";
+  const shown = hover !== null ? w.minutes[hover] : null;
+  return (
+    <Card>
+      <CardContent className="space-y-5 p-6">
+        <div>
+          <h2 className="text-2xl font-serif font-semibold text-foreground">איפה צפו בהקלטה</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            כל עמודה היא דקה בסרטון, וגובהה הוא מספר האנשים שצפו בה (לפחות {WATCHED_MIN_SEC} שניות מתוכה). ירידה חדה היא מקום שבו אנשים עצרו או דילגו, עלייה היא מקום שאליו קפצו.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <Stat label="התחילו לצפות" value={w.watchers} />
+          <Stat label="דקות צפייה אופייניות" value={w.watchers ? w.medianWatchedMin : "-"} note="חציון לאדם שצפה" />
+          <Stat label="הגיעו להזמנה" value={w.reachedInvite} note={w.watchers ? `${Math.round((100 * w.reachedInvite) / w.watchers)}% מהצופים` : undefined} />
+        </div>
+        {w.minutes.length === 0 ? (
+          <p className="text-sm text-muted-foreground">עוד אין נתוני צפייה. הם נאספים מהרגע שדף ההקלטה עבר ליוטיוב.</p>
+        ) : (
+          <div dir="ltr">
+            <div className="h-6 text-sm text-foreground" dir="rtl">
+              {shown ? <>דקה {mm(shown.minute)} ({chapterAt(shown.minute)}): <b>{shown.viewers}</b> צופים</> : <span className="text-muted-foreground">אפשר לעבור עם העכבר על העמודות</span>}
+            </div>
+            <div className="relative mt-2 flex h-44 items-end gap-[2px] border-b border-border" onMouseLeave={() => setHover(null)}>
+              {CHAPTER_MARKS.filter(([m]) => m < w.minutes.length).map(([m, label]) => (
+                <div key={label} className="pointer-events-none absolute inset-y-0 border-l border-dashed border-muted-foreground/40" style={{ left: `${(100 * m) / w.minutes.length}%` }}>
+                  <span className="absolute -top-0.5 left-1 whitespace-nowrap text-[11px] text-muted-foreground">{label}</span>
+                </div>
+              ))}
+              {w.minutes.map((m) => (
+                <div key={m.minute} className="flex h-full flex-1 items-end" onMouseEnter={() => setHover(m.minute)} title={`דקה ${mm(m.minute)}: ${m.viewers}`}>
+                  <div
+                    className={`w-full rounded-t-[4px] ${hover === m.minute ? "bg-primary" : "bg-primary/60"}`}
+                    style={{ height: `${(100 * m.viewers) / max}%` }}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="mt-1 flex justify-between text-xs text-muted-foreground"><span>0</span><span>{mm(w.minutes.length - 1)} דק׳</span></div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 const WebinarStatsAdmin = () => {
   const { loading: authLoading, user } = useAuth();
   const { isAdmin, isLoading: adminLoading } = useIsAdmin();
@@ -180,6 +231,7 @@ const WebinarStatsAdmin = () => {
       replay: summarizePage(rows, "webinar_replay", REPLAY_SECTIONS),
       sales: summarizePage(rows, "experts_sales", SALES_SECTIONS),
       funnel: funnel(rows),
+      watch: watchCurve(rows),
       people: people(rows),
     };
   }, [rows]);
@@ -224,13 +276,15 @@ const WebinarStatsAdmin = () => {
               </Card>
 
               <PageCard title="דף ההקלטה" s={data.replay} extraTitle="על אילו חוליות לחצו (מה עניין אותם)" extraEmpty="עוד לא לחצו על חוליות">
-                <Stat label="לחצו על הסרטון" value={data.replay.played} note="הערכה: לחיצה בתוך הנגן" />
+                <Stat label="הפעילו את הסרטון" value={data.replay.played} />
                 <Stat
                   label="זמן אופייני מול הסרטון"
                   value={data.replay.sections[0].reached ? fmtSec(data.replay.sections[0].medianSec) : "-"}
                   note="הזמן שהסרטון היה במרכז המסך"
                 />
               </PageCard>
+
+              <WatchCurveCard w={data.watch} />
 
               <PageCard title="דף המומחים" s={data.sales} extraTitle="שאלות נפוצות שנפתחו (התנגדויות)" extraEmpty="עוד לא נפתחו שאלות">
                 <Stat label="לחצו על הצטרפות" value={data.sales.ctas.filter((c) => c.key.startsWith("cta_click")).reduce((n, c) => n + c.visitors, 0)} note="סכום לפי מיקום הכפתור" />
@@ -264,7 +318,7 @@ function PeopleTable({ list, names, empty }: { list: ReturnType<typeof people>; 
         <thead>
           <tr className="border-b border-border text-right text-muted-foreground">
             <th className="py-2 font-normal">מי</th>
-            <th className="py-2 font-normal">מול הסרטון</th>
+            <th className="py-2 font-normal">צפו בהקלטה</th>
             <th className="py-2 font-normal">חוליות שלחצו</th>
             <th className="py-2 font-normal">בדף המומחים</th>
             <th className="py-2 font-normal">התעכבו הכי הרבה על</th>
@@ -281,7 +335,7 @@ function PeopleTable({ list, names, empty }: { list: ReturnType<typeof people>; 
             return (
               <tr key={p.visitorIds.join()} className="border-b border-border/60 align-top">
                 <td className="py-2 pl-3"><div className="font-medium">{who}</div>{mail && mail !== who && <div className="text-xs text-muted-foreground" dir="ltr">{mail}</div>}</td>
-                <td className="py-2 pl-3">{p.videoSec ? fmtSec(p.videoSec) : "-"}</td>
+                <td className="py-2 pl-3">{p.watchedSec ? fmtSec(p.watchedSec) : p.videoSec ? `~${fmtSec(p.videoSec)}` : "-"}</td>
                 <td className="py-2 pl-3">{p.chapters.join(", ") || "-"}</td>
                 <td className="py-2 pl-3">{p.salesSec ? fmtSec(p.salesSec) : "-"}</td>
                 <td className="py-2 pl-3">{p.topSections.join(", ") || "-"}</td>
