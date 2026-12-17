@@ -12,11 +12,17 @@ export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
   const key = process.env.FLODESK_API_KEY || process.env.flodek_api_key;
-  const segment = process.env.FLODESK_SEGMENT_ID || '6b195fb4202393ee8ec61a12'; // "webinar dec 26"
-  if (!key || !segment) return json({ error: 'not_configured' }, 500);
-
   let body;
   try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
+
+  // Each webinar date has its own Flodesk segment (its workflow sends that date's Zoom link).
+  // The page sends its WEBINAR_KEY; an unknown or missing key falls back to the first webinar.
+  const SEGMENTS = {
+    'clinic-webinar-2026-12-15': process.env.FLODESK_SEGMENT_ID || '6b195fb4202393ee8ec61a12', // "webinar dec 26"
+    'clinic-webinar-2026-12-27': process.env.FLODESK_SEGMENT_ID_DEC27 || '6b232d58354ebc5cf3ae31ad',   // "second webinar dec 26"
+  };
+  const segment = SEGMENTS[String(body.webinar || '')] || SEGMENTS['clinic-webinar-2026-12-15'];
+  if (!key || !segment || segment.startsWith('__')) return json({ error: 'not_configured' }, 500);
 
   const name = String(body.name || '').trim().slice(0, 100);
   const email = String(body.email || '').trim().toLowerCase().slice(0, 200);

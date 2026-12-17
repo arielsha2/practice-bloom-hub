@@ -30,7 +30,10 @@ const GROUP_ORDER: SourceGroup[] = ["site", "community", "lecture", "whatsapp", 
 
 // Webinars reuse the challenge tables (challenge_registrations / challenge_page_views),
 // keyed by the webinar key set in the webinar page (public/webinarDec26/index.html, WEBINAR_KEY).
-export const WEBINAR_ROUNDS = [{ key: "clinic-webinar-2026-12-15", label: "הדרכה 15.12.2026" }];
+export const WEBINAR_ROUNDS = [
+  { key: "clinic-webinar-2026-12-27", label: "הדרכה 27.12.2026" },
+  { key: "clinic-webinar-2026-12-15", label: "הדרכה 15.12.2026" },
+];
 
 // Numbers from Google Analytics for the day before the site started counting
 // (copied by hand from Eliana's GA report, 13.12.2026). Shown apart from the

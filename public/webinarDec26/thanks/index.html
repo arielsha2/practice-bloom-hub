@@ -20,7 +20,7 @@
     window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','G-0S69C9BTJD',{send_page_view:true});
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     fbq('init','1062245520186814');fbq('track','PageView');
-    var leadKey = null, canStore = true; try { leadKey = sessionStorage.getItem('webinar_lead_pending'); sessionStorage.removeItem('webinar_lead_pending'); } catch (_) { canStore = false; } if (leadKey || !canStore) fbq('track', 'Lead', { content_name: leadKey || 'clinic-webinar-2026-12-15' });
+    var leadKey = null, canStore = true; try { leadKey = sessionStorage.getItem('webinar_lead_pending'); sessionStorage.removeItem('webinar_lead_pending'); } catch (_) { canStore = false; } if (leadKey || !canStore) fbq('track', 'Lead', { content_name: leadKey || 'clinic-webinar-2026-12-27' });
   }
 </script>
 
@@ -98,7 +98,7 @@ footer{padding:24px 0 32px;text-align:center;font-size:14px;color:var(--muted)}
   <div class="confirm">
     <span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
     <h1>יופי, נרשמת. נתראה ממש בקרוב.</h1>
-    <p class="line"><strong>יום שלישי, 15.12, בשעה 20:30.</strong><br />הקישור לזום נשלח עכשיו למייל.</p>
+    <p class="line"><strong>יום ראשון, 27.12, בשעה 20:00.</strong><br />הקישור לזום נשלח עכשיו למייל.</p>
 
     <div class="actions">
       <a class="btn btn-wa" id="wa" target="_blank" rel="noopener noreferrer" data-track="webinar_whatsapp_click">
@@ -121,12 +121,12 @@ footer{padding:24px 0 32px;text-align:center;font-size:14px;color:var(--muted)}
 <section class="task">
   <div class="wrap">
     <div class="note">
-      <span class="eyebrow">עד יום שלישי</span>
+      <span class="eyebrow">עד יום ראשון</span>
       <h2>לפני שנפגשים, משימה קטנה אחת</h2>
-      <p>עד יום שלישי, כדאי לכתוב לעצמך מה התשובה שלך היום כשמישהו שואל במה העיסוק שלך. בדיוק במילים של היום, בלי לייפות. בהדרכה נעבוד על זה יחד.</p>
+      <p>עד יום ראשון, כדאי לכתוב לעצמך מה התשובה שלך היום כשמישהו שואל במה העיסוק שלך. בדיוק במילים של היום, בלי לייפות. בהדרכה נעבוד על זה יחד.</p>
       <div class="writing" aria-hidden="true"><span></span><span></span></div>
     </div>
-    <p class="closing">ביום שלישי בבוקר תגיע ממני תזכורת, ושעה לפני, הקישור שוב.</p>
+    <p class="closing">ביום ראשון בבוקר תגיע ממני תזכורת, ושעה לפני, הקישור שוב.</p>
   </div>
 </section>
 
@@ -135,12 +135,12 @@ footer{padding:24px 0 32px;text-align:center;font-size:14px;color:var(--muted)}
 <script>
 {
   // ---- Settings: fill in before going live ----
-  const WHATSAPP_URL = 'https://chat.whatsapp.com/HPYzsrZw2pe90nHLWxSRnS';   // webinar's closed WhatsApp group
-  const ZOOM_URL = 'https://us06web.zoom.us/meeting/register/-zKNiV8hQ3S4reGBDAFr-Q';   // Zoom registration link for 15.12, 20:30
+  const WHATSAPP_URL = 'https://chat.whatsapp.com/EKbceNHjFI78VZt4rxmKhu';   // webinar's closed WhatsApp group
+  const ZOOM_URL = 'https://us06web.zoom.us/meeting/register/6xSgUnM5Rp-4KPzeWlUB4w';   // Zoom registration link for 27.12, 20:00
 
   const TITLE = 'הדרכת Live: איך ליצור קליניקה יציבה ומבוקשת';
-  const START = '20261215T183000Z';   // 20:30 Israel time (UTC+2)
-  const END   = '20261215T200000Z';   // 22:00 Israel time
+  const START = '20261227T180000Z';   // 20:00 Israel time (UTC+2)
+  const END   = '20261227T193000Z';   // 21:30 Israel time
   const DETAILS = 'הדרכת Live בזום עם אליענה שפירא. שעה וחצי, כולל זמן לשאלות.' + (ZOOM_URL ? '\nהקישור לזום: ' + ZOOM_URL : '\nהקישור לזום נשלח במייל.');
 
   const wa = document.getElementById('wa'), zoom = document.getElementById('zoom');
@@ -162,7 +162,7 @@ footer{padding:24px 0 32px;text-align:center;font-size:14px;color:var(--muted)}
     const esc = s => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
     const body = [
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TherapyKeys//Webinar//HE', 'BEGIN:VEVENT',
-      'UID:clinic-webinar-2026-12-15@therapykeys.co.il', 'DTSTAMP:20261209T000000Z',
+      'UID:clinic-webinar-2026-12-27@therapykeys.co.il', 'DTSTAMP:20261217T000000Z',
       'DTSTART:' + START, 'DTEND:' + END,
       'SUMMARY:' + esc(TITLE), 'DESCRIPTION:' + esc(DETAILS), 'LOCATION:' + esc(ZOOM_URL || 'Zoom'),
       'BEGIN:VALARM', 'TRIGGER:-PT60M', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(TITLE), 'END:VALARM',
@@ -171,7 +171,7 @@ footer{padding:24px 0 32px;text-align:center;font-size:14px;color:var(--muted)}
     try {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar;charset=utf-8' }));
-      a.download = 'webinar-15-12.ics';
+      a.download = 'webinar-27-12.ics';
       document.body.appendChild(a); a.click(); a.remove();
     } catch (_) {}
   });
