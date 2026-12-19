@@ -168,22 +168,22 @@ export function parseInput(body: any): { input: Input } | { error: string } | { 
 // in her feedback on the November cards ("למה הכוונה ב-X?", "מי בדיוק?", "מה הכאב שבגללו פונים?", "איך ייראו
 // החיים אחרי?"). The therapist adds to the same answer and Neri looks again, up to REFLECT_ROUNDS times per
 // question; after that the page moves on. Each look is one short call on the cheap fast model (gemini-3.8-flash at
-// low effort), so several looks per answer cost little. Code finds the vague words (FOG) and hands them to the model as candidates
+// low effort), so several looks per answer cost little. Code finds the vague words (CARD_FOG) and hands them to the model as candidates
 // to check against the answer; the model only decides whether one of them really leaves the answer unclear and
 // phrases the question. A reply that fails a check is dropped and the page goes on with its own fixed line.
 export const REFLECT_ROUNDS = 4;
 
 // Words that, in Eliana's feedback, almost always got "למה הכוונה?": paths and stages, general states, general
 // outcomes, therapists' verbs and professional terms. Matched with up to two Hebrew prefix letters (ו, ה, ב, ל...).
-export const FOG = [
+export const CARD_FOG = [
   "תהליך", "מסע", "צומת", "צמתי", "מעבר", "מעברי", "משבר", "משברי", "קשיים", "אתגרים", "אתגר", "מתמודד", "התמודדות",
   "תקיעות", "תקוע", "עומס", "הצפה", "מוצפ", "לופים", "לופ", "משקעים", "חסמים", "קיפאון", "קשרים", "פרספקטיבה",
   "ביטחון", "בטחון", "שקט", "רוגע", "שלווה", "איזון", "חופש", "הרמוניה", "חיוניות", "משמעות", "הגשמה", "צמיחה", "יציבות",
   "ריפוי", "שחרור", "לשחרר", "חיבור", "להתחבר", "העצמה", "להעצים", "לחזק", "ויסות", "דפוסים", "דימוי עצמי",
   "ערך עצמי", "גבולות", "אמונות", "שורש", "פוגעני", "קונפליקט", "תפקוד", "מצוקה", "רגשי",
 ];
-const FOG_RE = FOG.map((t) => ({ t, re: new RegExp(`(^|[^\u0590-\u05FF])[ומהבלכשד]{0,2}${t}`) }));
-export const fogIn = (text: string): string[] => FOG_RE.filter(({ re }) => re.test(text)).map(({ t }) => t);
+const CARD_FOG_RE = CARD_FOG.map((t) => ({ t, re: new RegExp(`(^|[^\u0590-\u05FF])[ומהבלכשד]{0,2}${t}`) }));
+export const cardFogIn = (text: string): string[] => CARD_FOG_RE.filter(({ re }) => re.test(text)).map(({ t }) => t);
 
 // What each answer has to give before the card can be built: the checks Eliana made again and again.
 export const PRECISION = [
@@ -213,7 +213,7 @@ follow_up: שאלת דיוק אחת, או מחרוזת ריקה "" אם התשו
 
 export function buildReflectUser(step: number, answers: string[], clientWord: ClientWord, round = 0, prevFollowUps: string[] = []): string {
   const prior = answers.slice(0, step).map((a, k) => `שאלה ${k + 1}: ${QUESTIONS[k]}\nתשובה: ${a}`).join("\n\n");
-  const fog = fogIn(answers[step]);
+  const fog = cardFogIn(answers[step]);
   const asked = prevFollowUps.filter(Boolean).map((q) => `"${q}"`).join(", ");
   const last = round >= REFLECT_ROUNDS - 1;
   const again = round > 0
