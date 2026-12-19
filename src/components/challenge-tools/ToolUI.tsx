@@ -122,7 +122,7 @@ export function Guided({
   // error or a slow reply (over REFLECT_WAIT_MS) falls back to the fixed reaction, so the flow never stalls.
   // Pass round (0-based) and the previous follow-up to the reflection, so Neri can look again at an answer the
   // therapist added to.
-  reflect?: (i: number, answers: string[], round: number, prevFollowUp: string) => Promise<{ mirror?: string; followUp?: string } | null>;
+  reflect?: (i: number, answers: string[], round: number, prevFollowUps: string[]) => Promise<{ mirror?: string; followUp?: string } | null>;
   // How many times Neri may look at the same answer (each look may end in one sharpening question). After the last
   // look, or when the therapist clicks on without changing the answer, the flow moves on.
   reflectRounds?: number;
@@ -133,7 +133,7 @@ export function Guided({
   const [thinking, setThinking] = useState(false);
   const [mirrors, setMirrors] = useState<Record<number, string>>({});
   const [followUps, setFollowUps] = useState<Record<number, string>>({});
-  const reflected = useRef<Map<number, { rounds: number; text: string }>>(new Map());
+  const reflected = useRef<Map<number, { rounds: number; text: string; asked: string[] }>>(new Map());
 
   const finish = async () => {
     setWriting(true);
@@ -187,19 +187,20 @@ export function Guided({
     const changed = !seen || seen.text.trim() !== a.trim();
     if (reflect && !q.custom && (seen?.rounds ?? 0) < reflectRounds && changed) {
       const round = seen?.rounds ?? 0;
-      reflected.current.set(i, { rounds: round + 1, text: a });
+      const asked = seen?.asked ?? [];
+      reflected.current.set(i, { rounds: round + 1, text: a, asked });
       setThinking(true);
       const step = i;
-      const prevFollowUp = followUps[step] ?? "";
       let r: { mirror?: string; followUp?: string } | null = null;
       try {
-        r = await Promise.race([reflect(step, answers, round, prevFollowUp), new Promise<null>((res) => setTimeout(() => res(null), REFLECT_WAIT_MS))]);
+        r = await Promise.race([reflect(step, answers, round, asked), new Promise<null>((res) => setTimeout(() => res(null), REFLECT_WAIT_MS))]);
       } catch {
         r = null;
       }
       setThinking(false);
       if (r?.mirror) setMirrors((m) => ({ ...m, [step]: r!.mirror! }));
       if (r?.followUp) {
+        reflected.current.get(step)?.asked.push(r.followUp);
         setFollowUps((m) => ({ ...m, [step]: r!.followUp! }));
         return; // stay: the therapist adds to the same answer, and Neri looks again (up to reflectRounds)
       }
@@ -300,7 +301,7 @@ export function Guided({
           <NeriLine>
             <span className="text-foreground">{followUps[i]}</span>
           </NeriLine>
-          <p className="ps-12 text-xs text-muted-foreground">אפשר להוסיף לתשובה שכבר כתבת, ואז להמשיך.</p>
+          <p className="ps-12 text-xs text-muted-foreground">אפשר להוסיף לתשובה שכבר כתבת, ואז להמשיך. ואם אין מה להוסיף, לחיצה על “הבא” ממשיכה הלאה.</p>
         </div>
       )}
       {nudged && !q.custom && (

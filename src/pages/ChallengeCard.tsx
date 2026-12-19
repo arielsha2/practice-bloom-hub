@@ -32,7 +32,7 @@ import { guessGender, usableName } from "@/lib/hebrewNames";
 // beneath it; what changed after a few months; what was different in the therapist's way), with Neri mirroring each
 // answer in one sentence and, when an answer stays general, asking once for one concrete person. Then three versions
 // of "אני עוזר ל… ל…", a card to refine, a PDF and a PNG. A few minutes in all. Since 2026-12-20 Neri may look at an
-// answer twice and ask one sharpening question each time (Eliana's feedback on the November cards), and the card is
+// answer up to four times and ask one sharpening question each time (Eliana's feedback on the November cards), and the card is
 // revealed only after two short steps: choosing the niche wording, then the personal details and photo (skippable).
 // What goes to Eliana on WhatsApp is the spoken sentence, not the card image. The therapist is never asked for
 // their gender: the opening follows the account name when it is clear and is neutral otherwise, and every question
@@ -884,7 +884,7 @@ const ChallengeCard = () => {
                   יצטרך אותך.
                 </p>
                 <p className="text-muted-foreground">
-                  אחרי כל תשובה אשקף לך בקצרה מה שמעתי. כשמשהו עדיין כללי מדי, אשאל שאלה קטנה אחת לדיוק, כדי שמי שקורא את הכרטיס יבין מיד במה מדובר ויחשוב על
+                  אחרי כל תשובה אשקף לך בקצרה מה שמעתי. כשמשהו עדיין כללי מדי, אשאל שאלות קטנות לדיוק, אחת בכל פעם, כדי שמי שקורא את הכרטיס יבין מיד במה מדובר ויחשוב על
                   מישהו שצריך אותך.
                 </p>
                 <p className="text-sm text-muted-foreground">זה ניסוי ולא מבחן, ואין כאן תשובה נכונה. כעשר דקות.</p>
@@ -908,7 +908,7 @@ const ChallengeCard = () => {
               </div>
             }
             reflect={(step, a, round, prev) => reflectAnswer(step, a, clientWord, round, prev)}
-            reflectRounds={2}
+            reflectRounds={4}
             conversational
             writingText="מנסחת את המשפט שלך…"
             finishLabel="לכתוב את הגרסאות"

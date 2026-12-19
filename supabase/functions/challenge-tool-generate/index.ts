@@ -167,10 +167,11 @@ export function parseInput(body: any): { input: Input } | { error: string } | { 
 // enough to build a card from. When it is not, she asks ONE sharpening question, the kind Eliana asked participants
 // in her feedback on the November cards ("למה הכוונה ב-X?", "מי בדיוק?", "מה הכאב שבגללו פונים?", "איך ייראו
 // החיים אחרי?"). The therapist adds to the same answer and Neri looks again, up to REFLECT_ROUNDS times per
-// question; after that the page moves on. Code finds the vague words (FOG) and hands them to the model as candidates
+// question; after that the page moves on. Each look is one short call on the cheap fast model (gemini-3.8-flash at
+// low effort), so several looks per answer cost little. Code finds the vague words (FOG) and hands them to the model as candidates
 // to check against the answer; the model only decides whether one of them really leaves the answer unclear and
 // phrases the question. A reply that fails a check is dropped and the page goes on with its own fixed line.
-export const REFLECT_ROUNDS = 2;
+export const REFLECT_ROUNDS = 4;
 
 // Words that, in Eliana's feedback, almost always got "למה הכוונה?": paths and stages, general states, general
 // outcomes, therapists' verbs and professional terms. Matched with up to two Hebrew prefix letters (ו, ה, ב, ל...).
@@ -210,11 +211,13 @@ follow_up: שאלת דיוק אחת, או מחרוזת ריקה "" אם התשו
 
 כללי לשון: עברית חמה ומכובדת, לא רחובית ולא שיווקית. לא ידוע אם המטפל גבר או אישה: אל תפני אליו בפועל שמשתנה לפי מגדר (לא "את חושבת", לא "אתה מרגיש", לא "תארי"), ובלי לוכסנים. מותר: שלך, אליך, אצלך, ממך, ופעלי עבר בגוף שני (עשית, ראית), ושאלות בלי פנייה ("מה קורה...?", "איך זה נראה...?"). על האדם שתואר מותר לדבר בלשון זכר או נקבה לפי התיאור. אסור להשתמש במילים: ${BANNED.join(", ")}.`;
 
-export function buildReflectUser(step: number, answers: string[], clientWord: ClientWord, round = 0, prevFollowUp = ""): string {
+export function buildReflectUser(step: number, answers: string[], clientWord: ClientWord, round = 0, prevFollowUps: string[] = []): string {
   const prior = answers.slice(0, step).map((a, k) => `שאלה ${k + 1}: ${QUESTIONS[k]}\nתשובה: ${a}`).join("\n\n");
   const fog = fogIn(answers[step]);
+  const asked = prevFollowUps.filter(Boolean).map((q) => `"${q}"`).join(", ");
+  const last = round >= REFLECT_ROUNDS - 1;
   const again = round > 0
-    ? `\n\nזו הבדיקה השנייה של אותה תשובה. קודם שאלת: "${prevFollowUp}", והמטפל הוסיף לתשובה. אם מה שחסר כבר נענה, או שהתשובה מספיק טובה כדי להמשיך, follow_up הוא "". שאלי שוב רק אם עדיין חסר משהו מהותי, ואל תחזרי על אותה שאלה.`
+    ? `\n\nזו בדיקה מספר ${round + 1} של אותה תשובה (עד ${REFLECT_ROUNDS}). ${asked ? `כבר שאלת עליה: ${asked}, והמטפל הוסיף לתשובה. ` : ""}בדקי שוב את כל מה שהתשובה צריכה לתת. אם עדיין חסר משהו מהותי, שאלי על הדבר הבא שחסר, ולא על מה שכבר נענה. אל תחזרי על שאלה ששאלת. אם התשובה כבר מדויקת מספיק כדי לבנות ממנה כרטיס ברור, follow_up הוא "".${last ? " זו ההזדמנות האחרונה לשאלה על התשובה הזו: שאלי רק אם בלי זה הכרטיס יישאר עמום." : ""}`
     : "";
   return `המטפל קורא לאנשים שמגיעים אליו "${clientWord}".
 ${prior ? `\nמה שנאמר עד עכשיו:\n${prior}\n` : ""}
@@ -835,7 +838,9 @@ async function handleReflect(body: any, userId: string, deps: Deps): Promise<Res
   await deps.logReflect(userId);
   try {
     const round = Math.min(Math.max(Number(body?.round) || 0, 0), REFLECT_ROUNDS - 1);
-    const prev = typeof body?.prev_follow_up === "string" ? body.prev_follow_up.replace(/\s+/g, " ").trim().slice(0, 300) : "";
+    // The sharpening questions already asked about this answer (an array; a single string from older pages).
+    const rawPrev = Array.isArray(body?.prev_follow_ups) ? body.prev_follow_ups : [body?.prev_follow_up];
+    const prev = rawPrev.filter((q: unknown): q is string => typeof q === "string" && !!q.trim()).slice(-REFLECT_ROUNDS).map((q: string) => q.replace(/\s+/g, " ").trim().slice(0, 300));
     const out = validateReflect(parseJson(await deps.callModel(REFLECT_SYSTEM, buildReflectUser(step, raw, parseClientWord(body?.client_word), round, prev))));
     return json(200, out ? { status: "ok", ...out } : { status: "skip" });
   } catch {

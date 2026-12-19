@@ -106,11 +106,11 @@ export async function reflectAnswer(
   answers: string[],
   clientWord: ClientWord,
   round = 0,
-  prevFollowUp = "",
+  prevFollowUps: string[] = [],
 ): Promise<{ mirror?: string; followUp?: string } | null> {
   try {
     const { data, error } = await supabase.functions.invoke("challenge-tool-generate", {
-      body: { tool: "professional-card", action: "reflect", step, answers: answers.slice(0, step + 1), client_word: clientWord, round, prev_follow_up: prevFollowUp },
+      body: { tool: "professional-card", action: "reflect", step, answers: answers.slice(0, step + 1), client_word: clientWord, round, prev_follow_ups: prevFollowUps },
     });
     if (error || data?.status !== "ok" || typeof data.mirror !== "string") return null;
     return { mirror: data.mirror, followUp: typeof data.follow_up === "string" && data.follow_up ? data.follow_up : undefined };
