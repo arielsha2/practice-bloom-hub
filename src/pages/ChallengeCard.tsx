@@ -18,7 +18,7 @@ import {
   THEME_SWATCH,
 } from "@/components/challenge-tools/ToolDocuments";
 import type { CardData, CardTheme } from "@/components/challenge-tools/ToolDocuments";
-import { Chips, DownloadButtons, Guided, NeriLine, SERIF, ScaledBox, useChallengeToolFonts } from "@/components/challenge-tools/ToolUI";
+import { Chips, DownloadButtons, Guided, NeriBubble, NeriLine, SERIF, ScaledBox, useChallengeToolFonts } from "@/components/challenge-tools/ToolUI";
 import type { QDef } from "@/components/challenge-tools/ToolUI";
 import { MoreMentorTools } from "@/components/challenge-tools/MoreMentorTools";
 import { downloadPdf, downloadPng, pngBlob } from "@/lib/challengeToolsExport";
@@ -228,6 +228,10 @@ function CardResult({ row, accountName, source, onRestart, carry }: { row: CardR
   const nicheDetail = edit.nicheDetail ?? n?.detail ?? "";
   const nicheEdited = edit.nicheTitle != null || edit.nicheDetail != null;
   const [editingNiche, setEditingNiche] = useState(false);
+  // On the choosing step nothing is marked until the therapist picks a sentence (or writes one).
+  const [sentenceTouched, setSentenceTouched] = useState(false);
+  const sentencePicked = stage === "done" || sentenceTouched || sentence != null;
+  const [showVariants, setShowVariants] = useState(false);
   const cardData: CardData = useMemo(
     () => ({
       name: edit.name,
@@ -274,15 +278,16 @@ function CardResult({ row, accountName, source, onRestart, carry }: { row: CardR
     <div className="space-y-3">
           <div className="space-y-2.5">
             {content.variants.map((vr, k) => {
-              const on = edit.variant === k && !sentence;
+              const on = sentencePicked && edit.variant === k && !sentence;
               return (
                 <button
                   key={k}
                   onClick={() => {
                     update({ variant: k, sentence: null });
+                    setSentenceTouched(true);
                     setEditingSentence(false);
                   }}
-                  className={`block w-full rounded-xl border p-4 text-start transition-colors ${on ? "border-primary bg-card shadow-sm" : "border-mentor-border bg-card/60 hover:bg-card"}`}
+                  className={`block w-full rounded-xl border-2 p-4 text-start transition-colors ${on ? "border-primary bg-card shadow-sm" : "border-mentor-border bg-card/60 hover:bg-card"}`}
                 >
                   <span className="flex items-center justify-between text-[11px] text-muted-foreground">
                     {vr.tag}
@@ -338,21 +343,27 @@ function CardResult({ row, accountName, source, onRestart, carry }: { row: CardR
     </div>
   );
 
-  // ---- step 1 of 2 before the card: choosing the wording of the niche
+  // ---- step 1 of 2 before the card: choosing the wording of the niche (on the card) and of the spoken sentence
   if (professional && stage === "niche") {
     const picked = edit.niche != null || nicheEdited;
     return (
-      <div className="mx-auto max-w-2xl space-y-5 py-8">
+      <div className="mx-auto max-w-2xl space-y-6 py-8">
         <div className="text-center">
           <p className="section-eyebrow">שלב 1 מתוך 2 לפני הכרטיס</p>
           <h2 className="mt-1 text-3xl text-primary sm:text-4xl" style={{ fontFamily: SERIF }}>
-            איך לנסח את הנישה שלך?
+            בוחרים את הניסוחים שלך
           </h2>
         </div>
-        <NeriLine>
-          מתוך מה שסיפרת ניסחתי שלוש אפשרויות לנישה, כל אחת מזווית אחרת: לפי הקהל, לפי הקושי ולפי השינוי. זו השורה שתופיע על הכרטיס מתחת לשם שלך. בחרו
-          את הניסוח שהכי מדויק לכם, ואפשר גם לערוך אותו במילים שלכם.
-        </NeriLine>
+        <NeriBubble>
+          <p className="text-base">
+            מתוך מה שסיפרת ניסחתי שני דברים, ובכל אחד שלוש אפשרויות מזוויות שונות. בחרו בכל אחד את הניסוח שהכי מדויק לכם, ואפשר גם לערוך במילים שלכם.
+          </p>
+        </NeriBubble>
+
+        <p className="pt-2 text-xl font-semibold text-primary" style={{ fontFamily: SERIF }}>
+          1. הנישה, כפי שתופיע על הכרטיס
+        </p>
+        <p className="-mt-4 text-sm text-muted-foreground">השורה שמופיעה מתחת לשם שלך: התחום שבו העבודה שלך מתמחה.</p>
         <div className="space-y-2.5">
           {niches.map((nc, k) => {
             const on = edit.niche === k && !nicheEdited;
@@ -394,22 +405,35 @@ function CardResult({ row, accountName, source, onRestart, carry }: { row: CardR
             {picked ? "לערוך את הניסוח שבחרתי" : "לכתוב ניסוח משלי"}
           </button>
         )}
+
+        <p className="pt-4 text-xl font-semibold text-primary" style={{ fontFamily: SERIF }}>
+          2. המשפט שמציג אותך
+        </p>
+        <p className="-mt-4 text-sm text-muted-foreground">
+          מה עונים כשמישהו שואל במה העבודה שלך: משפט אחד בשפה של יום יום, למי העבודה שלך מיועדת ומה משתנה. את המשפט הזה אפשר לשלוח לאליענה לפידבק.
+        </p>
+        {sentenceChooser}
+
         <div className="flex justify-center pt-2">
           <button
-            disabled={!picked || !nicheTitle.trim()}
+            disabled={!picked || !nicheTitle.trim() || !sentencePicked || !spoken.trim()}
             onClick={() => {
               setEditingNiche(false);
               update({ setup: "details" });
-              trackEvent("challenge_card_niche_chosen", { edited: nicheEdited, option: edit.niche ?? -1 });
+              trackEvent("challenge_card_niche_chosen", { edited: nicheEdited, option: edit.niche ?? -1, sentence_edited: sentence != null, sentence_option: edit.variant });
               scrollTop();
             }}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-7 py-3 font-medium text-primary-foreground shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            זה הניסוח שלי, ממשיכים
+            אלה הניסוחים שלי, ממשיכים
             <ArrowLeft className="h-4 w-4" />
           </button>
         </div>
-        {!picked && <p className="text-center text-xs text-muted-foreground">בחרו אחת מהאפשרויות כדי להמשיך.</p>}
+        {(!picked || !sentencePicked) && (
+          <p className="text-center text-xs text-muted-foreground">
+            {!picked && !sentencePicked ? "בחרו ניסוח לנישה ולמשפט כדי להמשיך." : !picked ? "נשאר לבחור ניסוח לנישה." : "נשאר לבחור ניסוח למשפט."}
+          </p>
+        )}
       </div>
     );
   }
@@ -525,7 +549,7 @@ function CardResult({ row, accountName, source, onRestart, carry }: { row: CardR
 
         {professional && (
           <div className="rounded-3xl border-2 border-primary/25 bg-card p-5 shadow-sm sm:p-7">
-            <p className="text-center text-xs font-semibold uppercase tracking-wide text-mentor-accent">ועוד תוצר, לא פחות חשוב</p>
+            <p className="text-center text-xs font-semibold uppercase tracking-wide text-mentor-accent">המשפט שלך</p>
             <p className="mt-1 text-center text-2xl text-primary sm:text-3xl" style={{ fontFamily: SERIF }}>
               המשפט שמציג את העבודה שלך
             </p>
@@ -537,8 +561,14 @@ function CardResult({ row, accountName, source, onRestart, carry }: { row: CardR
             </blockquote>
 
             <div className="mx-auto mt-6 max-w-xl">
-              <p className="mb-2 text-sm font-semibold text-primary">שלושה ניסוחים, לבחור את זה שהכי נשמע כמוך</p>
-              {sentenceChooser}
+              {showVariants ? (
+                sentenceChooser
+              ) : (
+                <button onClick={() => setShowVariants(true)} className="mx-auto flex items-center gap-1.5 text-sm text-primary underline-offset-2 hover:underline">
+                  <Pencil className="h-3.5 w-3.5" />
+                  לשנות או לערוך את המשפט
+                </button>
+              )}
             </div>
 
             <div className="mt-6 rounded-2xl border border-[#25D366]/40 bg-[#25D366]/[0.06] p-5 text-center">
@@ -875,19 +905,26 @@ const ChallengeCard = () => {
             eyebrow="כלי 1 · כרטיס הביקור המקצועי"
             title="המשפט שמציג אותך"
             intro={
-              <div className="space-y-3 leading-relaxed">
-                <p className="text-lg text-foreground/90">
-                  אני מזמינה אותך לעצור לכמה דקות ולענות על ארבע שאלות קצרות, על אדם אחד שהעבודה שלך שינתה את חייו.
+              <div className="space-y-4 leading-relaxed text-foreground">
+                <p className="text-xl leading-snug text-primary" style={{ fontFamily: SERIF }}>
+                  המטרה: שכשמישהו שואל במה העבודה שלך, הוא יבין מיד, יסתקרן, ויחשוב “אני מכיר מישהו שצריך בדיוק את זה”.
                 </p>
-                <p className="text-muted-foreground">
-                  מהתשובות ננסח יחד את כרטיס הביקור המקצועי שלך, כך שאנשים יידעו בדיוק למי העבודה שלך עוזרת, את מי כדאי להפנות אליך, ויזכרו אותך כשמישהו
-                  יצטרך אותך.
+                <p className="text-base">
+                  לשם כך לא מדברים אל כולם. מדברים אל <strong>אדם אחד</strong>: ה{SINGULAR[clientWord]} שהכי טוב לך לעבוד איתו, שהעבודה שלך פוגשת אותו בדיוק
+                  במקום הנכון.
                 </p>
-                <p className="text-muted-foreground">
-                  אחרי כל תשובה אשקף לך בקצרה מה שמעתי. כשמשהו עדיין כללי מדי, אשאל שאלות קטנות לדיוק, אחת בכל פעם, כדי שמי שקורא את הכרטיס יבין מיד במה מדובר ויחשוב על
-                  מישהו שצריך אותך.
+                <div className="rounded-xl bg-mentor-surface/70 p-4">
+                  <p className="mb-2 text-base font-semibold text-primary">איך זה עובד</p>
+                  <ol className="list-decimal space-y-1.5 ps-5 text-base">
+                    <li>עונים על ארבע שאלות קצרות על האדם הזה: מי הוא ומה קרה כשפנה, מה כאב לו באמת, מה השתנה, ואיך עבדתם יחד.</li>
+                    <li>אחרי כל תשובה אשקף מה שמעתי. אם משהו עדיין כללי, אכתוב במשפט קצר מה כדאי להוסיף.</li>
+                    <li>מהתשובות אנסח לך כמה אפשרויות לנישה על הכרטיס ולמשפט שמציג אותך, ותבחרו את המדויקות לכם.</li>
+                    <li>מוסיפים שם, פרטי קשר ותמונה, ומקבלים כרטיס ביקור מקצועי להורדה.</li>
+                  </ol>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  זה משחק וניסוי, לא מבחן, ואף אחד לא מחלק ציונים. כדאי לשים לרגע ברקע את “מה יחשבו עליי” ולהתמקד באדם שהכי צריך אותך. כעשר דקות.
                 </p>
-                <p className="text-sm text-muted-foreground">זה ניסוי ולא מבחן, ואין כאן תשובה נכונה. כעשר דקות.</p>
               </div>
             }
             questions={buildQuestions(clientWord)}

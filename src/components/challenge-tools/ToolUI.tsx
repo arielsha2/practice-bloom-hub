@@ -134,6 +134,8 @@ export function Guided({
   const [mirrors, setMirrors] = useState<Record<number, string>>({});
   const [followUps, setFollowUps] = useState<Record<number, string>>({});
   const reflected = useRef<Map<number, { rounds: number; text: string; asked: string[] }>>(new Map());
+  // The "add to your answer, or click on" hint is shown with the first sharpening only, not every time.
+  const [hintShown, setHintShown] = useState<number | null>(null);
 
   const finish = async () => {
     setWriting(true);
@@ -201,6 +203,7 @@ export function Guided({
       if (r?.mirror) setMirrors((m) => ({ ...m, [step]: r!.mirror! }));
       if (r?.followUp) {
         reflected.current.get(step)?.asked.push(r.followUp);
+        setHintShown((h) => (h === null ? step * 10 + round : h));
         setFollowUps((m) => ({ ...m, [step]: r!.followUp! }));
         return; // stay: the therapist adds to the same answer, and Neri looks again (up to reflectRounds)
       }
@@ -227,16 +230,16 @@ export function Guided({
 
   if (i < 0) {
     return (
-      <div className="mx-auto max-w-xl space-y-6 py-6">
-        <div>
+      <div className={`mx-auto space-y-6 py-6 ${conversational ? "max-w-2xl" : "max-w-xl"}`}>
+        <div className={conversational ? "text-center" : ""}>
           <p className="section-eyebrow">{eyebrow}</p>
-          <h2 className="mt-2 text-3xl leading-tight text-primary" style={{ fontFamily: SERIF }}>
+          <h2 className={`mt-2 leading-tight text-primary ${conversational ? "text-4xl sm:text-5xl" : "text-3xl"}`} style={{ fontFamily: SERIF }}>
             {title}
           </h2>
           {!conversational &&
             (typeof intro === "string" ? <p className="mt-3 leading-relaxed text-muted-foreground">{intro}</p> : <div className="mt-3">{intro}</div>)}
         </div>
-        {conversational && <NeriBubble>{typeof intro === "string" ? <p className="text-muted-foreground">{intro}</p> : intro}</NeriBubble>}
+        {conversational && <NeriBubble>{typeof intro === "string" ? <p className="text-base text-foreground">{intro}</p> : intro}</NeriBubble>}
         {gate}
         <button
           disabled={!canStart}
@@ -263,7 +266,14 @@ export function Guided({
           ))}
         </span>
       </div>
-      {i > 0 && <NeriLine>{mirrors[i - 1] ?? reactions[i - 1]}</NeriLine>}
+      {i > 0 &&
+        (conversational ? (
+          <NeriBubble name={false}>
+            <p className="text-base text-foreground">{mirrors[i - 1] ?? reactions[i - 1]}</p>
+          </NeriBubble>
+        ) : (
+          <NeriLine>{mirrors[i - 1] ?? reactions[i - 1]}</NeriLine>
+        ))}
       {q.before &&
         (conversational ? (
           <NeriBubble name={false}>
@@ -281,6 +291,23 @@ export function Guided({
           {q.example}
         </p>
       )}
+      {followUps[i] && (
+        <div className="rounded-2xl border-2 border-[hsl(var(--terracotta))] bg-[hsl(var(--terracotta)/0.07)] p-4 shadow-sm">
+          <div className="flex items-start gap-3">
+            <img src="/images/neri-avatar.png" alt="נרי" className="h-11 w-11 shrink-0 rounded-full border-2 border-[hsl(var(--terracotta)/0.5)] object-cover" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <p className="text-xs font-semibold text-[hsl(var(--terracotta))]">עוד דיוק קטן</p>
+              {mirrors[i] && <p className="text-sm text-muted-foreground">{mirrors[i]}</p>}
+              <p className="text-lg leading-snug text-primary" style={{ fontFamily: SERIF }}>
+                {followUps[i]}
+              </p>
+              {hintShown !== null && Math.floor(hintShown / 10) === i && reflected.current.get(i)?.asked.length === 1 && (
+                <p className="text-xs text-muted-foreground">מוסיפים בתיבה שלמטה, לצד מה שכבר כתבת, וממשיכים. אם אין מה להוסיף, “הבא” ממשיך הלאה.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       {q.custom ?? (
         <textarea
           value={a}
@@ -290,19 +317,10 @@ export function Guided({
             setAnswers(next);
             setNudged(false);
           }}
-          rows={4}
+          rows={followUps[i] ? 6 : 4}
           placeholder="כתבו כאן…"
-          className="w-full resize-none rounded-xl border border-mentor-border bg-card p-4 text-base leading-relaxed"
+          className={`w-full resize-none rounded-xl border bg-card p-4 text-base leading-relaxed ${followUps[i] ? "border-[hsl(var(--terracotta))] ring-2 ring-[hsl(var(--terracotta)/0.2)]" : "border-mentor-border"}`}
         />
-      )}
-      {followUps[i] && (
-        <div className="space-y-2 rounded-xl border border-mentor-accent/40 bg-mentor-accent/5 p-4">
-          {mirrors[i] && <NeriLine>{mirrors[i]}</NeriLine>}
-          <NeriLine>
-            <span className="text-foreground">{followUps[i]}</span>
-          </NeriLine>
-          <p className="ps-12 text-xs text-muted-foreground">אפשר להוסיף לתשובה שכבר כתבת, ואז להמשיך. ואם אין מה להוסיף, לחיצה על “הבא” ממשיכה הלאה.</p>
-        </div>
       )}
       {nudged && !q.custom && (
         <NeriLine>אפשר להרחיב קצת? ככל שהתיאור קונקרטי יותר, כך התוצר חד יותר. אם זה מספיק לך, לחצו שוב על “הבא”.</NeriLine>
