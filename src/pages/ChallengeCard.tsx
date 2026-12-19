@@ -32,7 +32,7 @@ import { guessGender, usableName } from "@/lib/hebrewNames";
 // beneath it; what changed after a few months; what was different in the therapist's way), with Neri mirroring each
 // answer in one sentence and, when an answer stays general, asking once for one concrete person. Then three versions
 // of "אני עוזר ל… ל…", a card to refine, a PDF and a PNG. A few minutes in all. Since 2026-12-20 Neri may look at an
-// answer up to four times and ask one sharpening question each time (Eliana's feedback on the November cards), and the card is
+// answer twice, with at most three sharpening questions in the whole exercise and a "that is enough" way on (Eliana's feedback on the November cards), and the card is
 // revealed only after two short steps: choosing the niche wording, then the personal details and photo (skippable).
 // What goes to Eliana on WhatsApp is the spoken sentence, not the card image. The therapist is never asked for
 // their gender: the opening follows the account name when it is clear and is neutral otherwise, and every question
@@ -857,7 +857,7 @@ const ChallengeCard = () => {
     toast.success("התרגיל נמחק. אפשר להתחיל מחדש.");
   };
 
-  const onFinish = async (): Promise<boolean> => {
+  const onFinish = async (): Promise<boolean | number> => {
     const res = await generateCard({ answers, gender, clientWord, source });
     if (res.status === "ok") {
       trackEvent("challenge_card_generated", source ? { src: source } : {});
@@ -870,7 +870,9 @@ const ChallengeCard = () => {
       return true;
     }
     if (res.status === "needs_info") {
-      toast.error(res.missing[0]?.hint ?? "אפשר להרחיב קצת את התשובות?");
+      // Back to the question that is too short, instead of leaving the therapist on the last one.
+      toast(res.missing[0]?.hint ?? "אפשר להרחיב קצת את התשובות?");
+      if (typeof res.missing[0]?.index === "number") return res.missing[0].index;
     } else if (res.status === "limit") {
       toast.error("הגעתם למספר הניסוחים המקסימלי להיום. אפשר לחזור מחר.");
     } else {
@@ -947,7 +949,8 @@ const ChallengeCard = () => {
               </div>
             }
             reflect={(step, a, round, prev) => reflectAnswer(step, a, clientWord, round, prev)}
-            reflectRounds={4}
+            reflectRounds={2}
+            maxFollowUps={3}
             conversational
             writingText="מנסחת את המשפט שלך…"
             finishLabel="לכתוב את הגרסאות"

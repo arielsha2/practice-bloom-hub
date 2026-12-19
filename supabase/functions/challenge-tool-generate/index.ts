@@ -171,7 +171,7 @@ export function parseInput(body: any): { input: Input } | { error: string } | { 
 // low effort), so several looks per answer cost little. Code finds the vague words (CARD_FOG) and hands them to the model as candidates
 // to check against the answer; the model only decides whether one of them really leaves the answer unclear and
 // phrases the question. A reply that fails a check is dropped and the page goes on with its own fixed line.
-export const REFLECT_ROUNDS = 4;
+export const REFLECT_ROUNDS = 2;
 
 // Words that, in Eliana's feedback, almost always got "למה הכוונה?": paths and stages, general states, general
 // outcomes, therapists' verbs and professional terms. Matched with up to two Hebrew prefix letters (ו, ה, ב, ל...).

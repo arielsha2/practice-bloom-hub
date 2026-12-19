@@ -99,6 +99,7 @@ export function Guided({
   showSamples = true,
   reflect,
   reflectRounds = 1,
+  maxFollowUps = Infinity,
   conversational = false,
 }: {
   eyebrow: string;
@@ -113,7 +114,7 @@ export function Guided({
   writingText: string;
   finishLabel: string;
   // May be async: while it runs the "writing" screen stays. Returning false (or throwing) brings the therapist back to the last question.
-  onFinish: () => void | boolean | Promise<void | boolean>;
+  onFinish: () => void | boolean | number | Promise<void | boolean | number>;
   showSamples?: boolean;
   // Neri is present from the first screen: the opening and each question's lead-in are her speech bubbles.
   conversational?: boolean;
@@ -126,6 +127,8 @@ export function Guided({
   // How many times Neri may look at the same answer (each look may end in one sharpening question). After the last
   // look, or when the therapist clicks on without changing the answer, the flow moves on.
   reflectRounds?: number;
+  // How many sharpening questions in the whole exercise at most, so Neri never feels like she will not let go.
+  maxFollowUps?: number;
 }) {
   const [i, setI] = useState(-1);
   const [nudged, setNudged] = useState(false);
@@ -136,11 +139,12 @@ export function Guided({
   const reflected = useRef<Map<number, { rounds: number; text: string; asked: string[] }>>(new Map());
   // The "add to your answer, or click on" hint is shown with the first sharpening only, not every time.
   const [hintShown, setHintShown] = useState<number | null>(null);
+  const followUpCount = useRef(0);
 
   const finish = async () => {
     setWriting(true);
     const minimum = new Promise((resolve) => setTimeout(resolve, 1200));
-    let ok: void | boolean = true;
+    let ok: void | boolean | number = true;
     try {
       ok = await onFinish();
     } catch {
@@ -148,6 +152,12 @@ export function Guided({
     }
     await minimum;
     if (ok === false) setWriting(false);
+    // A number: the question that still needs a few more words; the therapist goes straight back to it.
+    if (typeof ok === "number" && ok >= 0 && ok < questions.length) {
+      setWriting(false);
+      setI(ok);
+      setNudged(true);
+    }
   };
 
   const advance = () => {
@@ -201,7 +211,8 @@ export function Guided({
       }
       setThinking(false);
       if (r?.mirror) setMirrors((m) => ({ ...m, [step]: r!.mirror! }));
-      if (r?.followUp) {
+      if (r?.followUp && followUpCount.current < maxFollowUps) {
+        followUpCount.current += 1;
         reflected.current.get(step)?.asked.push(r.followUp);
         setHintShown((h) => (h === null ? step * 10 + round : h));
         setFollowUps((m) => ({ ...m, [step]: r!.followUp! }));
@@ -302,8 +313,22 @@ export function Guided({
                 {followUps[i]}
               </p>
               {hintShown !== null && Math.floor(hintShown / 10) === i && reflected.current.get(i)?.asked.length === 1 && (
-                <p className="text-xs text-muted-foreground">מוסיפים בתיבה שלמטה, לצד מה שכבר כתבת, וממשיכים. אם אין מה להוסיף, “הבא” ממשיך הלאה.</p>
+                <p className="text-xs text-muted-foreground">אפשר להוסיף בתיבה שלמטה, ואפשר גם להמשיך כמו שזה.</p>
               )}
+              <button
+                onClick={() => {
+                  setFollowUps((m) => {
+                    const rest = { ...m };
+                    delete rest[i];
+                    return rest;
+                  });
+                  advance();
+                }}
+                disabled={thinking}
+                className="mt-1 text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50"
+              >
+                {i === questions.length - 1 ? "זה מספיק, אפשר לנסח" : "זה מספיק, ממשיכים לשאלה הבאה"}
+              </button>
             </div>
           </div>
         </div>
