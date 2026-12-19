@@ -48,13 +48,15 @@ const SINGULAR: Record<ClientWord, string> = { מטופלים: "מטופל", ל�
 const WORK_NOUN: Record<ClientWord, string> = { מטופלים: "הטיפול", לקוחות: "הייעוץ", מתאמנים: "האימון" };
 
 const firstBefore = (one: string) => (
-  <div className="space-y-2">
+  <div className="space-y-3">
     <p>
       לפני שעונים, כדאי לעצור לרגע ולהיזכר ב{one} אחד שהיה לך ממש טוב לעבוד איתו. מישהו שחיכית לפגישות איתו, שהרגשת שהעבודה שלך פוגשת אותו
       בדיוק במקום הנכון, ושהשינוי שעבר מילא אותך.
     </p>
-    <p className="font-semibold text-primary">זה ה{one} שהיית רוצה שיגיעו אליך עוד רבים כמוהו.</p>
-    <p className="text-muted-foreground">
+    <p className="text-lg font-semibold text-primary sm:text-xl" style={{ fontFamily: SERIF }}>
+      זה ה{one} שהיית רוצה שיגיעו אליך עוד רבים כמוהו.
+    </p>
+    <p className="text-base text-foreground/75">
       אפשר לחבר כמה אנשים שפגשת לדמות אחת, או לחשוב על זוג או הורה וילד כיחידה אחת. ואם עדיין לא פגשת כזה, אפשר לדמיין את מי שהיית רוצה שיגיע. בלי
       שם ובלי פרטים מזהים.
     </p>

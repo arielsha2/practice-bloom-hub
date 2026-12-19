@@ -269,7 +269,7 @@ export function Guided({
       {i > 0 &&
         (conversational ? (
           <NeriBubble name={false}>
-            <p className="text-base text-foreground">{mirrors[i - 1] ?? reactions[i - 1]}</p>
+            <p className="text-base text-foreground sm:text-lg">{mirrors[i - 1] ?? reactions[i - 1]}</p>
           </NeriBubble>
         ) : (
           <NeriLine>{mirrors[i - 1] ?? reactions[i - 1]}</NeriLine>
@@ -277,7 +277,7 @@ export function Guided({
       {q.before &&
         (conversational ? (
           <NeriBubble name={false}>
-            <div className="text-sm">{q.before}</div>
+            <div className="text-base leading-relaxed text-foreground sm:text-lg">{q.before}</div>
           </NeriBubble>
         ) : (
           <div className="rounded-xl border border-mentor-border bg-mentor-surface/70 p-4 text-sm leading-relaxed">{q.before}</div>
@@ -296,9 +296,9 @@ export function Guided({
           <div className="flex items-start gap-3">
             <img src="/images/neri-avatar.png" alt="נרי" className="h-11 w-11 shrink-0 rounded-full border-2 border-[hsl(var(--terracotta)/0.5)] object-cover" />
             <div className="min-w-0 flex-1 space-y-1.5">
-              <p className="text-xs font-semibold text-[hsl(var(--terracotta))]">עוד דיוק קטן</p>
-              {mirrors[i] && <p className="text-sm text-muted-foreground">{mirrors[i]}</p>}
-              <p className="text-lg leading-snug text-primary" style={{ fontFamily: SERIF }}>
+              <p className="text-sm font-semibold text-[hsl(var(--terracotta))]">עוד דיוק קטן</p>
+              {mirrors[i] && <p className="text-base text-foreground/80">{mirrors[i]}</p>}
+              <p className="text-xl leading-snug text-primary" style={{ fontFamily: SERIF }}>
                 {followUps[i]}
               </p>
               {hintShown !== null && Math.floor(hintShown / 10) === i && reflected.current.get(i)?.asked.length === 1 && (
@@ -322,9 +322,20 @@ export function Guided({
           className={`w-full resize-none rounded-xl border bg-card p-4 text-base leading-relaxed ${followUps[i] ? "border-[hsl(var(--terracotta))] ring-2 ring-[hsl(var(--terracotta)/0.2)]" : "border-mentor-border"}`}
         />
       )}
-      {nudged && !q.custom && (
-        <NeriLine>אפשר להרחיב קצת? ככל שהתיאור קונקרטי יותר, כך התוצר חד יותר. אם זה מספיק לך, לחצו שוב על “הבא”.</NeriLine>
-      )}
+      {nudged &&
+        !q.custom &&
+        (conversational ? (
+          <div className="rounded-2xl border-2 border-[hsl(var(--terracotta))] bg-[hsl(var(--terracotta)/0.07)] p-4 shadow-sm">
+            <div className="flex items-start gap-3">
+              <img src="/images/neri-avatar.png" alt="נרי" className="h-11 w-11 shrink-0 rounded-full border-2 border-[hsl(var(--terracotta)/0.5)] object-cover" />
+              <p className="pt-1 text-lg leading-snug text-primary" style={{ fontFamily: SERIF }}>
+                אפשר להרחיב קצת? ככל שהתיאור מוחשי יותר, כך הכרטיס יוצא מדויק יותר. ואם זה מספיק לך, לוחצים שוב על “הבא”.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <NeriLine>אפשר להרחיב קצת? ככל שהתיאור קונקרטי יותר, כך התוצר חד יותר. אם זה מספיק לך, לחצו שוב על “הבא”.</NeriLine>
+        ))}
       <div className="flex items-center justify-between">
         <button
           onClick={() => void next()}
