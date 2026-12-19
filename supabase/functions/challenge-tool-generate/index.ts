@@ -163,31 +163,69 @@ export function parseInput(body: any): { input: Input } | { error: string } | { 
 }
 
 // ---------------------------------------------------------------- the short reflection after each answer
-// Neri mirrors each answer in one sentence, in the person's own words, and once per question may ask one
-// follow-up: when the first answer describes a group or a diagnosis instead of one person in a moment of life, or
-// when an answer is apologetic or dismissive of the therapist's own worth. Code decides what is allowed to come
-// back; a reply that fails a check is simply dropped and the page goes on with its own fixed line.
-export const REFLECT_SYSTEM = `את נרי, מנטורית חמה למטפלים, יועצים ומאמנים. המטפל עונה על ארבע שאלות קצרות כדי לנסח משפט אחד לכרטיס ביקור: למי הוא עוזר, מאיפה ולאן. עכשיו הוא ענה על שאלה אחת, ואת מגיבה בקצרה לפני השאלה הבאה.
+// Neri mirrors each answer in one sentence, in the person's own words, and then checks whether the answer is precise
+// enough to build a card from. When it is not, she asks ONE sharpening question, the kind Eliana asked participants
+// in her feedback on the November cards ("למה הכוונה ב-X?", "מי בדיוק?", "מה הכאב שבגללו פונים?", "איך ייראו
+// החיים אחרי?"). The therapist adds to the same answer and Neri looks again, up to REFLECT_ROUNDS times per
+// question; after that the page moves on. Code finds the vague words (FOG) and hands them to the model as candidates
+// to check against the answer; the model only decides whether one of them really leaves the answer unclear and
+// phrases the question. A reply that fails a check is dropped and the page goes on with its own fixed line.
+export const REFLECT_ROUNDS = 2;
+
+// Words that, in Eliana's feedback, almost always got "למה הכוונה?": paths and stages, general states, general
+// outcomes, therapists' verbs and professional terms. Matched with up to two Hebrew prefix letters (ו, ה, ב, ל...).
+export const FOG = [
+  "תהליך", "מסע", "צומת", "צמתי", "מעבר", "מעברי", "משבר", "משברי", "קשיים", "אתגרים", "אתגר", "מתמודד", "התמודדות",
+  "תקיעות", "תקוע", "עומס", "הצפה", "מוצפ", "לופים", "לופ", "משקעים", "חסמים", "קיפאון", "קשרים", "פרספקטיבה",
+  "ביטחון", "בטחון", "שקט", "רוגע", "שלווה", "איזון", "חופש", "הרמוניה", "חיוניות", "משמעות", "הגשמה", "צמיחה", "יציבות",
+  "ריפוי", "שחרור", "לשחרר", "חיבור", "להתחבר", "העצמה", "להעצים", "לחזק", "ויסות", "דפוסים", "דימוי עצמי",
+  "ערך עצמי", "גבולות", "אמונות", "שורש", "פוגעני", "קונפליקט", "תפקוד", "מצוקה", "רגשי",
+];
+const FOG_RE = FOG.map((t) => ({ t, re: new RegExp(`(^|[^\u0590-\u05FF])[ומהבלכשד]{0,2}${t}`) }));
+export const fogIn = (text: string): string[] => FOG_RE.filter(({ re }) => re.test(text)).map(({ t }) => t);
+
+// What each answer has to give before the card can be built: the checks Eliana made again and again.
+export const PRECISION = [
+  "מי בדיוק: שלב בחיים או טווח גילאים, ומה קרה ממש באותו רגע שגרם לפנות עכשיו (הצורך הבוער). אם המטופל הוא ילד, תינוק או נער, צריך לדעת מי פונה (ההורה) ומה ההורה רואה בבית. אם זו קבוצה, אבחנה או נושא כללי ולא אדם אחד ברגע מסוים, זה לא מספיק.",
+  "הכאב: מה קשה לו באמת, במילים שהוא עצמו היה אומר לחבר, ואיך זה נראה ביום רגיל. כאב אחד מוביל ולא רשימה. אם יש כמה, איזה מהם גרם לו להרים טלפון?",
+  "השינוי: מה רואים ושומעים אחרת ביום רגיל, מה הוא עושה עכשיו שלא עשה קודם. תוצאה שהיא רק רגש כללי (ביטחון, שקט, רוגע, שמחה) לא מספיקה.",
+  "הדרך: מה המטפל עשה בפועל ברגע הזה, כך שמי שלא מכיר את התחום מבין. שם של שיטה או מונח מקצועי לא מספיק בלי תיאור של מה קורה בפגישה.",
+];
+
+export const REFLECT_SYSTEM = `את נרי, מנטורית חמה למטפלים, יועצים ומאמנים, ומאומנת על השיטה של אליענה שפירא. המטפל עונה על ארבע שאלות קצרות, ומהתשובות ייבנה כרטיס ביקור מקצועי ומשפט אחד שמציג את מה שהוא עושה. עכשיו הוא ענה על שאלה אחת. את משקפת בקצרה, ובודקת אם התשובה מדויקת מספיק כדי לבנות ממנה כרטיס שאנשים מבחוץ יבינו מיד, ויחשבו על מישהו שצריך אותו.
 
 פורמט: JSON בלבד: {"mirror": "...", "follow_up": "..."}
 
 mirror: משפט אחד, עד 20 מילים, שמשקף את מה שנאמר, במילים של המטפל עצמו. בלי עצה, בלי פרשנות, בלי שבח ובלי "אני שומעת ש". למשל: "אמא שחזרה לעבודה, וזוגיות שהשתתקה בערבים." דברי על האדם שתואר (הוא, היא, הם), לא על המטפל.
 
-follow_up: בדרך כלל מחרוזת ריקה "". כתבי אותו רק באחד משני המצבים:
-1. בשאלה הראשונה בלבד: אם התשובה מתארת קבוצה, אבחנה או נושא ("אנשים עם חרדה", "נשים שרוצות רוגע") ולא אדם אחד ברגע מסוים בחייו. אז שאלה אחת: "מי בדיוק? באיזה רגע בחיים הוא מגיע?" במילים שלך, עד 16 מילים.
-2. בכל שאלה: אם התשובה מתנצלת, מקטינה את עצמה או חוששת להיראות ("לא בטוח שזה מיוחד", "יחשבו שאני עף על עצמי"). אז משפט חמלה קצר ותזכורת שהמשפט הזה נועד לשרת את האדם שאפשר הכי לעזור לו, ושאלה אחת. עד 30 מילים.
-אם התשובה כבר קונקרטית, follow_up הוא "".
+follow_up: שאלת דיוק אחת, או מחרוזת ריקה "" אם התשובה כבר מדויקת מספיק לפי מה שהשאלה הזו צריכה לתת (מופיע בהודעה). כך אליענה מדייקת מטפלים, ואת עושה אותו דבר:
+- מילה עמומה שאומרת מעט למי שבחוץ (משבר, תהליך, קשיים, צמתי החלטה, תקיעות, הצפה, ביטחון, שקט, חיבור, ריפוי, קשרים): "למה הכוונה ב'משברי חיים'? משבר אחד כזה, למשל?" / "מה זה 'עומס' אצלה, איך זה נראה בערב רגיל?"
+- חסר מי בדיוק: "באיזה גיל בערך? ומי פונה אליך, הילד או ההורה?"
+- חסר הכאב שבגללו פונים: "מה הכי מטריד אותה ברגע שהיא מחליטה לפנות?"
+- תוצאה כללית: "איך זה נראה ביום רגיל אחרי? מה היא עושה עכשיו שלא עשתה קודם?"
+- מונח מקצועי או שם של שיטה: "מה קורה בפגישה, במילים של מי שלא מכיר את השיטה?"
+- התשובה מתנצלת, מקטינה את עצמה או חוששת להיראות: משפט חמלה קצר, תזכורת שהמשפט נועד לשרת את האדם שאפשר הכי לעזור לו, ושאלה אחת.
+כללים לשאלה: שאלה אחת בלבד, על הדבר החשוב ביותר שחסר. היא מצטטת מילה או ביטוי מסוים מהתשובה כשזה אפשרי. עד 30 מילים. בלי "נחדד מחר", בלי שבח כללי ובלי הסבר ארוך. רשימת המילים העמומות שהקוד מצא בתשובה היא רק מועמדות: שאלי עליהן רק אם הן באמת משאירות את התשובה לא ברורה. אם המילה כבר מוסברת בתמונה מוחשית באותה תשובה, היא בסדר.
+אל תשאלי על מה שכבר נאמר בתשובות הקודמות. אל תבקשי שם או פרט מזהה.
 
-כללי לשון: עברית חמה ומכובדת, לא רחובית ולא שיווקית. לא ידוע אם המטפל גבר או אישה: אל תפני אליו בפועל שמשתנה לפי מגדר (לא "את חושבת", לא "אתה מרגיש"), ובלי לוכסנים. מותר: שלך, אליך, אצלך, ממך, ופעלי עבר בגוף שני (עשית, ראית). אסור להשתמש במילים: ${BANNED.join(", ")}.`;
+כללי לשון: עברית חמה ומכובדת, לא רחובית ולא שיווקית. לא ידוע אם המטפל גבר או אישה: אל תפני אליו בפועל שמשתנה לפי מגדר (לא "את חושבת", לא "אתה מרגיש", לא "תארי"), ובלי לוכסנים. מותר: שלך, אליך, אצלך, ממך, ופעלי עבר בגוף שני (עשית, ראית), ושאלות בלי פנייה ("מה קורה...?", "איך זה נראה...?"). על האדם שתואר מותר לדבר בלשון זכר או נקבה לפי התיאור. אסור להשתמש במילים: ${BANNED.join(", ")}.`;
 
-export function buildReflectUser(step: number, answers: string[], clientWord: ClientWord): string {
+export function buildReflectUser(step: number, answers: string[], clientWord: ClientWord, round = 0, prevFollowUp = ""): string {
   const prior = answers.slice(0, step).map((a, k) => `שאלה ${k + 1}: ${QUESTIONS[k]}\nתשובה: ${a}`).join("\n\n");
+  const fog = fogIn(answers[step]);
+  const again = round > 0
+    ? `\n\nזו הבדיקה השנייה של אותה תשובה. קודם שאלת: "${prevFollowUp}", והמטפל הוסיף לתשובה. אם מה שחסר כבר נענה, או שהתשובה מספיק טובה כדי להמשיך, follow_up הוא "". שאלי שוב רק אם עדיין חסר משהו מהותי, ואל תחזרי על אותה שאלה.`
+    : "";
   return `המטפל קורא לאנשים שמגיעים אליו "${clientWord}".
 ${prior ? `\nמה שנאמר עד עכשיו:\n${prior}\n` : ""}
 השאלה הנוכחית (שאלה ${step + 1} מתוך ${ANSWER_COUNT}): ${QUESTIONS[step]}
-התשובה: ${answers[step]}`;
+מה התשובה הזו צריכה לתת כדי שאפשר יהיה לבנות כרטיס מדויק: ${PRECISION[step]}
+מילים עמומות שהקוד מצא בתשובה: ${fog.length ? fog.join(", ") : "אין"}
+התשובה: ${answers[step]}${again}`;
 }
 
+
+const unquote = (s: string) => s.replace(/(["“”״]|(?<![֐-׿])')[^"“”״']{1,40}(["“”״]|'(?![֐-׿]))/g, " ");
 
 export function validateReflect(obj: any): { mirror: string; follow_up: string } | null {
   if (!obj || typeof obj !== "object") return null;
@@ -195,11 +233,16 @@ export function validateReflect(obj: any): { mirror: string; follow_up: string }
   const follow = typeof obj.follow_up === "string" ? obj.follow_up.trim() : "";
   if (!mirror || words(mirror) > 24) return null;
   const all = `${mirror}\n${follow}`;
-  if (BANNED.some((b) => all.includes(b)) || SLASH.test(all) || /[\[\]{}]/.test(all)) return null;
+  // A sharpening question may quote the therapist's own vague word back ("למה הכוונה ב'תהליך'?"): quoted words are
+  // not Neri's wording, so they are left out of the banned-words check.
+  const own = `${mirror}\n${unquote(follow)}`;
+  if (BANNED.some((b) => own.includes(b)) || SLASH.test(all) || /[\[\]{}]/.test(all)) return null;
   // Addressing the therapist with a gendered verb ("את חושבת", "ספרי") reads wrong to half of them.
   if (/(^|[\sשו])(את|אתה)\s+(חושב|חושבת|מרגיש|מרגישה|יודע|יודעת|עובד|עובדת|מאמין|מאמינה|רואה)(?=[\s.,?]|$)/.test(all)) return null;
-  if (/(^|\s)(חשבי|ספרי|נסי|תארי|שימי|כתבי|דמייני)(?=[\s.,?]|$)/.test(all)) return null;
-  const okFollow = follow && words(follow) <= 32 && follow.includes("?") ? follow : "";
+  if (/(^|\s)(חשבי|ספרי|נסי|תארי|שימי|כתבי|דמייני|פרטי|תני|הסבירי)(?=[\s.,?]|$)/.test(all)) return null;
+  if (/נחדד מחר|בתרגיל של מחר/.test(follow)) return null;
+  const questions = (follow.match(/\?/g) ?? []).length;
+  const okFollow = follow && words(follow) <= 36 && questions >= 1 && questions <= 2 ? follow : "";
   return { mirror, follow_up: okFollow };
 }
 
@@ -791,7 +834,9 @@ async function handleReflect(body: any, userId: string, deps: Deps): Promise<Res
   if ((await deps.countReflectToday(userId)) >= DAILY_REFLECT_LIMIT) return json(200, { status: "skip" });
   await deps.logReflect(userId);
   try {
-    const out = validateReflect(parseJson(await deps.callModel(REFLECT_SYSTEM, buildReflectUser(step, raw, parseClientWord(body?.client_word)))));
+    const round = Math.min(Math.max(Number(body?.round) || 0, 0), REFLECT_ROUNDS - 1);
+    const prev = typeof body?.prev_follow_up === "string" ? body.prev_follow_up.replace(/\s+/g, " ").trim().slice(0, 300) : "";
+    const out = validateReflect(parseJson(await deps.callModel(REFLECT_SYSTEM, buildReflectUser(step, raw, parseClientWord(body?.client_word), round, prev))));
     return json(200, out ? { status: "ok", ...out } : { status: "skip" });
   } catch {
     return json(200, { status: "skip" });

@@ -44,6 +44,9 @@ export interface CardEdit {
   nicheTitle?: string | null; // the therapist's own wording of the niche on the card
   nicheDetail?: string | null;
   photo?: string | null; // a small square JPEG data URL (about 30 KB), kept on the row with the other choices
+  // The two steps before the card is revealed (choosing the niche wording, then the personal details and photo).
+  // Missing on cards made before 2026-12-20: those open straight on the card.
+  setup?: "niche" | "details" | "done";
 }
 
 export interface CardRow {
@@ -98,10 +101,16 @@ export async function generateCard(input: { answers: string[]; gender: Gender; c
 }
 
 // Neri's one-sentence mirror of an answer (and rarely one follow-up question). Saves nothing; null on any problem.
-export async function reflectAnswer(step: number, answers: string[], clientWord: ClientWord): Promise<{ mirror?: string; followUp?: string } | null> {
+export async function reflectAnswer(
+  step: number,
+  answers: string[],
+  clientWord: ClientWord,
+  round = 0,
+  prevFollowUp = "",
+): Promise<{ mirror?: string; followUp?: string } | null> {
   try {
     const { data, error } = await supabase.functions.invoke("challenge-tool-generate", {
-      body: { tool: "professional-card", action: "reflect", step, answers: answers.slice(0, step + 1), client_word: clientWord },
+      body: { tool: "professional-card", action: "reflect", step, answers: answers.slice(0, step + 1), client_word: clientWord, round, prev_follow_up: prevFollowUp },
     });
     if (error || data?.status !== "ok" || typeof data.mirror !== "string") return null;
     return { mirror: data.mirror, followUp: typeof data.follow_up === "string" && data.follow_up ? data.follow_up : undefined };

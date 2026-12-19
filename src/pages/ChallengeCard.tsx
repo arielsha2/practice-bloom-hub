@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowDown, Check, ImagePlus, MessageCircle, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, Check, ImagePlus, MessageCircle, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { useAuth } from "@/contexts/AuthContext";
 import { trackEvent } from "@/lib/analytics";
@@ -22,7 +22,7 @@ import { Chips, DownloadButtons, Guided, NeriLine, SERIF, ScaledBox, useChalleng
 import type { QDef } from "@/components/challenge-tools/ToolUI";
 import { MoreMentorTools } from "@/components/challenge-tools/MoreMentorTools";
 import { downloadPdf, downloadPng, pngBlob } from "@/lib/challengeToolsExport";
-import { CLIENT_WORDS, generateCard, loadLatestCard, photoToDataUrl, recordCardEvent, reflectAnswer, rememberSource, resetMyCard, saveCardEdit, shareCardImage } from "@/lib/challengeTools";
+import { CLIENT_WORDS, generateCard, loadLatestCard, photoToDataUrl, recordCardEvent, reflectAnswer, rememberSource, resetMyCard, saveCardEdit } from "@/lib/challengeTools";
 import { useShowExpertsTab } from "@/components/landing/ExpertsAdminTab";
 import type { CardEdit, CardRow, ClientWord, Gender } from "@/lib/challengeTools";
 import { guessGender, usableName } from "@/lib/hebrewNames";
@@ -31,14 +31,17 @@ import { guessGender, usableName } from "@/lib/hebrewNames";
 // life the therapist's work changed (who, and what happened when they reached out; what they asked for and what lay
 // beneath it; what changed after a few months; what was different in the therapist's way), with Neri mirroring each
 // answer in one sentence and, when an answer stays general, asking once for one concrete person. Then three versions
-// of "אני עוזר ל… ל…", a card to refine, a PDF and a PNG. A few minutes in all. The therapist is never asked for
+// of "אני עוזר ל… ל…", a card to refine, a PDF and a PNG. A few minutes in all. Since 2026-12-20 Neri may look at an
+// answer twice and ask one sharpening question each time (Eliana's feedback on the November cards), and the card is
+// revealed only after two short steps: choosing the niche wording, then the personal details and photo (skippable).
+// What goes to Eliana on WhatsApp is the spoken sentence, not the card image. The therapist is never asked for
 // their gender: the opening follows the account name when it is clear and is neutral otherwise, and every question
 // is worded so it reads the same to anyone. Free for any signed-in therapist; the link comes as homework (?src=hw1).
 
 const ANSWER_COUNT = 4;
 // Eliana's personal WhatsApp, for feedback on the card (wa.me takes the number without the leading 0).
 const ELIANA_WHATSAPP = "972523379716";
-const FEEDBACK_TEXT = "היי אליענה, הכנתי את כרטיס הביקור המקצועי שלי באתגר ואשמח לפידבק ממך. הנה הכרטיס:";
+const FEEDBACK_TEXT = "היי אליענה, ניסחתי באתגר את המשפט שמציג את מה שאני עושה, ואשמח לפידבק ממך:";
 const HAND = "'Gveret Levin', 'Miriam Libre', cursive";
 
 const SINGULAR: Record<ClientWord, string> = { מטופלים: "מטופל", לקוחות: "לקוח", מתאמנים: "מתאמן" };
@@ -91,10 +94,96 @@ const REACTIONS = [
 
 const defaultEdit = (name: string): CardEdit => ({ variant: 0, sentence: null, theme: "burgundy", name, title: "", phone: "", site: "", showWay: true });
 
+// What a new version of the card keeps from the previous one: the therapist's own details, not the wording.
+const carryDetails = (e: CardEdit | null | undefined): Partial<CardEdit> =>
+  e ? { name: e.name, title: e.title, phone: e.phone, site: e.site, photo: e.photo ?? null, theme: e.theme } : {};
+
+const INPUT = "w-full rounded-lg border border-mentor-border bg-card px-3 py-2 text-sm";
+
+function DetailsFields({ edit, update, need, professional }: { edit: CardEdit; update: (p: Partial<CardEdit>) => void; need: (empty: boolean) => string; professional: boolean }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className="space-y-1 text-xs text-muted-foreground">
+        שם
+        <input className={`${INPUT} ${need(!edit.name.trim())}`} value={edit.name} onChange={(e) => update({ name: e.target.value })} placeholder="השם כפי שיופיע בכרטיס" maxLength={60} />
+      </label>
+      <label className="space-y-1 text-xs text-muted-foreground">
+        {professional ? "הכשרה ותואר" : "כותרת מקצועית"}
+        <input
+          className={`${INPUT} ${need(!edit.title.trim())}`}
+          value={edit.title}
+          onChange={(e) => update({ title: e.target.value })}
+          placeholder={professional ? "למשל: עובדת סוציאלית קלינית, M.S.W" : "למשל: פסיכותרפיסטית זוגית ומשפחתית"}
+          maxLength={70}
+        />
+      </label>
+      <label className="space-y-1 text-xs text-muted-foreground">
+        טלפון
+        <input className={`${INPUT} ${need(!edit.phone.trim() && !edit.site.trim())}`} dir="ltr" value={edit.phone} onChange={(e) => update({ phone: e.target.value })} placeholder="050-000-0000" maxLength={30} />
+      </label>
+      <label className="space-y-1 text-xs text-muted-foreground">
+        אימייל או אתר
+        <input className={`${INPUT} ${need(!edit.phone.trim() && !edit.site.trim())}`} dir="ltr" value={edit.site} onChange={(e) => update({ site: e.target.value })} placeholder="name@example.com" maxLength={60} />
+      </label>
+    </div>
+  );
+}
+
+function PhotoPicker({ photo, onChange }: { photo: string | null | undefined; onChange: (p: string | null) => void }) {
+  return (
+    <div className="flex items-center gap-4">
+      {photo ? (
+        <img src={photo} alt="" className="h-16 w-16 shrink-0 rounded-full border-2 border-mentor-accent/60 object-cover" />
+      ) : (
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-mentor-surface text-mentor-accent">
+          <ImagePlus className="h-6 w-6" />
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="text-2xl leading-tight text-primary" style={{ fontFamily: HAND }}>
+          {photo ? "איזה כיף, עכשיו רואים אותך בכרטיס" : "מוזמנים להוסיף תמונה שלכם לכרטיס הביקור"}
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+          <label className="cursor-pointer rounded-lg border border-mentor-border bg-card px-3 py-1.5 hover:bg-mentor-surface">
+            {photo ? "החלפת התמונה" : "בחירת תמונה"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file) return;
+                try {
+                  onChange(await photoToDataUrl(file));
+                  trackEvent("challenge_card_photo_added", {});
+                } catch {
+                  toast.error("לא הצלחנו לקרוא את התמונה. אפשר לנסות קובץ JPG או PNG אחר.");
+                }
+              }}
+            />
+          </label>
+          {photo && (
+            <button onClick={() => onChange(null)} className="text-muted-foreground underline-offset-2 hover:underline">
+              הסרה
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ------------------------------------------------------------------------------------------------ result
-function CardResult({ row, accountName, source, onRestart }: { row: CardRow; accountName: string; source: string | null; onRestart: () => void }) {
+function CardResult({ row, accountName, source, onRestart, carry }: { row: CardRow; accountName: string; source: string | null; onRestart: () => void; carry?: Partial<CardEdit> }) {
   const { content } = row;
-  const [edit, setEdit] = useState<CardEdit>(() => ({ ...defaultEdit(accountName), ...(row.edited_content ?? {}) }));
+  const [edit, setEdit] = useState<CardEdit>(() =>
+    row.edited_content
+      ? { ...defaultEdit(accountName), ...row.edited_content }
+      : // A fresh card: the two steps before the reveal (only on professional cards, which have niche options).
+        { ...defaultEdit(accountName), ...carry, setup: (content.card_niches ?? []).length > 0 ? "niche" : "done" },
+  );
+  const stage = edit.setup ?? "done";
   const [editingSentence, setEditingSentence] = useState(false);
   const dirty = useRef(false);
   const lastSaved = useRef(JSON.stringify(row.edited_content ?? null));
@@ -106,8 +195,8 @@ function CardResult({ row, accountName, source, onRestart }: { row: CardRow; acc
   };
 
   useEffect(() => {
-    void recordCardEvent("viewed", row.id, source ? { src: source } : {});
-  }, [row.id, source]);
+    if (stage === "done") void recordCardEvent("viewed", row.id, source ? { src: source } : {});
+  }, [row.id, source, stage]);
 
   // What the therapist chooses and types is kept on the row, a moment after the last change.
   useEffect(() => {
@@ -156,8 +245,6 @@ function CardResult({ row, accountName, source, onRestart }: { row: CardRow; acc
     [edit.name, edit.title, edit.phone, edit.site, edit.theme, edit.showWay, edit.photo, content.way_line, sentence, v, professional, nicheTitle, nicheDetail, spoken],
   );
 
-  const input = "w-full rounded-lg border border-mentor-border bg-card px-3 py-2 text-sm";
-
   // What still makes the card incomplete (the photo is optional).
   const completeness = [
     { label: "שם", done: !!edit.name.trim() },
@@ -169,35 +256,8 @@ function CardResult({ row, accountName, source, onRestart }: { row: CardRow; acc
 
   const need = (empty: boolean) => (professional && empty ? "border-[hsl(var(--terracotta))] ring-2 ring-[hsl(var(--terracotta)/0.25)]" : "");
 
-  // WhatsApp links cannot carry a file, so the card image is uploaded and its link goes into the message
-  // (WhatsApp shows the picture in the chat). The upload happens AHEAD of the click, a few seconds after the
-  // card stops changing: preparing it inside the click failed on phones, where opening WhatsApp sends the page
-  // to the background and the browser pauses it, so the image was never uploaded and no link was ever sent.
-  // The button is then an ordinary link with the image link already inside.
-  const [shareLink, setShareLink] = useState<{ key: string; url: string | null } | null>(null);
-  const cardKey = useMemo(() => JSON.stringify(cardData), [cardData]);
-  useEffect(() => {
-    if (!professional) return;
-    let stale = false;
-    const t = window.setTimeout(async () => {
-      let url: string | null = null;
-      try {
-        url = await shareCardImage(await pngBlob(<BusinessCard data={cardData} width={640} />, 640, 2));
-      } catch {
-        url = null;
-      }
-      if (!stale) setShareLink({ key: cardKey, url });
-    }, 2500);
-    return () => {
-      stale = true;
-      window.clearTimeout(t);
-    };
-    // cardKey stands for cardData
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cardKey, professional]);
-  const shareReady = shareLink?.key === cardKey;
-  const shareText = shareReady && shareLink?.url ? `${FEEDBACK_TEXT}\n${shareLink.url}` : FEEDBACK_TEXT;
-  const shareHref = `https://wa.me/${ELIANA_WHATSAPP}?text=${encodeURIComponent(shareText)}`;
+  // What goes to Eliana is the spoken sentence itself (as text in the WhatsApp message), not the card image.
+  const shareHref = `https://wa.me/${ELIANA_WHATSAPP}?text=${encodeURIComponent(`${FEEDBACK_TEXT}\n\n${spoken}`)}`;
   const downloadCardPdf = async () => {
     await downloadPdf(<CardPdfDocument data={cardData} />, PAGE_W, "business-card.pdf");
     void recordCardEvent("downloaded", row.id, { kind: "pdf" });
@@ -206,6 +266,203 @@ function CardResult({ row, accountName, source, onRestart }: { row: CardRow; acc
     await downloadPng(<BusinessCard data={cardData} width={640} />, 640, "business-card.png", 3);
     void recordCardEvent("downloaded", row.id, { kind: "png" });
   };
+
+  const scrollTop = () => window.scrollTo({ top: 0 });
+
+  // The three versions of the spoken sentence, and the therapist's own edit of it.
+  const sentenceChooser = (
+    <div className="space-y-3">
+          <div className="space-y-2.5">
+            {content.variants.map((vr, k) => {
+              const on = edit.variant === k && !sentence;
+              return (
+                <button
+                  key={k}
+                  onClick={() => {
+                    update({ variant: k, sentence: null });
+                    setEditingSentence(false);
+                  }}
+                  className={`block w-full rounded-xl border p-4 text-start transition-colors ${on ? "border-primary bg-card shadow-sm" : "border-mentor-border bg-card/60 hover:bg-card"}`}
+                >
+                  <span className="flex items-center justify-between text-[11px] text-muted-foreground">
+                    {vr.tag}
+                    {on && <Check className="h-4 w-4 text-primary" />}
+                  </span>
+                  <span className="mt-1 block leading-relaxed" style={{ fontFamily: SERIF, fontSize: 17 }}>
+                    {vr.lead} {vr.who} {vr.change}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div>
+            {editingSentence ? (
+              <div className="space-y-2">
+                <textarea
+                  value={sentence ?? `${v.lead} ${v.who} ${v.change}`}
+                  onChange={(e) => update({ sentence: e.target.value })}
+                  rows={3}
+                  className="w-full resize-none rounded-xl border border-mentor-border bg-card p-3 text-base leading-relaxed"
+                />
+                <div className="flex gap-2">
+                  <button onClick={() => setEditingSentence(false)} className="rounded-lg bg-primary px-4 py-1.5 text-sm text-primary-foreground">
+                    שמירה
+                  </button>
+                  <button
+                    onClick={() => {
+                      update({ sentence: null });
+                      setEditingSentence(false);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-mentor-border px-3 py-1.5 text-sm"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    חזרה למקור
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                onClick={() => {
+                  update({ sentence: sentence ?? `${v.lead} ${v.who} ${v.change}` });
+                  setEditingSentence(true);
+                }}
+                className="inline-flex items-center gap-1.5 text-sm text-primary underline-offset-2 hover:underline"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                {sentence ? "עריכת הנוסח שלי" : "עריכת הנוסח"}
+              </button>
+            )}
+            {sentence && !editingSentence && <span className="ms-3 rounded-full bg-mentor-surface px-2.5 py-0.5 text-[11px] text-muted-foreground">הנוסח נערך</span>}
+          </div>
+    </div>
+  );
+
+  // ---- step 1 of 2 before the card: choosing the wording of the niche
+  if (professional && stage === "niche") {
+    const picked = edit.niche != null || nicheEdited;
+    return (
+      <div className="mx-auto max-w-2xl space-y-5 py-8">
+        <div className="text-center">
+          <p className="section-eyebrow">שלב 1 מתוך 2 לפני הכרטיס</p>
+          <h2 className="mt-1 text-3xl text-primary sm:text-4xl" style={{ fontFamily: SERIF }}>
+            איך לנסח את הנישה שלך?
+          </h2>
+        </div>
+        <NeriLine>
+          מתוך מה שסיפרת ניסחתי שלוש אפשרויות לנישה, כל אחת מזווית אחרת: לפי הקהל, לפי הקושי ולפי השינוי. זו השורה שתופיע על הכרטיס מתחת לשם שלך. בחרו
+          את הניסוח שהכי מדויק לכם, ואפשר גם לערוך אותו במילים שלכם.
+        </NeriLine>
+        <div className="space-y-2.5">
+          {niches.map((nc, k) => {
+            const on = edit.niche === k && !nicheEdited;
+            return (
+              <button
+                key={k}
+                onClick={() => {
+                  update({ niche: k, nicheTitle: null, nicheDetail: null });
+                  setEditingNiche(false);
+                }}
+                className={`block w-full rounded-xl border-2 p-4 text-start transition-colors ${on ? "border-primary bg-card shadow-sm" : "border-mentor-border bg-card/60 hover:bg-card"}`}
+              >
+                <span className="flex items-start justify-between gap-2">
+                  <span className="block leading-snug text-primary" style={{ fontFamily: SERIF, fontSize: 19, fontWeight: 700 }}>
+                    {nc.title}
+                  </span>
+                  {on ? <Check className="h-5 w-5 shrink-0 text-primary" /> : <span className="text-[11px] text-muted-foreground">{["לפי הקהל", "לפי הקושי", "לפי השינוי"][k] ?? ""}</span>}
+                </span>
+                <span className="mt-1 block text-sm leading-relaxed text-foreground/80">{nc.detail}</span>
+              </button>
+            );
+          })}
+        </div>
+        {editingNiche ? (
+          <div className="space-y-2 rounded-xl border-2 border-primary bg-card p-3">
+            <p className="text-xs text-muted-foreground">הנוסח שלך</p>
+            <input className="w-full rounded-lg border border-mentor-border bg-card px-3 py-2 text-base font-semibold" value={nicheTitle} onChange={(e) => update({ nicheTitle: e.target.value, nicheDetail })} maxLength={70} />
+            <input className="w-full rounded-lg border border-mentor-border bg-card px-3 py-2 text-sm" value={nicheDetail} onChange={(e) => update({ nicheDetail: e.target.value, nicheTitle })} maxLength={110} />
+          </div>
+        ) : (
+          <button
+            onClick={() => {
+              update({ niche: edit.niche ?? 0, nicheTitle, nicheDetail });
+              setEditingNiche(true);
+            }}
+            className="inline-flex items-center gap-1.5 text-sm text-primary underline-offset-2 hover:underline"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            {picked ? "לערוך את הניסוח שבחרתי" : "לכתוב ניסוח משלי"}
+          </button>
+        )}
+        <div className="flex justify-center pt-2">
+          <button
+            disabled={!picked || !nicheTitle.trim()}
+            onClick={() => {
+              setEditingNiche(false);
+              update({ setup: "details" });
+              trackEvent("challenge_card_niche_chosen", { edited: nicheEdited, option: edit.niche ?? -1 });
+              scrollTop();
+            }}
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-7 py-3 font-medium text-primary-foreground shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            זה הניסוח שלי, ממשיכים
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+        </div>
+        {!picked && <p className="text-center text-xs text-muted-foreground">בחרו אחת מהאפשרויות כדי להמשיך.</p>}
+      </div>
+    );
+  }
+
+  // ---- step 2 of 2 before the card: the therapist's details and photo, so the card opens complete (skippable)
+  if (professional && stage === "details") {
+    const reveal = (skipped: boolean) => {
+      update({ setup: "done" });
+      trackEvent("challenge_card_details_step", { skipped, has_photo: !!edit.photo, missing: missing.length });
+      scrollTop();
+    };
+    return (
+      <div className="mx-auto max-w-2xl space-y-5 py-8">
+        <div className="text-center">
+          <p className="section-eyebrow">שלב 2 מתוך 2 לפני הכרטיס</p>
+          <h2 className="mt-1 text-3xl text-primary sm:text-4xl" style={{ fontFamily: SERIF }}>
+            עוד רגע הכרטיס שלך מוכן
+          </h2>
+        </div>
+        <NeriLine>כדי שהכרטיס ייפתח מלא ומוכן לשליחה, כדאי להוסיף את הפרטים שלך ותמונה. כל אלה מופיעים על הכרטיס עצמו, ואפשר לשנות אותם גם אחר כך.</NeriLine>
+        <div className="space-y-3 rounded-xl border border-mentor-border bg-card p-4">
+          <p className="text-sm font-semibold text-primary">הפרטים שלך</p>
+          <DetailsFields edit={edit} update={update} need={() => ""} professional />
+        </div>
+        <div className="rounded-xl border border-dashed border-mentor-accent/60 bg-card p-4">
+          <p className="mb-2 text-sm font-semibold text-primary">תמונה</p>
+          <PhotoPicker photo={edit.photo} onChange={(photo) => update({ photo })} />
+        </div>
+        <div className="flex flex-col items-center gap-3 pt-2">
+          <button
+            onClick={() => reveal(false)}
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-7 py-3 text-base font-medium text-primary-foreground shadow-sm hover:opacity-90"
+          >
+            להצגת הכרטיס שלי
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <button onClick={() => reveal(true)} className="text-sm text-muted-foreground underline-offset-2 hover:underline">
+            לדלג ולהמשיך בלי הפרטים והתמונה
+          </button>
+          <button
+            onClick={() => {
+              update({ setup: "niche" });
+              scrollTop();
+            }}
+            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-2 hover:underline"
+          >
+            <ArrowRight className="h-3.5 w-3.5" />
+            חזרה לבחירת הניסוח
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="py-8">
@@ -267,35 +524,44 @@ function CardResult({ row, accountName, source, onRestart }: { row: CardRow; acc
         </div>
 
         {professional && (
-          <div className="rounded-2xl border border-[#25D366]/40 bg-[#25D366]/[0.06] p-5 text-center">
-            <p className="text-lg font-semibold text-primary" style={{ fontFamily: SERIF }}>
-              רוצה פידבק אישי על הכרטיס?
+          <div className="rounded-3xl border-2 border-primary/25 bg-card p-5 shadow-sm sm:p-7">
+            <p className="text-center text-xs font-semibold uppercase tracking-wide text-mentor-accent">ועוד תוצר, לא פחות חשוב</p>
+            <p className="mt-1 text-center text-2xl text-primary sm:text-3xl" style={{ fontFamily: SERIF }}>
+              המשפט שמציג את העבודה שלך
             </p>
-            <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-foreground/80">
-              בלחיצה אחת הכרטיס נשלח לאליענה בווטסאפ, והיא תסתכל עליו ותחזיר אליך פידבק אישי.
+            <p className="mx-auto mt-2 max-w-lg text-center text-sm leading-relaxed text-muted-foreground">
+              כשמישהו שואל במה העבודה שלך: משפט אחד בשפה של יום יום, למי העבודה שלך מיועדת ומה משתנה. הוא לא מופיע על הכרטיס, אבל נכנס לעמוד הראשון בקובץ ה-PDF.
             </p>
-            <a
-              href={shareHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-disabled={!shareReady}
-              onClick={(e) => {
-                if (!shareReady) {
-                  e.preventDefault();
-                  return;
-                }
-                trackEvent("challenge_card_feedback_whatsapp", { with_image: !!shareLink?.url });
-                logToolStep("whatsapp_click");
-              }}
-              className={`mt-4 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-7 py-3 text-base font-semibold text-white shadow-md transition-transform hover:scale-[1.02] hover:bg-[#1fb857] ${shareReady ? "" : "pointer-events-none opacity-70"}`}
-            >
-              <MessageCircle className="h-5 w-5" />
-              {shareReady ? "שליחת הכרטיס לאליענה" : "מכינה את הכרטיס לשליחה…"}
-            </a>
-            {shareReady && !shareLink?.url && (
-              <p className="mt-2 text-xs text-muted-foreground">לא הצלחנו לצרף את תמונת הכרטיס להודעה. אפשר להוריד את הכרטיס ולצרף אותו בווטסאפ.</p>
-            )}
-            {missing.length > 0 && <p className="mt-2 text-xs text-muted-foreground">כדאי להשלים קודם את הפרטים, כדי שאליענה תראה את הכרטיס המלא.</p>}
+            <blockquote className="mx-auto mt-5 max-w-xl rounded-2xl bg-[#f3ece1] px-5 py-5 text-center text-xl leading-relaxed text-primary sm:text-2xl" style={{ fontFamily: SERIF }}>
+              {spoken}
+            </blockquote>
+
+            <div className="mx-auto mt-6 max-w-xl">
+              <p className="mb-2 text-sm font-semibold text-primary">שלושה ניסוחים, לבחור את זה שהכי נשמע כמוך</p>
+              {sentenceChooser}
+            </div>
+
+            <div className="mt-6 rounded-2xl border border-[#25D366]/40 bg-[#25D366]/[0.06] p-5 text-center">
+              <p className="text-lg font-semibold text-primary" style={{ fontFamily: SERIF }}>
+                רוצה פידבק אישי על המשפט?
+              </p>
+              <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-foreground/80">
+                בלחיצה אחת המשפט שבחרת נשלח לאליענה בווטסאפ, והיא תחזיר אליך פידבק אישי.
+              </p>
+              <a
+                href={shareHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  trackEvent("challenge_card_feedback_whatsapp", { kind: "sentence", edited: !!sentence });
+                  logToolStep("whatsapp_click");
+                }}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-7 py-3 text-base font-semibold text-white shadow-md transition-transform hover:scale-[1.02] hover:bg-[#1fb857]"
+              >
+                <MessageCircle className="h-5 w-5" />
+                שליחת המשפט לאליענה
+              </a>
+            </div>
           </div>
         )}
       </div>
@@ -395,78 +661,8 @@ function CardResult({ row, accountName, source, onRestart }: { row: CardRow; acc
             </div>
           )}
 
-          {professional && (
-            <div className="pt-2">
-              <p className="text-sm font-semibold text-primary">המשפט שלך, לומר בעל פה</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                כשמישהו שואל במה העבודה שלך: משפט אחד בשפה של יום יום, למי העבודה שלך מיועדת ומה משתנה. הוא לא מופיע על הכרטיס, אבל נכנס לעמוד הראשון בקובץ ה-PDF.
-              </p>
-            </div>
-          )}
 
-          <div className="space-y-2.5">
-            {content.variants.map((vr, k) => {
-              const on = edit.variant === k && !sentence;
-              return (
-                <button
-                  key={k}
-                  onClick={() => {
-                    update({ variant: k, sentence: null });
-                    setEditingSentence(false);
-                  }}
-                  className={`block w-full rounded-xl border p-4 text-start transition-colors ${on ? "border-primary bg-card shadow-sm" : "border-mentor-border bg-card/60 hover:bg-card"}`}
-                >
-                  <span className="flex items-center justify-between text-[11px] text-muted-foreground">
-                    {vr.tag}
-                    {on && <Check className="h-4 w-4 text-primary" />}
-                  </span>
-                  <span className="mt-1 block leading-relaxed" style={{ fontFamily: SERIF, fontSize: 17 }}>
-                    {vr.lead} {vr.who} {vr.change}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div>
-            {editingSentence ? (
-              <div className="space-y-2">
-                <textarea
-                  value={sentence ?? `${v.lead} ${v.who} ${v.change}`}
-                  onChange={(e) => update({ sentence: e.target.value })}
-                  rows={3}
-                  className="w-full resize-none rounded-xl border border-mentor-border bg-card p-3 text-base leading-relaxed"
-                />
-                <div className="flex gap-2">
-                  <button onClick={() => setEditingSentence(false)} className="rounded-lg bg-primary px-4 py-1.5 text-sm text-primary-foreground">
-                    שמירה
-                  </button>
-                  <button
-                    onClick={() => {
-                      update({ sentence: null });
-                      setEditingSentence(false);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-mentor-border px-3 py-1.5 text-sm"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    חזרה למקור
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button
-                onClick={() => {
-                  update({ sentence: sentence ?? `${v.lead} ${v.who} ${v.change}` });
-                  setEditingSentence(true);
-                }}
-                className="inline-flex items-center gap-1.5 text-sm text-primary underline-offset-2 hover:underline"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-                {sentence ? "עריכת הנוסח שלי" : "עריכת הנוסח"}
-              </button>
-            )}
-            {sentence && !editingSentence && <span className="ms-3 rounded-full bg-mentor-surface px-2.5 py-0.5 text-[11px] text-muted-foreground">הנוסח נערך</span>}
-          </div>
+          {!professional && sentenceChooser}
         </div>
 
         <div className="space-y-5">
@@ -485,75 +681,13 @@ function CardResult({ row, accountName, source, onRestart }: { row: CardRow; acc
 
             <div className="space-y-3 rounded-xl border border-mentor-border bg-card p-4">
               <p className="text-sm font-semibold text-primary">{professional ? "1. הפרטים שלך" : "פרטי הכרטיס"}</p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="space-y-1 text-xs text-muted-foreground">
-                  שם
-                  <input className={`${input} ${need(!edit.name.trim())}`} value={edit.name} onChange={(e) => update({ name: e.target.value })} placeholder="השם כפי שיופיע בכרטיס" maxLength={60} />
-                </label>
-                <label className="space-y-1 text-xs text-muted-foreground">
-                  {professional ? "הכשרה ותואר" : "כותרת מקצועית"}
-                  <input
-                    className={`${input} ${need(!edit.title.trim())}`}
-                    value={edit.title}
-                    onChange={(e) => update({ title: e.target.value })}
-                    placeholder={professional ? "למשל: עובדת סוציאלית קלינית, M.S.W" : "למשל: פסיכותרפיסטית זוגית ומשפחתית"}
-                    maxLength={70}
-                  />
-                </label>
-                <label className="space-y-1 text-xs text-muted-foreground">
-                  טלפון
-                  <input className={`${input} ${need(!edit.phone.trim() && !edit.site.trim())}`} dir="ltr" value={edit.phone} onChange={(e) => update({ phone: e.target.value })} placeholder="050-000-0000" maxLength={30} />
-                </label>
-                <label className="space-y-1 text-xs text-muted-foreground">
-                  אימייל או אתר
-                  <input className={`${input} ${need(!edit.phone.trim() && !edit.site.trim())}`} dir="ltr" value={edit.site} onChange={(e) => update({ site: e.target.value })} placeholder="name@example.com" maxLength={60} />
-                </label>
-              </div>
+              <DetailsFields edit={edit} update={update} need={need} professional={professional} />
             </div>
 
             {professional && (
               <div className="rounded-xl border border-dashed border-mentor-accent/60 bg-card p-4">
                 <p className="mb-2 text-sm font-semibold text-primary">2. תמונה</p>
-                <div className="flex items-center gap-4">
-                  {edit.photo ? (
-                    <img src={edit.photo} alt="" className="h-16 w-16 shrink-0 rounded-full border-2 border-mentor-accent/60 object-cover" />
-                  ) : (
-                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-mentor-surface text-mentor-accent">
-                      <ImagePlus className="h-6 w-6" />
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="text-2xl leading-tight text-primary" style={{ fontFamily: HAND }}>
-                      {edit.photo ? "איזה כיף, עכשיו רואים אותך בכרטיס" : "מוזמנים להוסיף תמונה שלכם לכרטיס הביקור"}
-                    </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                      <label className="cursor-pointer rounded-lg border border-mentor-border bg-card px-3 py-1.5 hover:bg-mentor-surface">
-                        {edit.photo ? "החלפת התמונה" : "בחירת תמונה"}
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          className="hidden"
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            e.target.value = "";
-                            if (!file) return;
-                            try {
-                              update({ photo: await photoToDataUrl(file) });
-                              trackEvent("challenge_card_photo_added", {});
-                            } catch {
-                              toast.error("לא הצלחנו לקרוא את התמונה. אפשר לנסות קובץ JPG או PNG אחר.");
-                            }
-                          }}
-                        />
-                      </label>
-                      {edit.photo && (
-                        <button onClick={() => update({ photo: null })} className="text-muted-foreground underline-offset-2 hover:underline">
-                          הסרה
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                <PhotoPicker photo={edit.photo} onChange={(photo) => update({ photo })} />
               </div>
             )}
 
@@ -632,6 +766,8 @@ const ChallengeCard = () => {
   const [resetting, setResetting] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [row, setRow] = useState<CardRow | null>(null);
+  // The details of the previous version (name, phone, photo...), so a new version opens with them already filled.
+  const [carry, setCarry] = useState<Partial<CardEdit>>({});
   const [mode, setMode] = useState<"form" | "result" | null>(null);
   const started = useRef(false);
 
@@ -693,6 +829,7 @@ const ChallengeCard = () => {
     const res = await generateCard({ answers, gender, clientWord, source });
     if (res.status === "ok") {
       trackEvent("challenge_card_generated", source ? { src: source } : {});
+      setCarry(carryDetails(row?.edited_content));
       logToolStep("tool_done");
       setRow(res.row);
       queryClient.setQueryData(["challenge-card", user?.id], res.row);
@@ -746,7 +883,11 @@ const ChallengeCard = () => {
                   מהתשובות ננסח יחד את כרטיס הביקור המקצועי שלך, כך שאנשים יידעו בדיוק למי העבודה שלך עוזרת, את מי כדאי להפנות אליך, ויזכרו אותך כשמישהו
                   יצטרך אותך.
                 </p>
-                <p className="text-sm text-muted-foreground">זה ניסוי ולא מבחן, ואין כאן תשובה נכונה. כחמש דקות.</p>
+                <p className="text-muted-foreground">
+                  אחרי כל תשובה אשקף לך בקצרה מה שמעתי. כשמשהו עדיין כללי מדי, אשאל שאלה קטנה אחת לדיוק, כדי שמי שקורא את הכרטיס יבין מיד במה מדובר ויחשוב על
+                  מישהו שצריך אותך.
+                </p>
+                <p className="text-sm text-muted-foreground">זה ניסוי ולא מבחן, ואין כאן תשובה נכונה. כעשר דקות.</p>
               </div>
             }
             questions={buildQuestions(clientWord)}
@@ -766,7 +907,8 @@ const ChallengeCard = () => {
                 <Chips<ClientWord> value={clientWord} options={CLIENT_WORDS.map((w) => ({ id: w, label: w }))} onChange={setClientWord} />
               </div>
             }
-            reflect={(step, a) => reflectAnswer(step, a, clientWord)}
+            reflect={(step, a, round, prev) => reflectAnswer(step, a, clientWord, round, prev)}
+            reflectRounds={2}
             conversational
             writingText="מנסחת את המשפט שלך…"
             finishLabel="לכתוב את הגרסאות"
@@ -775,7 +917,7 @@ const ChallengeCard = () => {
           />
         )}
 
-        {mode === "result" && row && <CardResult key={row.id} row={row} accountName={accountName} source={source} onRestart={restart} />}
+        {mode === "result" && row && <CardResult key={row.id} row={row} accountName={accountName} source={source} onRestart={restart} carry={carry} />}
       </div>
     </div>
   );
