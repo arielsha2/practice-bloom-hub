@@ -39,10 +39,12 @@ const PAGES = [
     // safe: there is no challenge-tools.html beside it, so Netlify has nothing to redirect.
     file: "challenge-tools/card.html",
     path: "/challenge-tools/card",
-    chunk: "ChallengeToolsClosed",
+    // Open in the December round (src/lib/challengeRound.ts). This text is fixed at build time and stays after the
+    // tool closes, so it names the closing day rather than saying "open now".
+    chunk: "ChallengeCard",
     noindex: true,
-    title: "האתגר הסתיים - האתגר הבא ב-20.12 - עם אליענה שפירא",
-    description: "האתגר הסתיים. האתגר הבא: 20-24 בדצמבר, חמישה ימים, חינם. ההרשמה בדף האתגר.",
+    title: "כרטיס הביקור המקצועי שלך - תרגיל באתגר, עם אליענה שפירא",
+    description: "התרגיל של היום הראשון באתגר: לנסח עם נרי, המנטורית שלי, את הנישה ואת המשפט שמציג את העבודה שלך, ולקבל כרטיס ביקור מקצועי. פתוח למשתתפי האתגר עד 24.12.",
   },
   {
     // Day 2 homework (/challenge-tools/letter?src=hw2).
