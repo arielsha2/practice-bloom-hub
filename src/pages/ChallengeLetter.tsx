@@ -785,7 +785,7 @@ const ChallengeLetter = () => {
   const finish = async () => {
     if (!messages) return;
     setFinishing(true);
-    const res = await finishLetter(messages, gender, source);
+    const res = await finishLetter(messages, gender, source, draft);
     setFinishing(false);
     if (res.status === "ok") {
       trackEvent("challenge_letter_finished", source ? { src: source } : {});

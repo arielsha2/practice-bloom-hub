@@ -694,7 +694,7 @@ export const MIRROR_MAX_SENTENCES = 3;
 export const LETTER_FINISH_SYSTEM = `את מסכמת שיחה בין נרי (מנטורית) למטפל, שבה נכתב "המראה": שניים־שלושה משפטים ברורים שאומרים למי המטפל עוזר ומה הצורך הבוער של האדם הזה. החזירי JSON בלבד, בלי טקסט נוסף:
 {"mirror": ["", "", ""], "spoken": "", "client_words": ["", "", "", "", ""], "reader": ""}
 כללים:
-* קחי את הגרסה האחרונה שהמטפל אישר או תיקן. אם המטפל תיקן מילה, השתמשי בתיקון שלו. אל תשפרי ניסוחים שהמטפל קבע.
+* קחי את הגרסה האחרונה של המראה ש'נרי' כתבה בשיחה (שניים־שלושה משפטים ברצף, בדרך כלל מודגשים), גם אם המטפל לא אישר אותה במפורש. אם המטפל תיקן מילה, השתמשי בתיקון שלו. אל תשפרי ניסוחים שהמטפל קבע.
 * mirror: שניים או שלושה משפטים (פריט אחד לכל משפט), 20–70 מילים בסך הכול. ביחד הם אומרים למי (אדם מסוים שאפשר לראות) ומה הצורך הבוער שלו, דרך משהו מוחשי: רגע מיום רגיל, משהו שהוא עושה או משפט שהוא אומר לעצמו.
 * בלי פנייה לקורא, בלי שם, בלי הזמנה ("אני כאן", "בואי נדבר", "אפשר לפנות", "שיחת היכרות", "הגיע הזמן"), בלי חתימה, בלי תיאור של שיטת העבודה, בלי סוגריים מרובעים.
 * אסור להוסיף סיבה, מנגנון או שירות שהמטפל לא אמר במפורש בשיחה.
@@ -792,16 +792,20 @@ async function handleLetter(body: any, userId: string, deps: Deps): Promise<Resp
     if ((await deps.countToday(userId, "personal-note")) >= LETTER_DAILY_FINISH_LIMIT) return json(429, { error: "daily_limit" });
     const transcript = msgs.slice(-LETTER_MAX_TURNS);
     const ownText = therapistText(transcript);
+    // The page only shows the summary button after Neri marked that she wrote the mirror (DRAFT_MARK), and tells us so
+    // here. Then a "no mirror" answer is a mistake of the model, not a fact: it is asked again instead of given up on.
+    const draftWritten = body?.draft === true;
     let fails: string[] = [];
     for (let attempt = 0; attempt < 3; attempt++) {
+      const hint = draftWritten ? "\n\n(הערת מערכת: המראה כבר נכתב בשיחה, באחת מההודעות של נרי. מצאי אותו והחזירי אותו. אל תחזירי no_mirror.)" : "";
       const extra = attempt ? `\n\nהניסיון הקודם נפסל: ${fails.join("; ")}. תקני.` : "";
       let obj: unknown = null;
-      try { obj = parseJson(await deps.callModel(buildFinishSystem(gender), buildFinishUser(transcript) + extra)); } catch { fails = ["שגיאת מודל"]; continue; }
+      try { obj = parseJson(await deps.callModel(buildFinishSystem(gender), buildFinishUser(transcript) + hint + extra)); } catch { fails = ["שגיאת מודל"]; continue; }
       const v = validateMirror(obj, gender, ownText);
       if ("fails" in v) {
         fails = v.fails;
         console.warn("mirror finish rejected", attempt, fails.join("; "));
-        if (fails.includes("no_mirror")) return json(200, { status: "no_mirror" });
+        if (fails.includes("no_mirror") && !draftWritten) return json(200, { status: "no_mirror" });
         continue;
       }
       // A yellow fog word stays only where the judge sees a concrete picture in the same sentence.
@@ -815,6 +819,7 @@ async function handleLetter(body: any, userId: string, deps: Deps): Promise<Resp
       const saved = await deps.save(userId, "personal-note", content, { messages: transcript, gender, source });
       return json(200, { status: "ok", deliverable: { id: saved.id, tool: "personal-note", version: saved.version, content, edited_content: null } });
     }
+    if (fails.includes("no_mirror")) return json(200, { status: "no_mirror" });
     // Too few of the therapist's own words: the page asks them to describe the client again in their words.
     return json(200, { status: "failed", reason: fails.some((f) => f.includes("לקוחות מהמטפל")) ? "own_words" : "quality_check", failures: fails });
   }

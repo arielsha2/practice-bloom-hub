@@ -120,10 +120,10 @@ export async function sendChat(messages: ChatMsg[], gender: Gender, name: string
 
 export type FinishResult = { status: "ok"; row: LetterRow } | { status: "no_letter" } | { status: "own_words" } | { status: "limit" } | { status: "error" };
 
-export async function finishLetter(messages: ChatMsg[], gender: Gender, source: string | null): Promise<FinishResult> {
+export async function finishLetter(messages: ChatMsg[], gender: Gender, source: string | null, draft = false): Promise<FinishResult> {
   try {
     const { data, error } = await supabase.functions.invoke("challenge-tool-generate", {
-      body: { tool: LETTER_TOOL, action: "finish", messages, gender, source },
+      body: { tool: LETTER_TOOL, action: "finish", messages, gender, source, draft },
     });
     if (error) {
       const status = (error as { context?: Response }).context?.status;
