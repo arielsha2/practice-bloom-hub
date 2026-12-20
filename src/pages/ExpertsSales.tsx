@@ -544,7 +544,8 @@ const ExpertsSales = () => {
             </figure>
             <figure className="flex flex-col items-center text-center">
               <TestimonialVideo src={GALIA_VIDEO_SRC} poster="/videos/experts-galia-poster.jpg" title="העדות של גליה גביש" position="50% 0%" who="galia" />
-              <figcaption className="mt-5 max-w-[340px] text-sm leading-relaxed text-muted-foreground"><span className="block font-semibold text-primary">גליה גביש</span>מטפלת LiCBT</figcaption>
+              <blockquote className="mt-5 font-display text-xl leading-[1.6] text-primary md:text-2xl">“אני ממליצה ממש בחום, ליווי אינטליגנטי עם אלמנטים טיפוליים וראייה עסקית חדה”</blockquote>
+              <figcaption className="mt-3 max-w-[340px] text-sm leading-relaxed text-muted-foreground"><span className="block font-semibold text-primary">גליה גביש</span>מטפלת LiCBT</figcaption>
             </figure>
           </div>
           <div className="reveal mt-10 flex justify-center">
