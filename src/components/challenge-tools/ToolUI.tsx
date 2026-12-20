@@ -13,6 +13,8 @@ export interface QDef {
   sample?: string;
   before?: ReactNode; // an instruction that comes BEFORE the question
   example?: string; // a concrete example, so the question is not too general
+  // A short "make it something one can picture" nudge: a general phrase next to the concrete version of it.
+  concrete?: { prompt: string; vague: string; vivid: string };
   custom?: ReactNode; // replaces the text box (e.g. marking words)
 }
 
@@ -297,6 +299,21 @@ export function Guided({
         {q.label}
       </h3>
       <p className="text-sm leading-relaxed text-muted-foreground">{q.hint}</p>
+      {q.concrete && (
+        <div className="rounded-xl border border-mentor-accent/50 bg-mentor-accent/[0.07] px-4 py-3">
+          <p className="text-base font-semibold text-primary">{q.concrete.prompt}</p>
+          <div className="mt-2 grid gap-1.5 text-sm sm:grid-cols-2 sm:gap-3">
+            <p className="text-muted-foreground">
+              <span className="me-1 font-semibold">כללי:</span>
+              <span className="line-through decoration-muted-foreground/50">{q.concrete.vague}</span>
+            </p>
+            <p className="text-foreground">
+              <span className="me-1 font-semibold text-primary">אפשר לדמיין:</span>
+              {q.concrete.vivid}
+            </p>
+          </div>
+        </div>
+      )}
       {q.example && (
         <p className="border-s-2 border-mentor-accent/60 ps-3 text-sm leading-relaxed text-muted-foreground" style={{ fontFamily: SERIF }}>
           {q.example}
@@ -354,7 +371,7 @@ export function Guided({
             <div className="flex items-start gap-3">
               <img src="/images/neri-avatar.png" alt="נרי" className="h-11 w-11 shrink-0 rounded-full border-2 border-[hsl(var(--terracotta)/0.5)] object-cover" />
               <p className="pt-1 text-lg leading-snug text-primary" style={{ fontFamily: SERIF }}>
-                אפשר להרחיב קצת? ככל שהתיאור מוחשי יותר, כך הכרטיס יוצא מדויק יותר. ואם זה מספיק לך, לוחצים שוב על “הבא”.
+                אפשר להרחיב קצת? דוגמה אחת מוחשית, רגע או משפט שהוא אמר, עוזרת למי שקורא לדמיין את האדם ולהזדהות. ואם זה מספיק לך, לוחצים שוב על “הבא”.
               </p>
             </div>
           </div>
