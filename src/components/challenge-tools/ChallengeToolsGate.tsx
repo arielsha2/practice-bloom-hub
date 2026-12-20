@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import type { ReactNode } from "react";
 import { useAdminNav } from "@/components/landing/ExpertsAdminTab";
-import { CHALLENGE_TOOLS_OPEN } from "@/lib/challengeRound";
+import { challengeToolOpen } from "@/lib/challengeRound";
 
 // Wraps the two challenge tool routes. While no challenge is running (src/lib/challengeRound.ts) anyone but the
 // admin sees "the challenge has ended" and the way to the next one instead of the tool: no sign-up redirect and no
@@ -10,7 +10,8 @@ const Closed = lazy(() => import("@/pages/ChallengeToolsClosed"));
 
 export function ChallengeToolsGate({ tool, children }: { tool: "card" | "letter"; children: ReactNode }) {
   const { isAdmin, isLoading } = useAdminNav();
-  if (CHALLENGE_TOOLS_OPEN) return <>{children}</>;
+  // Checked on each render, so a page left open past the closing time closes on its next visit or refresh.
+  if (challengeToolOpen(tool)) return <>{children}</>;
   if (isLoading) return null; // a moment, only while a signed-in visitor's admin check runs
   if (isAdmin) return <>{children}</>;
   return (

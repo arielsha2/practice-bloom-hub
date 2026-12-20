@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { trackEvent } from "@/lib/analytics";
-import { NEXT_CHALLENGE } from "@/lib/challengeRound";
+import { CHALLENGE_LANDING_PATH, NEXT_CHALLENGE } from "@/lib/challengeRound";
 
 // What anyone sees at the challenge tool links once the challenge has ended (see src/lib/challengeRound.ts): no
 // sign-up, no tool, just the news and the way to the next round. Tagged ?src=tools-closed on the way to the landing
@@ -17,7 +17,7 @@ const ChallengeToolsClosed = ({ tool }: { tool: "card" | "letter" }) => {
     <div dir="rtl" className="min-h-screen bg-mentor-bg font-body text-foreground">
       <SEOHead
         title="האתגר הסתיים | על שפת הקליניקה"
-        description="האתגר הסתיים. האתגר הבא: 20-24 בדצמבר, חמישה ימים, חינם."
+        description={NEXT_CHALLENGE ? `האתגר הסתיים. האתגר הבא: ${NEXT_CHALLENGE.dates}, חמישה ימים, חינם.` : "האתגר הסתיים. האתגר הבא יפורסם בקרוב."}
         canonicalUrl={`/challenge-tools/${tool}`}
         noindex
       />
@@ -30,11 +30,17 @@ const ChallengeToolsClosed = ({ tool }: { tool: "card" | "letter" }) => {
 
         <div className="card-asym mt-10 border border-accent/40 bg-accent/10 p-7">
           <p className="text-sm font-semibold tracking-wide text-accent">האתגר הבא</p>
-          <p className="mt-2 font-display text-3xl text-primary">{NEXT_CHALLENGE.dates}</p>
-          <p className="mt-2 leading-relaxed text-muted-foreground">חמישה ימים, חינם. {NEXT_CHALLENGE.workshop}.</p>
-          <p className="mt-4 leading-relaxed">מוזמנים להצטרף. ההרשמה והפרטים בדף האתגר.</p>
+          {NEXT_CHALLENGE ? (
+            <>
+              <p className="mt-2 font-display text-3xl text-primary">{NEXT_CHALLENGE.dates}</p>
+              <p className="mt-2 leading-relaxed text-muted-foreground">חמישה ימים, חינם. {NEXT_CHALLENGE.workshop}.</p>
+              <p className="mt-4 leading-relaxed">מוזמנים להצטרף. ההרשמה והפרטים בדף האתגר.</p>
+            </>
+          ) : (
+            <p className="mt-3 leading-relaxed">המועד של האתגר הבא יפורסם בקרוב. בדף האתגר אפשר לראות את הפרטים ולהירשם.</p>
+          )}
           <Link
-            to={`${NEXT_CHALLENGE.landingPath}?src=tools-closed`}
+            to={`${NEXT_CHALLENGE?.landingPath ?? CHALLENGE_LANDING_PATH}?src=tools-closed`}
             onClick={() => trackEvent("challenge_tools_closed_click", { tool })}
             className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff6f61] px-8 py-4 text-lg font-semibold text-white shadow-lg transition-colors hover:bg-[#ff5a4d] sm:w-auto"
           >
