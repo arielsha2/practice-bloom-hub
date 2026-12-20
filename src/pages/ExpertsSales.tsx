@@ -39,13 +39,14 @@ import { ProgramMockup } from "@/components/experts/ProgramMockup";
 import { ExpertsLeadDialog } from "@/components/experts/ExpertsLeadDialog";
 import type { ExpertsPlan, ExpertsPricing } from "@/components/experts/ExpertsLeadDialog";
 
-// Sales page of the "המומחים" program. Updated 17.11.2026 from Eliana's final brief: a cream first screen with her
+// Sales page of the "המומחים" program. 20.12.2026: live-group framing (definition, "במה זה שונה מקורס?", four pillars), 16 sessions, price until 29.12.2026, full-refund line, the 17.12 bonus and countdown removed. Updated 17.11.2026 from Eliana's final brief: a cream first screen with her
 // photo, her story right after it, "התוכנית כוללת" with a benefit for every part, one length everywhere (4 months,
 // opening 30.12.2026), Chaim's video next to the price, the price block with the two Grow links, a real deadline with
 // a countdown. The page speaks to women and men alike: gender-neutral wording wherever Hebrew allows it, masculine
 // only where it does not. Every join button first opens a short details form
 // (name, phone, e-mail → leads) and only then goes on to the Grow payment page. The cancellation policy is NOT on the page until a
-// lawyer approves it (the earlier "full refund" promise was removed for the same reason).
+// lawyer approves it (the earlier "full refund" promise was removed for the same reason). 20.12.2026: Eliana asked to
+// show a full refund until the second meeting (6.1.2027), requested by e-mail.
 //
 // Colour language: everything that is Eliana's differentiator, the combination of a precise marketing strategy AND
 // the inner work that lets you act on it, is set in the terracotta accent (<Hl>), so the eye follows it down the page.
@@ -58,15 +59,14 @@ const ELIANA_WHATSAPP = "972523379716";
 const PRICE_ANCHOR = "7,677"; // as said in the 15.12 webinar: 6,977 = 700 less
 const PRICE = "6,977";
 const PRICE_SINGLE = "6,477";
-const INSTALLMENT = "581";
-const PRICE_VALID_UNTIL = "30.12.26";
+const INSTALLMENT = "580"; // shown as "כ־580": 12 × 580 = 6,960, the Grow link charges the exact total
+const PRICE_VALID_UNTIL = "29.12.2026"; // the date said in the 15.12 webinar
 const INSTALLMENTS = 12;
 const PRICING: ExpertsPricing = { installmentsUrl: PAY_INSTALLMENTS_URL, singleUrl: PAY_SINGLE_URL, price: PRICE, priceSingle: PRICE_SINGLE, installment: INSTALLMENT, installments: INSTALLMENTS };
 const OPENING = "30.12.2026";
-// Webinar bonus (said in the 15.12 webinar): an extra fine-tuning meeting for whoever joins by Thursday 17.12.2026
-// at 23:59, Israel time (winter, UTC+2). Registration itself stays open until 29.12.
-const DEADLINE = new Date("2026-12-17T23:59:00+02:00");
-const DEADLINE_TEXT = "בונוס פגישת דיוקים אישית נוספת לנרשמים עד יום חמישי, 17.12, בשעה 23:59";
+// Full refund to whoever asks by e-mail until the second meeting (Eliana's decision, 20.12.2026).
+const GUARANTEE_UNTIL = "6.1.2027";
+const GUARANTEE_EMAIL = ""; // TODO(Eliana): the address refund requests go to. The line shows no address until set.
 
 // Google Drive videos (shared "anyone with the link"), played in Drive's own player.
 const MENTOR_DEMO_ID = "1PlQ9V45CEOVkjdTyHAC4hYsnCnpMktk9"; // screen recording, 1920x1080
@@ -78,8 +78,7 @@ const CHAIM_VIDEO_SRC = "/videos/experts-chaim.mp4";
 
 const waLink = (text: string) => `https://wa.me/${ELIANA_WHATSAPP}?text=${encodeURIComponent(text)}`;
 const askHref = waLink("היי אליענה, יש לי שאלה על תוכנית המומחים");
-const joinHref = waLink("היי אליענה, אני רוצה להצטרף לתוכנית המומחים");
-const consultHref = waLink("היי אליענה, אשמח לשיחת התייעצות קצרה איתך לפני ההחלטה על תוכנית המומחים");
+const consultHref = waLink("היי אליענה, אשמח לקבוע שיחת בדיקת התאמה לתוכנית המומחים");
 
 // The differentiator colour. On cream: terracotta with a soft marker under the line. On dark bands: the light terracotta.
 function Hl({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
@@ -150,7 +149,7 @@ function ConsultButton({ location, onDark = false }: { location: string; onDark?
       }`}
     >
       <PhoneCall className="h-5 w-5" />
-      רוצה להתייעץ איתי לפני שמחליטים
+      לקביעת שיחת בדיקת התאמה
     </a>
   );
 }
@@ -223,53 +222,34 @@ function TestimonialVideo({ src, poster, title, position, who }: { src: string; 
   );
 }
 
-// Days, hours, minutes and seconds to the real deadline. After it, an invitation to get in touch and still join.
-function Countdown({ onDark = false }: { onDark?: boolean }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const left = DEADLINE.getTime() - now;
-  // After the deadline: no "closed" message. Whoever still wants to join is invited to get in touch.
-  if (left <= 0)
-    return (
-      <div className="flex flex-col items-center gap-3 text-center">
-        <p className={`font-semibold ${onDark ? "text-background" : "text-primary"}`}>עדיין רוצה להצטרף? אפשר, ובשמחה.</p>
-        <p className={`text-sm leading-relaxed ${onDark ? "text-background/80" : "text-muted-foreground"}`}>כותבים לי בוואטסאפ, ונבדוק יחד את ההצטרפות שלך.</p>
-        <a
-          href={joinHref}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => trackEvent("experts_late_join_click", {})}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 font-semibold text-white transition-opacity hover:opacity-90"
-        >
-          <MessageCircle className="h-5 w-5" />
-          לכתוב לאליענה בוואטסאפ
-        </a>
-      </div>
-    );
-  const s = Math.floor(left / 1000);
-  const parts = [
-    { v: Math.floor(s / 86400), l: "ימים" },
-    { v: Math.floor((s % 86400) / 3600), l: "שעות" },
-    { v: Math.floor((s % 3600) / 60), l: "דקות" },
-    { v: s % 60, l: "שניות" },
-  ];
+// The full-refund promise, shown next to every join area (price card and final invitation).
+function Guarantee({ onDark = false }: { onDark?: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <p className={`text-sm font-semibold ${onDark ? "text-background/85" : "text-primary"}`}>{DEADLINE_TEXT}</p>
-      <div className="flex gap-2" dir="rtl" aria-label={DEADLINE_TEXT}>
-        {parts.map((p) => (
-          <div key={p.l} className={`min-w-[64px] rounded-xl px-3 py-2 text-center ${onDark ? "bg-background/10 text-background" : "bg-primary text-primary-foreground"}`}>
-            <span className="block font-display text-2xl tabular-nums leading-none">{String(p.v).padStart(2, "0")}</span>
-            <span className="mt-1 block text-xs opacity-80">{p.l}</span>
-          </div>
-        ))}
-      </div>
+    <div className={`rounded-2xl border px-5 py-4 text-right text-sm leading-relaxed ${onDark ? "border-background/25 bg-background/5 text-background/90" : "border-accent/40 bg-accent/10 text-foreground"}`}>
+      <p>
+        <strong className={onDark ? "text-background" : "text-primary"}>אחריות מלאה.</strong> אם עד {GUARANTEE_UNTIL}, כלומר עד המפגש השני, ירגיש לך שהתוכנית לא מתאימה לך, מספיק לכתוב לי במייל
+        {GUARANTEE_EMAIL ? <> (<a href={`mailto:${GUARANTEE_EMAIL}`} className="underline">{GUARANTEE_EMAIL}</a>)</> : null}, ויוחזר לך כל הכסף. חשוב לי שבקבוצה יהיו האנשים שהיא באמת נכונה להם.
+      </p>
     </div>
   );
 }
+
+// "במה זה שונה מקורס?" (Eliana's brief, 20.12.2026): what a digital course gives vs. the live group program.
+const COMPARE: [string, string][] = [
+  ["צופים בהקלטות לבד", "נפגשים בלייב כל שבוע, 16 מפגשים של שעתיים"],
+  ["שומעים איך עושים", "מתרגלים בסימולציות ומקבלים משוב במקום"],
+  ["קונים ולא מספיקים ליישם", "משימה כל שבוע ובדיקת התקדמות קבועה"],
+  ["שאלות נשארות פתוחות", "מענה במפגשים, קבוצת וואטסאפ וחלון שבועי לשאלות אישיות, ומנטור AI (נרי) לאורך כל התוכנית"],
+  ["לומדים טכניקות שיווק", "עובדים גם על מה שעוצר מבפנים: ספק עצמי, תחושת מתחזה, אומץ ונוכחות"],
+  ["לבד מול המסך", "קבוצה שהולכת יחד, ורואים מה עובד אצל אחרים"],
+];
+
+const PILLARS = [
+  { Icon: Mic, title: "מתרגלים, לא רק לומדים", body: "סימולציות והדגמות חיות של שיחות היכרות, פניות והצגה עצמית, עם משוב בזמן אמת." },
+  { Icon: CalendarCheck, title: "מסגרת שגורמת לעשות", body: "משימה מעשית בכל שבוע ובדיקת התקדמות קבועה, כדי שהלמידה תהפוך לפעולה בקליניקה." },
+  { Icon: Sparkles, title: "חוסן מקצועי, מבפנים החוצה", body: "מדיטציות ועבודה פנימית על ספק עצמי, תסמונת המתחזה, אומץ ונוכחות, כי השיווק נתקע קודם כל שם." },
+  { Icon: Users, title: "לא לבד בדרך", body: "קבוצה של מטפלים שהולכים את אותה דרך. רואים את ההתקדמות של אחרים, מקבלים רעיונות ומקבלים כוח להמשיך." },
+];
 
 const SCENES = [
   { Icon: MessageCircle, when: "כששואלים אותך במה העבודה שלך", body: "יש לך דרך להציג את המומחיות שלך באופן פשוט, מדויק ומעורר עניין, כך שאנשים מבינים למי העבודה שלך עוזרת ובמה." },
@@ -370,7 +350,7 @@ const INCLUDES = [
     Icon: Sparkles,
     title: "בונוס: המנטור",
     worth: "שותף חשיבה זמין בכל שעה, שלוקח תשובה כללית שלך והופך אותה לניסוח מדויק, כך שמגיעים למפגשים עם חומר מוכן ולא מדף ריק.",
-    body: "צ'אט שטעון בידע ובשיטה שלי, לא ChatGPT רגיל. איתו מדייקים את הנישה והמסרים, מתרגלים שיחות היכרות, מתכוננים לפניות לאנשי קשר ועובדים על משימות התוכנית בקצב שלך. המנטור אינו מחליף את הליווי האנושי או את שיקול הדעת המקצועי שלך.",
+    body: "צ'אט שטעון בידע ובשיטה שלי, לא ChatGPT רגיל. איתו מדייקים את הנישה והמסרים, מתרגלים שיחות היכרות, מתכוננים לפניות לאנשי קשר ועובדים על משימות התוכנית בקצב שלך. זמין לך מרגע ההרשמה ולאורך כל התוכנית. המנטור אינו מחליף את הליווי האנושי או את שיקול הדעת המקצועי שלך.",
   },
 ];
 
@@ -483,6 +463,15 @@ const ExpertsSales = () => {
                   למומחה מבוקש
                 </span>
               </h1>
+              <div className="mt-6 rounded-2xl border border-accent/30 bg-card/70 p-5 text-lg leading-relaxed">
+                <p>
+                  “המומחים” היא <strong className="text-primary">תוכנית ליווי עסקי קבוצתית, בלייב</strong>, למטפלים, יועצים ומאמנים שהחליטו שהקליניקה הפרטית היא הדרך שלהם.
+                </p>
+                <p className="mt-3">עובדים בה בשני מעגלים במקביל:</p>
+                <p className="mt-1"><Hl>מבפנים החוצה:</Hl> מי אני כמומחה, בזהות שלי ובשיחות ההיכרות עם מתעניינים.</p>
+                <p className="mt-1"><Hl>ומבחוץ פנימה:</Hl> בונים את מערך השיווק של הקליניקה, שלב אחרי שלב.</p>
+                <p className="mt-3 font-display text-xl text-primary">זה לא קורס שצופים בו. זה מקום שבו עושים.</p>
+              </div>
               <p className="mt-6 text-xl leading-relaxed text-foreground md:text-2xl">
                 אם מרגיש לך שהגיע הזמן להפסיק לחכות שיגלו אותך ולהתחיל לבנות נוכחות מקצועית, שמביאה אליך את האנשים המתאימים, התוכנית הזו בשבילך.
               </p>
@@ -492,9 +481,6 @@ const ExpertsSales = () => {
                   אחרי שנים של ניסיון, אני גאה להציג את תוכנית הליווי שלי לאנשי מקצוע שרוצים למלא את היומן ואת הקליניקה, ולהיות מומחים מבוקשים.
                 </p>
               </div>
-              <p className="mt-6 text-base leading-relaxed text-muted-foreground">
-                למטפלים, מאמנים ויועצים: 4 חודשים של לימוד, תרגול וליווי אישי וקבוצתי, שמשלבים <Hl>אסטרטגיה שיווקית ועבודה פנימית</Hl>.
-              </p>
               <div className="mt-8">
                 <JoinButton location="hero" />
               </div>
@@ -617,6 +603,46 @@ const ExpertsSales = () => {
               יש מטפלים מצוינים שהיומן שלהם עדיין רחוק מלהיות מלא. אבל כדי שאנשים יוכלו לבחור בך, הם צריכים קודם להכיר אותך, להבין במה העזרה שלך יכולה לשנות להם, ולהרגיש שמצאו את האדם הנכון.
             </p>
             <p className="mt-3 font-semibold">ואת זה אפשר ללמוד.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================ NOT A COURSE: comparison table + four pillars (20.12.2026) */}
+      <section data-track="not_course" className="band band-cream pb-16 md:pb-24">
+        <div className="container mx-auto max-w-4xl px-4">
+          <h2 className="reveal text-center font-display text-3xl leading-snug text-primary md:text-5xl">במה זה שונה מקורס?</h2>
+          {/* Desktop: a two-column table. Phone: one card per row, so nothing is squeezed. */}
+          <div className="reveal mt-10 overflow-hidden rounded-3xl border border-border bg-card shadow-card">
+            <div className="hidden grid-cols-2 bg-mentor-surface md:grid">
+              <p className="px-6 py-4 font-display text-lg text-muted-foreground">קורס דיגיטלי</p>
+              <p className="border-s border-border px-6 py-4 font-display text-lg text-accent">המומחים</p>
+            </div>
+            {COMPARE.map(([course, us]) => (
+              <div key={us} className="grid border-t border-border md:grid-cols-2 md:first:border-t">
+                <p className="flex items-start gap-2 px-6 pt-4 text-muted-foreground md:py-4">
+                  <X className="mt-1 h-4 w-4 shrink-0 opacity-60" />
+                  <span><span className="font-semibold md:hidden">קורס דיגיטלי: </span>{course}</span>
+                </p>
+                <p className="flex items-start gap-2 px-6 pb-4 pt-2 font-semibold text-primary md:border-s md:border-border md:py-4">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-accent" />
+                  <span><span className="text-accent md:hidden">המומחים: </span>{us}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-12 grid gap-5 md:grid-cols-2">
+            {PILLARS.map(({ Icon, title, body }, i) => (
+              <article key={title} className={`reveal card-asym p-7 shadow-card ${i === 2 ? "border border-accent/50 bg-accent/10" : "border border-border bg-card"}`}>
+                <div className="flex items-center gap-3">
+                  <span className="icon-chip">
+                    <Icon className="h-6 w-6" />
+                  </span>
+                  <h3 className="font-display text-xl text-primary">{title}</h3>
+                </div>
+                <p className="mt-3 leading-[1.9]">{body}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -839,13 +865,13 @@ const ExpertsSales = () => {
           <div className="text-center">
             <Eyebrow>המבנה</Eyebrow>
             <h2 className="reveal font-display text-3xl leading-snug text-background md:text-5xl">תוכנית ליווי של 4 חודשים · נפתחת ב־{OPENING}</h2>
-            <p className="reveal mt-3 text-background/75">שלושה חודשים של לימוד ובנייה, וחודש רביעי של יישום והטמעה.</p>
+            <p className="reveal mx-auto mt-3 max-w-3xl leading-[1.9] text-background/80">16 מפגשים חיים בזום, מפגש של שעתיים בכל שבוע. כל שבוע לומדים עיקרון, מיישמים אותו בקליניקה שלך, וחוזרים למפגש הבא לתרגול, הכוונה ודיוק. בחודש הרביעי מרכז הכובד עובר כולו ליישום.</p>
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-[1.4fr_1fr]">
             <div className="reveal rounded-3xl border border-background/15 bg-background/5 p-8">
               <div className="flex items-baseline gap-3">
                 <span className="font-display text-5xl text-[hsl(var(--terracotta))]">1–3</span>
-                <h3 className="font-display text-2xl text-background">חודשים של לימוד ובנייה</h3>
+                <h3 className="font-display text-2xl text-background">חודשים של לימוד, יישום ודיוק</h3>
               </div>
               <p className="mt-4 leading-[1.9] text-background/85">בשלושת החודשים הראשונים נלמד את הכלים ונבנה בהדרגה את האסטרטגיה השיווקית והעסקית של הקליניקה שלך. המפגשים מתקיימים בלייב בזום בהנחייתי, ומשלבים:</p>
               <ul className="mt-4 space-y-2.5">
@@ -897,7 +923,7 @@ const ExpertsSales = () => {
               </article>
             ))}
           </div>
-          <p className="reveal mx-auto mt-8 max-w-3xl rounded-2xl bg-primary px-6 py-4 text-center text-lg font-bold text-primary-foreground">אין חובה להיות בכל המפגשים: כולם מוקלטים וזמינים.</p>
+          <p className="reveal mx-auto mt-8 max-w-3xl rounded-2xl bg-primary px-6 py-4 text-center text-lg font-bold text-primary-foreground">16 מפגשים חיים, כולם מוקלטים וזמינים.</p>
 
           <div className="reveal mx-auto mt-14 max-w-4xl">
             <h3 className="text-center font-display text-2xl text-primary md:text-3xl">ככה נראית התייעצות עם המנטור</h3>
@@ -974,15 +1000,19 @@ const ExpertsSales = () => {
           </div>
 
           <div className="reveal mx-auto mt-12 max-w-3xl rounded-3xl border border-background/15 bg-background/5 p-8">
-            <h3 className="font-display text-xl text-[hsl(var(--terracotta))]">ההרשמה כוללת</h3>
+            <h3 className="font-display text-xl text-[hsl(var(--terracotta))]">מה כלול בתוכנית</h3>
             <ul className="mt-5 space-y-3.5 text-background/90">
               {[
-                "מפגשי לימוד ותרגול חיים בזום לאורך שלושת החודשים הראשונים, כולם מוקלטים.",
-                "חודש של מעבדת יישום והטמעה.",
+                "16 מפגשי לייב שבועיים של שעתיים: למידה, תרגול, יישום ושאלות ותשובות.",
+                "כל המפגשים מוקלטים. מומלץ להשתתף ברוב המפגשים (כ־80%).",
+                "סימולציות והדגמות עם משוב אישי.",
+                "משימות שבועיות ומעקב התקדמות.",
+                "מדיטציות מונחות לחיזוק האומץ והנוכחות.",
                 "פגישת אסטרטגיה אישית אחת איתי.",
                 "“חמישי אישי”, חלון שבועי לפנייה פרטית בימי חמישי בין 8:00 ל־10:00.",
-                "קבוצת ליווי בוואטסאפ.",
-                "בונוס: גישה למנטור לתרגול ולעבודה בין המפגשים.",
+                "קבוצת ליווי בוואטסאפ בין המפגשים.",
+                "גישה פתוחה למנטור ה־AI “נרי” לאורך כל התוכנית.",
+                "קבוצה של קולגות שמפרגנים ומפנים אחד לשני.",
                 "בונוס: מאחורי הקלעים של המהלך השיווקי שלי.",
               ].map((t) => (
                 <li key={t} className="flex items-start gap-3">
@@ -1005,13 +1035,12 @@ const ExpertsSales = () => {
                 מחיר מלא <span className="line-through">{PRICE_ANCHOR} ₪</span>
               </p>
               <p className="mt-2 text-lg">
-                מחיר מיוחד למשתתפי האתגר: <span className="font-semibold text-primary">{PRICE} ₪</span>
+                מחיר מיוחד עד {PRICE_VALID_UNTIL}: <span className="font-semibold text-primary">{PRICE} ₪</span>
               </p>
-              <p className="mt-1 text-sm font-semibold text-accent">המחיר בתוקף עד {PRICE_VALID_UNTIL}</p>
               <p className="mt-5 font-display text-6xl leading-none text-primary md:text-7xl">
-                {INSTALLMENT} <span className="text-3xl">₪</span>
+                <span className="text-3xl">כ־</span>{INSTALLMENT} <span className="text-3xl">₪</span>
               </p>
-              <p className="mt-2 text-lg font-semibold text-accent">× {INSTALLMENTS} תשלומים שווים ללא ריבית</p>
+              <p className="mt-2 text-lg font-semibold text-accent">× {INSTALLMENTS} תשלומים ללא ריבית</p>
               <p className="mt-2 rounded-xl bg-accent/10 px-4 py-2 text-base">
                 או בתשלום אחד: <strong className="text-primary">{PRICE_SINGLE} ₪</strong>, חיסכון של 500 ₪
               </p>
@@ -1019,8 +1048,8 @@ const ExpertsSales = () => {
               <div className="mt-6 flex justify-center">
                 <JoinButton location="price_card" withSingle />
               </div>
-              <div className="mt-6 border-t border-border pt-5">
-                <Countdown />
+              <div className="mt-6">
+                <Guarantee />
               </div>
             </div>
           </div>
@@ -1033,8 +1062,8 @@ const ExpertsSales = () => {
           </div>
 
           <div className="reveal mx-auto mt-10 max-w-3xl rounded-3xl border border-[hsl(var(--terracotta)/0.5)] bg-[hsl(var(--terracotta)/0.08)] p-7 text-center">
-            <h3 className="font-display text-xl text-background">רוצה להתייעץ לפני שמחליטים?</h3>
-            <p className="mt-2 leading-[1.9] text-background/85">זו השקעה משמעותית, וטבעי לגמרי לרצות לדבר עליה קודם. אפשר לקבוע איתי שיחה אישית של כחצי שעה, ולבדוק יחד אם “המומחים” מתאימה לך.</p>
+            <h3 className="font-display text-xl text-background">רוצה לבדוק התאמה לפני שמחליטים?</h3>
+            <p className="mt-2 leading-[1.9] text-background/85">זו השקעה משמעותית, וטבעי לגמרי לרצות לדבר עליה קודם. אפשר לקבוע איתי <strong className="text-background">שיחת בדיקת התאמה</strong> של כחצי שעה, ולבדוק יחד אם “המומחים” מתאימה לך ולשלב שבו נמצאת הקליניקה שלך.</p>
             <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <ConsultButton location="price" onDark />
               <WhatsAppButton location="price" />
@@ -1092,8 +1121,8 @@ const ExpertsSales = () => {
           <div className="mt-8 flex justify-center">
             <JoinButton location="final" withSingle />
           </div>
-          <div className="mt-8">
-            <Countdown />
+          <div className="mx-auto mt-8 max-w-xl">
+            <Guarantee />
           </div>
           <p className="mt-8 font-display text-lg italic text-accent">המומחיות שלך כבר קיימת. עכשיו הגיע הזמן לבנות את הדרך שתביא אותה לאנשים שזקוקים לה.</p>
         </div>
