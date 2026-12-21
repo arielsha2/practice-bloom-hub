@@ -419,6 +419,15 @@ function MirrorResult({ row, onBackToChat, gender }: { row: LetterRow; onBackToC
           })}
         </div>
 
+        {onBackToChat && (!current || current.state !== "clear") && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p>לפני ששולחים לאליענה, כדאי לחזור לנרי ולדייק עוד קצת. הפידבק הכי טוב נוצר כשהמראה כבר ברור.</p>
+            <button onClick={onBackToChat} className="rounded-lg border border-amber-400 bg-card px-3 py-1.5 font-medium hover:bg-amber-100">
+              חזרה לנרי
+            </button>
+          </div>
+        )}
+
         <div className="mt-6 flex flex-wrap gap-3">
           <button
             onClick={() => void downloadMirrorPdf()}
@@ -604,6 +613,34 @@ function LetterChat({
         </h1>
       </div>
 
+      {messages.length <= 1 && (
+        <div className="mb-8 rounded-2xl border border-mentor-border bg-card p-5 text-[15px] leading-relaxed shadow-sm sm:p-6">
+          <h2 className="text-lg font-semibold" style={{ fontFamily: SERIF }}>
+            מה זה המראה, ומה מצופה ממך היום
+          </h2>
+          <div className="mt-3 space-y-3">
+            <p>
+              <strong>מה זה.</strong> שניים־שלושה משפטים שמתארים את היום־יום של האדם שהכי היית רוצה לעזור לו: מה קשה לו ברגע רגיל, ומה הוא מקווה שישתנה. כשהוא קורא אותם, הוא מרגיש שמישהו הוציא לו את המילים מהפה.
+            </p>
+            <p>
+              <strong>למה.</strong> אנחנו רגילים להסביר את המומחיות בשפה מקצועית ומופשטת (שחיקה, ויסות, חיבור, תהליך), ואדם מן השורה לא מזהה בה את עצמו. במראה הוא עוצר ואומר: "זה בדיוק מה שאני עובר, ויש מי שמבין אותי". דווקא פנייה לאדם אחד מדויק גורמת ליותר אנשים להרגיש שמדברים אליהם.
+            </p>
+            <p>
+              <strong>איך נראה משפט כזה.</strong> לא "אני עוזרת לאנשים בשחיקה", אלא "מי שמגיע לעבודה ורק סופר את השעות, ובבוקר אין לו חשק לקום מהמיטה". לא "מצבי קונפליקט", אלא "בית שבו כל דבר מתסיס, ומרגישים שדורכים על ביצים".
+            </p>
+            <p>
+              <strong>מה זה לא.</strong> לא תיאור של השיטה, לא הזמנה לפנות ולא מכתב. רק האדם, מה שקורה לו ומה שהוא מקווה לו.
+            </p>
+            <p>
+              <strong>מה מצופה ממך.</strong> לבחור אדם אחד, לענות לנרי במילים פשוטות, כמו שהיית מספר לחבר, ולהסכים שנרי תעצור מילים מקצועיות או מופשטות ותשאל איך הן נראות בחיים. זו טיוטה, לא נוסח סופי.
+            </p>
+            <p>
+              <strong>ומה בסוף.</strong> המראה, משפט קצר לומר בעל פה, והמילים של הלקוח. את הפידבק והתיקונים עושים כאן בשיחה עם נרי, לפני הסיכום. כשהמראה מרגיש נכון, אפשר לשלוח אותו לאליענה.
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="space-y-5">
         {messages.map((m, i) => (
           <div key={i} ref={i === messages.length - 1 ? lastRef : undefined} className="scroll-mt-4">
@@ -644,7 +681,7 @@ function LetterChat({
 
       {draft && (
         <div className="mt-8 rounded-2xl border border-mentor-accent/50 bg-mentor-accent/5 p-4 text-center">
-          <p className="text-sm text-muted-foreground">אפשר להמשיך לדייק עם נרי. כשהמראה מרגיש נכון:</p>
+          <p className="text-sm text-muted-foreground">כדאי לדייק עם נרי עד שהמראה מרגיש נכון: שאפשר לראות את האדם, שהוא היה אומר "זה בדיוק אני", ושיש בו גם תקווה. רק אחרי זה מסכמים ושולחים לאליענה.</p>
           <button
             onClick={onFinish}
             disabled={finishing || pending}
