@@ -66,6 +66,8 @@ const OPENING = "30.12.2026";
 // Webinar bonus (said in the 22.12 challenge training): an extra fine-tuning meeting for whoever joins by Thursday 24.12.2026
 // at 23:59, Israel time (winter, UTC+2). Registration itself stays open until 29.12.
 const DEADLINE = new Date("2026-12-24T23:59:00+02:00");
+// Between the bonus deadline and this moment the price card says until when the price holds; after it, the late-join invitation.
+const PRICE_DEADLINE = new Date("2026-12-29T23:59:00+02:00");
 const DEADLINE_TEXT = "בונוס פגישת דיוקים אישית נוספת לנרשמים עד יום חמישי, 24.12, בשעה 23:59";
 
 // Google Drive videos (shared "anyone with the link"), played in Drive's own player.
@@ -231,7 +233,9 @@ function Countdown({ onDark = false }: { onDark?: boolean }) {
     return () => clearInterval(t);
   }, []);
   const left = DEADLINE.getTime() - now;
-  // After the deadline: no "closed" message. Whoever still wants to join is invited to get in touch.
+  if (left <= 0 && now < PRICE_DEADLINE.getTime())
+    return <p className={`text-center font-semibold ${onDark ? "text-background" : "text-primary"}`}>ההרשמה במחיר הזה פתוחה עד 29.12</p>;
+  // After the price deadline: no "closed" message. Whoever still wants to join is invited to get in touch.
   if (left <= 0)
     return (
       <div className="flex flex-col items-center gap-3 text-center">
@@ -377,7 +381,7 @@ const INCLUDES = [
 const FAQ = [
   {
     q: "התוכנית נפתחת ב־30.12. למה להירשם עכשיו?",
-    a: ["כי העבודה מתחילה מיד. המנטור ופגישת האסטרטגיה האישית זמינים כבר מרגע ההרשמה, כך שאין צורך לחכות חודש וחצי: מתחילים לעבוד על הנישה והמומחיות שלך כבר השבוע, ומגיעים ל־30.12 כשכבר נמצאים בתנועה.", "וחוץ מזה, המחיר עולה בכל השקה. מי שמחכה למחזור הבא יפגוש מחיר גבוה יותר."],
+    a: ["כי העבודה מתחילה מיד. המנטור ופגישת האסטרטגיה האישית זמינים כבר מרגע ההרשמה, כך שאין צורך לחכות לפתיחה: מתחילים לעבוד על הנישה והמומחיות שלך כבר השבוע, ומגיעים ל־30.12 כשכבר נמצאים בתנועה.", "וחוץ מזה, המחיר עולה בכל השקה. מי שמחכה למחזור הבא יפגוש מחיר גבוה יותר."],
   },
   {
     q: "לא אוכל להגיע לכל המפגשים. זה מתאים לי?",
@@ -913,7 +917,7 @@ const ExpertsSales = () => {
               <Clock className="h-6 w-6 shrink-0 text-accent" />
               <h3 className="font-display text-xl text-primary">התוכנית נפתחת ב־{OPENING}, אבל העבודה מתחילה מיד</h3>
             </div>
-            <p className="mt-3 leading-[1.9]">המנטור ופגישת האסטרטגיה האישית זמינים כבר מרגע ההרשמה. אין צורך לחכות חודש וחצי: מתחילים לעבוד על הנישה והמומחיות שלך כבר השבוע, ומגיעים ל־{OPENING} כשכבר נמצאים בתנועה.</p>
+            <p className="mt-3 leading-[1.9]">המנטור ופגישת האסטרטגיה האישית זמינים כבר מרגע ההרשמה. אין צורך לחכות לפתיחה: מתחילים לעבוד על הנישה והמומחיות שלך כבר השבוע, ומגיעים ל־{OPENING} כשכבר נמצאים בתנועה.</p>
           </div>
         </div>
       </section>
