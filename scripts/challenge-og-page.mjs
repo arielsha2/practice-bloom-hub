@@ -50,11 +50,11 @@ const PAGES = [
     // Day 2 homework (/challenge-tools/letter?src=hw2).
     file: "challenge-tools/letter.html",
     path: "/challenge-tools/letter",
-    // Open in the December round (closes the evening of 23.12, see src/lib/challengeRound.ts). Fixed at build time.
-    chunk: "ChallengeLetter",
+    // Closed (src/lib/challengeRound.ts): the preview matches the "exercise ended" page. Fixed at build time.
+    chunk: "ChallengeToolsClosed",
     noindex: true,
-    title: "המראה - תרגיל היום השני באתגר, עם אליענה שפירא",
-    description: "התרגיל של היום השני באתגר: לכתוב עם נרי, המנטורית שלי, שניים־שלושה משפטים שמראים לאדם שאליו אתם פונים את היום־יום שלו, כך שיגיד: זה בדיוק אני. פתוח למשתתפי האתגר עד 23.12.",
+    title: "התרגיל הסתיים - עם אליענה שפירא",
+    description: "התרגיל הסתיים. תודה על ההשתתפות. המשך האתגר הוא בהדרכה בלייב של אליענה.",
   },
   {
     file: "hamumchim.html",

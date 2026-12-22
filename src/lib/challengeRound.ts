@@ -8,8 +8,8 @@
 export const CHALLENGE_TOOLS_CLOSE_AT: Record<"card" | "letter", string | null> = {
   // December round (20-24.12.2026): the card opens on the first day and closes five days later.
   card: "2026-12-25T09:00:00+02:00",
-  // The mirror (day 2) closes on the evening of 23.12.2026.
-  letter: "2026-12-23T23:59:00+02:00",
+  // The mirror (day 2) was closed early, on 22.12.2026, at Eliana's request.
+  letter: null,
 };
 
 export const challengeToolOpen = (tool: "card" | "letter", now: Date = new Date()): boolean => {
