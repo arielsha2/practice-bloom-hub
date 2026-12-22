@@ -463,16 +463,36 @@ const ExpertsSales = () => {
         noindex
       />
 
-      {/* ============================================================ HERO (cream, photo on the left) */}
-      <section data-track="hero" className="band band-cream relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full blur-[150px]" style={{ background: "hsl(var(--terracotta) / 0.16)" }} />
-        </div>
+      {/* ============================================================ TRAINING RECORDING, first thing on the page (link straight to it: /hamumchim#training) */}
+      <section data-track="training_video" id="training" className="band band-cream pb-8 md:pb-12">
         <div className="container relative z-10 mx-auto flex items-center justify-between gap-4 px-4 pt-5">
           <span className="font-display text-lg text-primary">אליענה שפירא · על שפת הקליניקה</span>
           <a href="#join" onClick={() => trackEvent("experts_cta_click", { location: "top_bar" })} className="rounded-full border border-primary/30 px-4 py-1.5 text-sm text-primary transition-colors hover:bg-primary/5">
             להרשמה
           </a>
+        </div>
+        <div className="container mx-auto max-w-4xl px-4 pt-7 md:pt-8">
+          <h2 className="text-center font-display text-2xl leading-snug text-primary md:text-4xl">ההקלטה של ההדרכה: <span className="inline-block">להיות מומחה מבוקש</span></h2>
+          <div className="mt-5 aspect-video w-full overflow-hidden rounded-3xl border border-border bg-black shadow-[var(--shadow-elevated)]">
+            <iframe
+              src={`https://www.youtube.com/embed/${TRAINING_YOUTUBE_ID}?rel=0&playsinline=1`}
+              title="ההקלטה של ההדרכה: להיות מומחה מבוקש"
+              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
+          </div>
+          <div className="mt-6 flex justify-center">
+            <JoinButton location="training_video" />
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================ HERO (cream, photo on the left) */}
+      <section data-track="hero" className="band band-cream relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full blur-[150px]" style={{ background: "hsl(var(--terracotta) / 0.16)" }} />
         </div>
         <div className="container relative z-10 mx-auto px-4 pb-14 pt-8 md:pb-20 md:pt-12">
           <div className="grid items-center gap-8 md:grid-cols-[1.25fr_1fr] lg:gap-14">
@@ -507,27 +527,6 @@ const ExpertsSales = () => {
               <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-[2rem] border-2 border-accent/50" />
               <img src={elianaHero} alt="אליענה שפירא" className="relative aspect-square w-full rounded-[2rem] object-cover shadow-[var(--shadow-elevated)]" />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================ TRAINING RECORDING (link straight to it: /hamumchim#training) */}
-      <section data-track="training_video" id="training" className="band band-cream scroll-mt-4 pb-8 pt-4 md:pb-12">
-        <div className="container mx-auto max-w-4xl px-4">
-          <h2 className="text-center font-display text-3xl leading-snug text-primary md:text-5xl">ההקלטה של ההדרכה: <span className="inline-block">להיות מומחה מבוקש</span></h2>
-          <div className="mt-8 aspect-video w-full overflow-hidden rounded-3xl border border-border bg-black shadow-[var(--shadow-elevated)]">
-            <iframe
-              src={`https://www.youtube.com/embed/${TRAINING_YOUTUBE_ID}?rel=0&playsinline=1`}
-              title="ההקלטה של ההדרכה: להיות מומחה מבוקש"
-              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-              loading="lazy"
-              className="h-full w-full border-0"
-            />
-          </div>
-          <div className="mt-8 flex justify-center">
-            <JoinButton location="training_video" />
           </div>
         </div>
       </section>
