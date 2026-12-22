@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>הקלטת ההדרכה: להיות מומחה מבוקש | אליענה שפירא</title>
+<title>הקלטת ההדרכה מהאתגר: להיות מומחה מבוקש | אליענה שפירא</title>
 <meta name="description" content="הקלטת ההדרכה של אליענה שפירא למטפלים, מאמנים ויועצים: איך להיות מומחה מבוקש." />
 <meta name="robots" content="noindex, nofollow" />
-<link rel="canonical" href="https://therapykeys.co.il/webinardec22/replay/" />
-<meta property="og:title" content="הקלטת ההדרכה: להיות מומחה מבוקש" />
-<meta property="og:description" content="ההקלטה המלאה של ההדרכה, זמינה עד יום חמישי 24.12 ב־23:59." />
+<link rel="canonical" href="https://therapykeys.co.il/challenge-replay/" />
+<meta property="og:title" content="הקלטת ההדרכה מהאתגר: להיות מומחה מבוקש" />
+<meta property="og:description" content="ההקלטה המלאה של ההדרכה מאתגר ממטפל אנונימי למומחה מבוקש, זמינה עד יום חמישי 24.12 ב־23:59." />
 <meta property="og:type" content="website" />
-<meta property="og:url" content="https://therapykeys.co.il/webinardec22/replay/" />
-<meta property="og:image" content="https://therapykeys.co.il/og-replay-dec22.jpg" />
+<meta property="og:url" content="https://therapykeys.co.il/challenge-replay/" />
+<meta property="og:image" content="https://therapykeys.co.il/og-challenge-replay.jpg" />
 <meta property="og:locale" content="he_IL" />
 <meta property="og:site_name" content="TherapyKeys" />
 <meta name="theme-color" content="#4B0B24" />
@@ -27,7 +27,7 @@
     var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-0S69C9BTJD';document.head.appendChild(g);
     window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','G-0S69C9BTJD',{send_page_view:true});
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init','1062245520186814');fbq('track','PageView');fbq('track','ViewContent',{content_name:'webinar-replay-2026-12-22'});
+    fbq('init','1062245520186814');fbq('track','PageView');fbq('track','ViewContent',{content_name:'challenge-replay-2026-12-22'});
   }
 </script>
 
@@ -154,7 +154,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
 <!-- 1. FIRST SCREEN: title, recording, timer, button -->
 <section class="top" data-track="video">
   <div class="wrap">
-    <h1><span>הקלטת ההדרכה</span>להיות מומחה מבוקש</h1>
+    <h1><span>אתגר ממטפל אנונימי למומחה מבוקש · הקלטת ההדרכה</span>להיות מומחה מבוקש</h1>
     <div class="player" id="video-live">
       <div id="player"></div>
     </div>
@@ -164,7 +164,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
       <p>ההרשמה לתוכנית המומחים פתוחה עד 29.12</p>
     </div>
     <div class="timer" id="timer" data-label="ההקלטה זמינה עד יום חמישי, 24.12, בשעה 23:59"></div>
-    <a class="btn" href="/hamumchim?src=webinar-replay-2212#join" data-cta="top">להצטרפות לתוכנית המומחים ←</a>
+    <a class="btn" href="/hamumchim?src=challenge-replay#join" data-cta="top">להצטרפות לתוכנית המומחים ←</a>
   </div>
 </section>
 
@@ -199,7 +199,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
       </figure>
     </div>
     <div class="cta">
-      <a class="btn" href="/hamumchim?src=webinar-replay-2212" data-cta="details">אני רוצה את כל הפרטים ←</a>
+      <a class="btn" href="/hamumchim?src=challenge-replay" data-cta="details">אני רוצה את כל הפרטים ←</a>
       <a class="wa" href="#" data-wa data-cta="whatsapp" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>יש לך שאלה? אפשר לכתוב לי בוואטסאפ</a>
     </div>
   </div>
@@ -210,14 +210,14 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
 <script>
 {
   // ---- Settings ----
-  const REPLAY_KEY = 'expert-webinar-2026-12-22-replay';
+  const REPLAY_KEY = 'challenge-2026-12-22-replay';
   // The recording ends Thursday 24.12.2026 at 23:59, Israel time (winter, UTC+2).
   const DEADLINE = new Date('2026-12-24T23:59:00+02:00').getTime();
   // YouTube video (the same recording, uploaded 22.12). The IFrame API lets the chapter tiles jump to a time and
   // tells us which minutes were actually played.
   const YT_ID = 'v1lNp0X2nds';
   const WHATSAPP = '972523379716';
-  const WA_TEXT = 'היי אליענה, צפיתי בהקלטת ההדרכה ויש לי שאלה על תוכנית המומחים';
+  const WA_TEXT = 'היי אליענה, צפיתי בהקלטת ההדרכה מהאתגר ויש לי שאלה על תוכנית המומחים';
 
   // [time, label on the tile, title] Times are from the Zoom recording (same file as on YouTube).
   const chapters = [
