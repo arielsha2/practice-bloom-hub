@@ -23,6 +23,7 @@ export const REPLAY_SECTIONS: [string, string][] = [
 export const SALES_SECTIONS: [string, string][] = [
   ["hero", "פתיחה: ממטפל אנונימי למומחה מבוקש"],
   ["gap", "הפער (וזה אפשרי)"],
+  ["training_video", "הקלטת ההדרכה"],
   ["chaim_video", "ההמלצות של חיים וגליה"],
   ["problem", "השקעת שנים בהכשרה"],
   ["method", "השיטה: שני אנשים"],

@@ -69,6 +69,8 @@ const DEADLINE = new Date("2026-12-17T23:59:00+02:00");
 const DEADLINE_TEXT = "בונוס פגישת דיוקים אישית נוספת לנרשמים עד יום חמישי, 17.12, בשעה 23:59";
 
 // Google Drive videos (shared "anyone with the link"), played in Drive's own player.
+// Recording of the live challenge training (22.12.2026), unlisted on YouTube.
+const TRAINING_YOUTUBE_ID = "v1lNp0X2nds";
 const MENTOR_DEMO_ID = "1PlQ9V45CEOVkjdTyHAC4hYsnCnpMktk9"; // screen recording, 1920x1080
 // Served from /public (vertical 1080x1920, 58 s, moov atom at the start so it streams before fully downloading).
 const GALIA_VIDEO_SRC = "/videos/experts-galia.mp4";
@@ -505,6 +507,27 @@ const ExpertsSales = () => {
               <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-[2rem] border-2 border-accent/50" />
               <img src={elianaHero} alt="אליענה שפירא" className="relative aspect-square w-full rounded-[2rem] object-cover shadow-[var(--shadow-elevated)]" />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================ TRAINING RECORDING (link straight to it: /hamumchim#training) */}
+      <section data-track="training_video" id="training" className="band band-cream scroll-mt-4 pb-8 pt-4 md:pb-12">
+        <div className="container mx-auto max-w-4xl px-4">
+          <h2 className="text-center font-display text-3xl leading-snug text-primary md:text-5xl">ההקלטה של ההדרכה: <span className="inline-block">להיות מומחה מבוקש</span></h2>
+          <div className="mt-8 aspect-video w-full overflow-hidden rounded-3xl border border-border bg-black shadow-[var(--shadow-elevated)]">
+            <iframe
+              src={`https://www.youtube.com/embed/${TRAINING_YOUTUBE_ID}?rel=0&playsinline=1`}
+              title="ההקלטה של ההדרכה: להיות מומחה מבוקש"
+              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+              loading="lazy"
+              className="h-full w-full border-0"
+            />
+          </div>
+          <div className="mt-8 flex justify-center">
+            <JoinButton location="training_video" />
           </div>
         </div>
       </section>
