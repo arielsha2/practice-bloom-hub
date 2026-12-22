@@ -69,8 +69,6 @@ const DEADLINE = new Date("2026-12-17T23:59:00+02:00");
 const DEADLINE_TEXT = "בונוס פגישת דיוקים אישית נוספת לנרשמים עד יום חמישי, 17.12, בשעה 23:59";
 
 // Google Drive videos (shared "anyone with the link"), played in Drive's own player.
-// Recording of the live challenge training (22.12.2026), unlisted on YouTube.
-const TRAINING_YOUTUBE_ID = "v1lNp0X2nds";
 const MENTOR_DEMO_ID = "1PlQ9V45CEOVkjdTyHAC4hYsnCnpMktk9"; // screen recording, 1920x1080
 // Served from /public (vertical 1080x1920, 58 s, moov atom at the start so it streams before fully downloading).
 const GALIA_VIDEO_SRC = "/videos/experts-galia.mp4";
@@ -463,36 +461,16 @@ const ExpertsSales = () => {
         noindex
       />
 
-      {/* ============================================================ TRAINING RECORDING, first thing on the page (link straight to it: /hamumchim#training) */}
-      <section data-track="training_video" id="training" className="band band-cream pb-8 md:pb-12">
+      {/* ============================================================ HERO (cream, photo on the left) */}
+      <section data-track="hero" className="band band-cream relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full blur-[150px]" style={{ background: "hsl(var(--terracotta) / 0.16)" }} />
+        </div>
         <div className="container relative z-10 mx-auto flex items-center justify-between gap-4 px-4 pt-5">
           <span className="font-display text-lg text-primary">אליענה שפירא · על שפת הקליניקה</span>
           <a href="#join" onClick={() => trackEvent("experts_cta_click", { location: "top_bar" })} className="rounded-full border border-primary/30 px-4 py-1.5 text-sm text-primary transition-colors hover:bg-primary/5">
             להרשמה
           </a>
-        </div>
-        <div className="container mx-auto max-w-4xl px-4 pt-7 md:pt-8">
-          <h2 className="text-center font-display text-2xl leading-snug text-primary md:text-4xl">ההקלטה של ההדרכה: <span className="inline-block">להיות מומחה מבוקש</span></h2>
-          <div className="mt-5 aspect-video w-full overflow-hidden rounded-3xl border border-border bg-black shadow-[var(--shadow-elevated)]">
-            <iframe
-              src={`https://www.youtube.com/embed/${TRAINING_YOUTUBE_ID}?rel=0&playsinline=1`}
-              title="ההקלטה של ההדרכה: להיות מומחה מבוקש"
-              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-              className="h-full w-full border-0"
-            />
-          </div>
-          <div className="mt-6 flex justify-center">
-            <JoinButton location="training_video" />
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================ HERO (cream, photo on the left) */}
-      <section data-track="hero" className="band band-cream relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full blur-[150px]" style={{ background: "hsl(var(--terracotta) / 0.16)" }} />
         </div>
         <div className="container relative z-10 mx-auto px-4 pb-14 pt-8 md:pb-20 md:pt-12">
           <div className="grid items-center gap-8 md:grid-cols-[1.25fr_1fr] lg:gap-14">
