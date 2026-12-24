@@ -1,7 +1,7 @@
 // Public Meshulam webhook: validates shared secret header, marks user as paid.
 //
 // It is the Grow account-wide "after a transaction" webhook, so it is called for EVERY payment in the
-// account (single tools, coaching, ...). Only a payment of the full-Mentor price (₪750) may grant the plan;
+// account (single tools, coaching, ...). Only a payment of the full-Mentor price (₪1,500, or the earlier ₪750) may grant the plan;
 // any other amount is logged as unrecognized_amount for manual follow-up and changes nothing.
 // Idempotent via unique index on profiles.meshulam_transaction_id and
 // notes='meshulam:<txn>' on student_enrollments.
@@ -23,7 +23,9 @@ const corsHeaders = {
 // for ALL transactions, so the product is decided by the AMOUNT paid, never by which link was used: anything
 // that is not a known price must not open anything.
 const SINGLE_TOOL_SUMS_ILS = [98, 290];
-const FULL_MENTOR_SUM_ILS = 750;
+// 1500 = three months (the price since 24.12.2026); 750 = the earlier price, still accepted because the Grow link
+// may charge it until it is changed there. The ₪250 monthly payments that follow do not grant anything.
+const FULL_MENTOR_SUMS_ILS = [1500, 750];
 const SUM_TOLERANCE_ILS = 0.5;
 
 function unbracket(flat: Record<string, any>): Record<string, any> {
@@ -73,13 +75,13 @@ function growName(p: any): string | null {
 function growSum(p: any): number | null {
   const raw = growField(p, ["paymentSum", "sum", "paymentAmount", "amount"]);
   if (raw == null) return null;
-  const n = typeof raw === "number" ? raw : Number(String(raw).replace(",", ".").replace(/[^0-9.\-]/g, ""));
+  const n = typeof raw === "number" ? raw : Number(String(raw).replace(/,(?=\d{3}(?!\d))/g, "").replace(",", ".").replace(/[^0-9.\-]/g, ""));
   return Number.isFinite(n) ? n : null;
 }
 
 const sumMatches = (n: number | null, expected: number[]) => n != null && expected.some((s) => Math.abs(n - s) <= SUM_TOLERANCE_ILS);
 const isSingleToolSum = (n: number | null) => sumMatches(n, SINGLE_TOOL_SUMS_ILS);
-const isFullMentorSum = (n: number | null) => sumMatches(n, [FULL_MENTOR_SUM_ILS]);
+const isFullMentorSum = (n: number | null) => sumMatches(n, FULL_MENTOR_SUMS_ILS);
 
 // The introductory single-tool price opens the tool for a limited time; the full single-tool price opens it for good.
 const TIME_LIMITED_SUM_ILS = 98;

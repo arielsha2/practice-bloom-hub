@@ -190,11 +190,11 @@ const COPY: any = {
     },
     pricing: {
       investment: "ההשקעה שלך",
-      futurePrice: "מחיר המנטור בהמשך:",
-      futurePriceValue: "₪1,800",
-      currentPrice: "₪750",
-      priceNote: "תשלום חד פעמי · כולל מע״מ · למייסדים - המצטרפים בגרסת הבטא",
-      bullets: ["גישה מלאה ", "כולל כל השיפורים העתידיים", "בעלות של פחות משני מפגשי הדרכה קלינית"],
+      currentPrice: "₪1,500",
+      currentPriceUnit: "ל-3 חודשים",
+      priceAfter: "לאחר מכן: מנוי חודשי של ₪250",
+      priceNote: "כולל מע״מ",
+      bullets: ["גישה מלאה ", "כולל כל השיפורים העתידיים"],
       cta: "אני רוצה את המנטור  ",
       secure: "תשלום מאובטח דרך משולם",
     },
@@ -1081,12 +1081,14 @@ export function MentorSalesPage() {
           className="reveal shimmer-once card-asym max-w-2xl mx-auto bg-background text-foreground p-8 md:p-12 text-center shadow-elevated"
         >
           <p className="font-display text-xl md:text-2xl text-foreground mb-3">{t.pricing.investment}</p>
-          <p className="text-base md:text-lg text-muted-foreground mb-2">
-            {t.pricing.futurePrice}{" "}
-            <span className="line-through opacity-80 tnum font-display text-2xl md:text-3xl text-foreground/80 mx-1">
-              {t.pricing.futurePriceValue}
-            </span>
-          </p>
+          {isEn && (
+            <p className="text-base md:text-lg text-muted-foreground mb-2">
+              {t.pricing.futurePrice}{" "}
+              <span className="line-through opacity-80 tnum font-display text-2xl md:text-3xl text-foreground/80 mx-1">
+                {t.pricing.futurePriceValue}
+              </span>
+            </p>
+          )}
 
           {isEn ? (
             <div className="mb-3">
@@ -1103,10 +1105,16 @@ export function MentorSalesPage() {
               </div>
             </div>
           ) : (
-            <div className="inline-flex items-baseline gap-2 mb-3">
-              <span className="font-display text-6xl md:text-7xl tnum" style={{ color: "hsl(var(--accent))" }}>
-                {t.pricing.currentPrice}
-              </span>
+            <div className="mb-3">
+              <div className="flex flex-wrap items-baseline justify-center gap-x-3">
+                <span className="font-display text-6xl md:text-7xl tnum" style={{ color: "hsl(var(--accent))" }}>
+                  {t.pricing.currentPrice}
+                </span>
+                <span className="font-display text-2xl md:text-3xl" style={{ color: "hsl(var(--accent))" }}>
+                  {t.pricing.currentPriceUnit}
+                </span>
+              </div>
+              <p className="mt-3 text-lg md:text-xl text-foreground font-medium tnum">{t.pricing.priceAfter}</p>
             </div>
           )}
 

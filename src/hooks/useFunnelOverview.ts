@@ -45,7 +45,7 @@ export interface FunnelOverview {
 }
 
 // List prices used for the revenue estimate (same numbers as DiagnosisResultDialog).
-export const PRICES = { singleIls: 290, singleUsd: 97, fullIls: 750, fullUsd: 250 } as const;
+export const PRICES = { singleIls: 290, singleUsd: 97, fullIls: 1500, fullUsd: 250 } as const;
 
 export function estimateRevenue(p: FunnelOverview['purchases']) {
   // Known currency only: a full-Mentor purchase without a Meshulam transaction id is either PayPal ($)

@@ -104,7 +104,9 @@ const SINGLE_TOOL_PRICE_ILS = 290;
 const SINGLE_TOOL_PRICE_USD = 97;
 const SINGLE_TOOL_PAYMENT_URL_HE = 'https://pay.grow.link/NzkyMDE~68a43deedc01abb7f94a1112c32d0b6b-Mzg3NjE4Ng';
 const SINGLE_TOOL_PAYMENT_URL_EN = 'https://www.paypal.com/ncp/payment/6X9HVVT5D7WS4';
-const FULL_MENTOR_PRICE_ILS = 750;
+// ₪1,500 covers three months; after that it is a ₪250 monthly subscription (Eliana, 24.12.2026).
+const FULL_MENTOR_PRICE_ILS = 1500;
+const FULL_MENTOR_MONTHLY_ILS = 250;
 const FULL_MENTOR_PRICE_USD = 250;
 const FULL_MENTOR_PAYMENT_URL_HE = 'https://pay.grow.link/NzkyMDE~37becd30ebba9992e43ee21a35ec3340-NDE5NTkzMQ';
 const FULL_MENTOR_PAYMENT_URL_EN = 'https://www.paypal.com/ncp/payment/TLJZ4QDGZCDWN';
@@ -708,13 +710,16 @@ export function DiagnosisResultDialog({
                   className="flex flex-col items-center leading-tight gap-0.5"
                 >
                   <span>
-                    {isRTL ? 'להתחיל את המסע המלא עם אליענה' : 'Start the full journey with Eliana'} — {isRTL ? `₪${FULL_MENTOR_PRICE_ILS}` : `$${FULL_MENTOR_PRICE_USD}`}
+                    {isRTL ? 'להתחיל את המסע המלא עם אליענה' : 'Start the full journey with Eliana'} — {isRTL ? `₪${FULL_MENTOR_PRICE_ILS.toLocaleString('en-US')} ל-3 חודשים` : `$${FULL_MENTOR_PRICE_USD}`}
                   </span>
                   <span className="text-xs font-normal opacity-85">
                     {isRTL
                       ? `כל ששת הכלים, כולל ${meta.label} שהאבחון המליץ עליו`
                       : `All six tools, including ${meta.label}, the one the diagnosis recommended`}
                   </span>
+                  {isRTL && (
+                    <span className="text-xs font-normal opacity-85">{`לאחר מכן: מנוי חודשי של ₪${FULL_MENTOR_MONTHLY_ILS}`}</span>
+                  )}
                 </a>
               </Button>
 
