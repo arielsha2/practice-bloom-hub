@@ -48,3 +48,5 @@ verify_jwt = false
 [functions.signup-verify-otp]
 verify_jwt = false
 
+[functions.transcribe-audio]
+verify_jwt = false

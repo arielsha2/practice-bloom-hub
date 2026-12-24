@@ -75,6 +75,7 @@ import { useHandoffManager } from "@/hooks/useHandoffManager";
 import { HandoffFailureBanner } from "@/components/mentor/HandoffFailureBanner";
 import { MobileBotSheet } from "@/components/mentor/MobileBotSheet";
 import { MentorAttachmentPicker } from "@/components/mentor/MentorAttachmentPicker";
+import { VoiceInputButton } from "@/components/mentor/VoiceInputButton";
 import {
   type MentorAttachment,
   getMentorAttachmentSignedUrl,
@@ -584,6 +585,14 @@ export default function Mentor() {
     }
   });
   const [input, setInput] = useState("");
+  // The box grows with its text (up to the CSS max height), so a dictated answer can be read before sending.
+  const composerRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = composerRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    if (input) el.style.height = `${el.scrollHeight + 2}px`;
+  }, [input]);
   const [pendingAttachments, setPendingAttachments] = useState<MentorAttachment[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [activeBotKey, setActiveBotKey] = useState<string | null>(null);
@@ -2224,7 +2233,7 @@ export default function Mentor() {
 
                     {/* Composer */}
                     <div
-                      className="border-t border-mentor-border/60 p-3 md:p-4 bg-mentor-surface"
+                      className="relative border-t border-mentor-border/60 p-3 md:p-4 bg-mentor-surface"
                       style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.75rem)" }}
                     >
                       {user?.id && (
@@ -2238,6 +2247,8 @@ export default function Mentor() {
                       )}
                       <div className="flex gap-2 items-end max-w-3xl mx-auto">
                         <Textarea
+                          ref={composerRef}
+                          rows={1}
                           value={input}
                           onChange={(e) => setInput(e.target.value)}
                           onKeyDown={(e) => {
@@ -2247,7 +2258,7 @@ export default function Mentor() {
                             }
                           }}
                           placeholder={isRTL ? "התשובה שלך תופיע פה" : "Your reply appears here"}
-                          className="min-h-[48px] max-h-[140px] resize-none bg-card border-mentor-border/60"
+                          className="min-h-[48px] max-h-[200px] resize-none bg-card border-mentor-border/60"
                           disabled={isLoading}
                         />
                         {messages.length > 0 && (
@@ -2262,6 +2273,17 @@ export default function Mentor() {
                           >
                             {isRTL ? "חדש" : "New"}
                           </Button>
+                        )}
+                        {user?.id && (
+                          <VoiceInputButton
+                            isRTL={isRTL}
+                            disabled={isLoading}
+                            onText={(text) => {
+                              setInput((prev) => (prev.trim() ? `${prev.trimEnd()} ${text}` : text));
+                              // After the box is enabled again; the cursor lands at the end, ready to correct.
+                              setTimeout(() => composerRef.current?.focus(), 0);
+                            }}
+                          />
                         )}
                         <Button
                           onClick={() => send(input, pendingAttachments)}
