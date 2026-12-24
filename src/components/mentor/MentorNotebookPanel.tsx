@@ -19,7 +19,6 @@ import { MentorNotebookEditor, type NotebookEditorHandle } from "./MentorNoteboo
 
 const COPY = {
   he: {
-    tab: "הפנקס שלי",
     title: "הפנקס האישי שלך",
     description: "הערות, תובנות, מסקנות וצעדים מעשיים מהמסע. נשמר אוטומטית.",
     placeholder:
@@ -37,7 +36,6 @@ const COPY = {
     deleteConfirmDelete: "מחק",
   },
   en: {
-    tab: "My Notebook",
     title: "Your Personal Notebook",
     description: "Notes, insights, conclusions and action items from your journey. Auto-saved.",
     placeholder:
@@ -78,6 +76,7 @@ function buildAppendHTML(body: string, stageLabel: string | null, lang: "he" | "
   return `<hr/><p><strong>${escapeHtml(header)}</strong></p><p>${bodyHtml}</p>`;
 }
 
+/** Opened by the notebook button in the chat header, through the "mentor-notebook:open" event. */
 export function MentorNotebookPanel() {
   const { language, isRTL } = useLanguage();
   const t = COPY[language === "en" ? "en" : "he"];
@@ -118,24 +117,6 @@ export function MentorNotebookPanel() {
 
   return (
     <>
-      {/* Not on phones, where it would cover the conversation: there the chat header has a notebook button. */}
-      <button
-        onClick={() => setOpen(true)}
-        aria-label={t.tab}
-        className={`hidden md:block fixed top-1/2 -translate-y-1/2 z-40 group ${
-          side === "left" ? "left-0" : "right-0"
-        }`}
-      >
-        <div
-          className={`bg-mentor-accent text-mentor-accent-foreground shadow-lg flex items-center gap-2 px-3 py-3 transition-all hover:px-4 ${
-            side === "left" ? "rounded-e-2xl" : "rounded-s-2xl"
-          }`}
-        >
-          <Notebook className="w-5 h-5" />
-          <span className="text-sm font-semibold whitespace-nowrap">{t.tab}</span>
-        </div>
-      </button>
-
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side={side}
