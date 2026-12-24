@@ -87,9 +87,10 @@ export function MentorAttachmentPicker({ userId, isRTL, disabled, attachments, o
   };
 
   return (
-    <div className="w-full">
+    // On phones the parts join the composer's own rows: chips above the text box, the button in the row under it.
+    <div className="contents md:block md:basis-full">
       {attachments.length > 0 && (
-        <div className="max-w-3xl mx-auto mb-2 flex flex-wrap gap-1.5">
+        <div className="basis-full md:max-w-3xl mx-auto md:mb-2 flex flex-wrap gap-1.5">
           {attachments.map((a) => (
             <div
               key={a.id}
@@ -141,7 +142,7 @@ export function MentorAttachmentPicker({ userId, isRTL, disabled, attachments, o
         disabled={disabled || busy}
         title={strings.attach}
         aria-label={strings.attach}
-        className="h-[48px] w-[48px] flex-shrink-0 text-muted-foreground hover:text-mentor-accent"
+        className="order-2 md:order-none h-[48px] w-[48px] flex-shrink-0 text-muted-foreground hover:text-mentor-accent"
       >
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}
       </Button>

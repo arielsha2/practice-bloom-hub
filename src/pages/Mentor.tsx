@@ -30,6 +30,7 @@ import {
   Users,
   Trophy,
   Check,
+  Notebook,
   NotebookPen,
   Download,
   Copy as CopyIcon,
@@ -589,6 +590,11 @@ export default function Mentor() {
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const voiceRef = useRef<VoiceInputHandle>(null);
   const [voiceActive, setVoiceActive] = useState(false);
+  // The recording's status line makes the composer taller: keep the end of the last message in view.
+  useEffect(() => {
+    const el = messagesViewportRef.current;
+    if (voiceActive && el && el.scrollHeight - el.scrollTop - el.clientHeight < 160) el.scrollTop = el.scrollHeight;
+  }, [voiceActive]);
   useEffect(() => {
     const el = composerRef.current;
     if (!el) return;
@@ -1859,12 +1865,12 @@ export default function Mentor() {
               {/* Chat card */}
               <div
                 ref={chatCardRef}
-                className="bg-card md:border md:border-mentor-border/60 md:rounded-3xl md:shadow-xl overflow-hidden flex flex-col h-[calc(100dvh-4rem)] md:h-auto md:min-h-[520px] md:max-h-[720px] md:[height:72vh]"
+                className="-mx-4 md:mx-0 bg-card md:border md:border-mentor-border/60 md:rounded-3xl md:shadow-xl overflow-hidden flex flex-col h-[calc(100dvh-4rem)] md:h-auto md:min-h-[520px] md:max-h-[720px] md:[height:72vh]"
               >
 
                 {/* Header — visually distinct when a tool/bot is active */}
                 <div
-                  className={`px-5 py-4 border-b flex items-center gap-3 transition-colors ${
+                  className={`px-3 py-2.5 md:px-5 md:py-4 border-b flex items-center gap-2 md:gap-3 transition-colors ${
                     activeBotKey
                       ? "border-accent/40 bg-accent/15 font-body"
                       : "border-mentor-border/60 bg-mentor-surface"
@@ -1876,7 +1882,7 @@ export default function Mentor() {
                       size="icon"
                       variant="ghost"
                       onClick={() => setJourneyDrawerOpen(true)}
-                      className="md:hidden -ms-2 h-9 w-9 flex-shrink-0"
+                      className="md:hidden h-10 w-10 flex-shrink-0"
                       aria-label={isRTL ? "פתח את מפת המסע" : "Open journey map"}
                     >
                       <Menu className="w-5 h-5" />
@@ -1898,7 +1904,7 @@ export default function Mentor() {
                   )}
 
                   <div
-                    className={`w-11 h-11 rounded-full flex-shrink-0 flex items-center justify-center ${
+                    className={`w-10 h-10 md:w-11 md:h-11 rounded-full flex-shrink-0 flex items-center justify-center ${
                       activeBotKey
                         ? "bg-accent text-accent-foreground border-2 border-accent/50"
                         : "overflow-hidden border-2 border-mentor-accent/30"
@@ -1930,17 +1936,29 @@ export default function Mentor() {
                           ? "נרי"
                           : "Neri"}
                     </h2>
-                    <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-green-400" />
+                    <p className={`text-xs text-muted-foreground flex items-center gap-1.5 ${activeBotKey ? "" : "whitespace-nowrap"}`}>
+                      <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-green-400" />
                       {activeBotKey
                         ? isRTL
                           ? "את/ה מדבר/ת עם בוט אחר — השיחה עם נרי נשמרת"
                           : "You're now talking to a different assistant — your chat with Neri is saved"
                         : isRTL
-                          ? "מקשיבה ✦"
-                          : "Listening ✦"}
+                          ? "מקשיבה"
+                          : "Listening"}
                     </p>
                   </div>
+
+                  {!activeBotKey && user && (
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      onClick={() => window.dispatchEvent(new Event("mentor-notebook:open"))}
+                      className="md:hidden h-10 w-10 flex-shrink-0 border-mentor-accent/40 text-mentor-accent"
+                      aria-label={isRTL ? "הפנקס שלי" : "My Notebook"}
+                    >
+                      <Notebook className="w-4 h-4" />
+                    </Button>
+                  )}
 
                   {!activeBotKey && messages.length > 0 && (
                     <DropdownMenu>
@@ -1948,7 +1966,8 @@ export default function Mentor() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="gap-1.5 border-mentor-accent/40 text-mentor-accent hover:bg-mentor-accent hover:text-mentor-accent-foreground"
+                          aria-label={isRTL ? "השיחה שלי" : "My chat"}
+                          className="h-10 w-10 p-0 sm:w-auto sm:px-3 md:h-9 flex-shrink-0 gap-1.5 border-mentor-accent/40 text-mentor-accent hover:bg-mentor-accent hover:text-mentor-accent-foreground"
                           title={isRTL ? "הורד או שתף את השיחה" : "Download or share conversation"}
                         >
                           <Download className="w-4 h-4" />
@@ -2042,12 +2061,13 @@ export default function Mentor() {
                     </DropdownMenu>
                   )}
 
+                  {/* Not on phones: the full map section is hidden there, and the menu button opens the map. */}
                   {!activeBotKey && (
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={scrollToFullMap}
-                      className="gap-1.5 border-mentor-accent/40 text-mentor-accent hover:bg-mentor-accent hover:text-mentor-accent-foreground"
+                      className="hidden md:inline-flex gap-1.5 border-mentor-accent/40 text-mentor-accent hover:bg-mentor-accent hover:text-mentor-accent-foreground"
                     >
                       <MapIcon className="w-4 h-4" />
                       <span className="hidden sm:inline">{isRTL ? "מפה מלאה" : "Full Map"}</span>
@@ -2241,19 +2261,20 @@ export default function Mentor() {
 
                     {/* Composer */}
                     <div
-                      className="relative border-t border-mentor-border/60 p-3 md:p-4 bg-mentor-surface"
+                      className="border-t border-mentor-border/60 p-3 md:p-4 bg-mentor-surface"
                       style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.75rem)" }}
                     >
-                      {user?.id && (
-                        <MentorAttachmentPicker
-                          userId={user.id}
-                          isRTL={isRTL}
-                          disabled={isLoading}
-                          attachments={pendingAttachments}
-                          onChange={setPendingAttachments}
-                        />
-                      )}
-                      <div className="flex gap-2 items-end max-w-3xl mx-auto">
+                      {/* Phones: the text box has a full row, with the buttons in a row under it. */}
+                      <div className="flex flex-wrap gap-2 md:gap-y-0 items-end max-w-3xl mx-auto">
+                        {user?.id && (
+                          <MentorAttachmentPicker
+                            userId={user.id}
+                            isRTL={isRTL}
+                            disabled={isLoading}
+                            attachments={pendingAttachments}
+                            onChange={setPendingAttachments}
+                          />
+                        )}
                         <Textarea
                           ref={composerRef}
                           rows={1}
@@ -2266,7 +2287,7 @@ export default function Mentor() {
                             }
                           }}
                           placeholder={isRTL ? "התשובה שלך תופיע פה" : "Your reply appears here"}
-                          className="min-h-[48px] max-h-[200px] resize-none bg-card border-mentor-border/60"
+                          className="order-1 basis-full md:order-none md:basis-0 md:flex-1 min-w-0 min-h-[48px] max-h-[160px] md:max-h-[200px] py-3 md:py-2 text-base md:text-sm resize-none bg-card border-mentor-border/60"
                           disabled={isLoading}
                         />
                         {messages.length > 0 && (
@@ -2278,11 +2299,12 @@ export default function Mentor() {
                               setInput("");
                               setPendingAttachments([]);
                             }}
-                            className="flex-shrink-0 text-muted-foreground text-xs h-[48px] px-3"
+                            className="order-2 md:order-none flex-shrink-0 text-muted-foreground text-xs h-[48px] px-2 md:px-3"
                           >
                             {isRTL ? "חדש" : "New"}
                           </Button>
                         )}
+                        <span aria-hidden="true" className="order-2 flex-1 md:hidden" />
                         {user?.id && (
                           <VoiceInputButton
                             ref={voiceRef}
@@ -2306,7 +2328,7 @@ export default function Mentor() {
                           disabled={(!voiceActive && !input.trim() && pendingAttachments.length === 0) || isLoading}
                           aria-label={isRTL ? "שליחה" : "Send"}
                           size="icon"
-                          className="h-[48px] w-[48px] flex-shrink-0 bg-mentor-accent hover:bg-mentor-accent/90 text-mentor-accent-foreground"
+                          className="order-4 md:order-none h-[48px] w-[48px] flex-shrink-0 bg-mentor-accent hover:bg-mentor-accent/90 text-mentor-accent-foreground"
                         >
                           <Send className="w-4 h-4" />
                         </Button>

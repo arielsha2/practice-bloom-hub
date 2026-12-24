@@ -43,8 +43,8 @@ export interface VoiceInputHandle {
   send: () => void;
 }
 
-/** Microphone button for a chat composer. While in use, a status line floats above the composer (the nearest
- *  `relative` ancestor). */
+/** Microphone button for a chat composer. While in use, a status line takes the first row of the composer, which
+ *  must be a wrapping flex container. */
 export const VoiceInputButton = forwardRef<VoiceInputHandle, Props>(function VoiceInputButton(
   { isRTL, disabled, onText, onActiveChange },
   ref,
@@ -162,10 +162,10 @@ export const VoiceInputButton = forwardRef<VoiceInputHandle, Props>(function Voi
         aria-label={label}
         title={label}
         className={
-          "h-[48px] w-[48px] flex-shrink-0 " +
+          "order-3 md:order-none h-[48px] w-[48px] flex-shrink-0 " +
           (recording
             ? "border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground"
-            : "border-mentor-border/60 bg-card text-foreground")
+            : "border-mentor-border/60 bg-card text-foreground hover:bg-mentor-accent/10 hover:text-foreground")
         }
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : recording ? <Square className="h-4 w-4 fill-current" /> : <Mic className="h-5 w-5" />}
@@ -174,13 +174,14 @@ export const VoiceInputButton = forwardRef<VoiceInputHandle, Props>(function Voi
       {active && (
         <div
           role="status"
-          className="absolute inset-x-0 bottom-full z-10 flex items-center justify-center gap-3 border-t border-mentor-border/60 bg-mentor-surface px-3 py-2 text-xs text-foreground/80"
+          className="-order-1 basis-full flex items-center justify-center gap-2 md:gap-3 pb-1 text-xs text-foreground/80"
         >
           {recording ? (
             <>
               <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-destructive" />
               <span aria-hidden="true" dir="ltr" className="shrink-0 tabular-nums">
-                {clock(seconds)} / {clock(MAX_RECORDING_SECONDS)}
+                {clock(seconds)}
+                <span className="hidden md:inline"> / {clock(MAX_RECORDING_SECONDS)}</span>
               </span>
               <span>
                 {isRTL

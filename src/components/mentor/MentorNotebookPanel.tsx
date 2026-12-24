@@ -118,10 +118,11 @@ export function MentorNotebookPanel() {
 
   return (
     <>
+      {/* Not on phones, where it would cover the conversation: there the chat header has a notebook button. */}
       <button
         onClick={() => setOpen(true)}
         aria-label={t.tab}
-        className={`fixed top-1/2 -translate-y-1/2 z-40 group ${
+        className={`hidden md:block fixed top-1/2 -translate-y-1/2 z-40 group ${
           side === "left" ? "left-0" : "right-0"
         }`}
       >
