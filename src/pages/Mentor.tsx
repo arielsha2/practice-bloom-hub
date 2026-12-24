@@ -75,7 +75,7 @@ import { useHandoffManager } from "@/hooks/useHandoffManager";
 import { HandoffFailureBanner } from "@/components/mentor/HandoffFailureBanner";
 import { MobileBotSheet } from "@/components/mentor/MobileBotSheet";
 import { MentorAttachmentPicker } from "@/components/mentor/MentorAttachmentPicker";
-import { VoiceInputButton } from "@/components/mentor/VoiceInputButton";
+import { VoiceInputButton, type VoiceInputHandle } from "@/components/mentor/VoiceInputButton";
 import {
   type MentorAttachment,
   getMentorAttachmentSignedUrl,
@@ -587,6 +587,8 @@ export default function Mentor() {
   const [input, setInput] = useState("");
   // The box grows with its text (up to the CSS max height), so a dictated answer can be read before sending.
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  const voiceRef = useRef<VoiceInputHandle>(null);
+  const [voiceActive, setVoiceActive] = useState(false);
   useEffect(() => {
     const el = composerRef.current;
     if (!el) return;
@@ -1376,6 +1378,12 @@ export default function Mentor() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  // The send button and Enter. During a recording they end it and send what was said, with anything already typed.
+  const sendComposer = () => {
+    if (voiceActive) voiceRef.current?.send();
+    else send(input, pendingAttachments);
   };
 
   const send = async (text: string, attachments: MentorAttachment[] = []) => {
@@ -2254,7 +2262,7 @@ export default function Mentor() {
                           onKeyDown={(e) => {
                             if (e.key === "Enter" && !e.shiftKey) {
                               e.preventDefault();
-                              send(input, pendingAttachments);
+                              sendComposer();
                             }
                           }}
                           placeholder={isRTL ? "התשובה שלך תופיע פה" : "Your reply appears here"}
@@ -2264,6 +2272,7 @@ export default function Mentor() {
                         {messages.length > 0 && (
                           <Button
                             variant="ghost"
+                            disabled={voiceActive}
                             onClick={() => {
                               setMessages([]);
                               setInput("");
@@ -2276,18 +2285,26 @@ export default function Mentor() {
                         )}
                         {user?.id && (
                           <VoiceInputButton
+                            ref={voiceRef}
                             isRTL={isRTL}
                             disabled={isLoading}
-                            onText={(text) => {
-                              setInput((prev) => (prev.trim() ? `${prev.trimEnd()} ${text}` : text));
+                            onActiveChange={setVoiceActive}
+                            onText={(text, sendNow) => {
+                              const full = input.trim() ? `${input.trimEnd()} ${text}` : text;
+                              if (sendNow && !isLoading) {
+                                send(full, pendingAttachments);
+                                return;
+                              }
+                              setInput(full);
                               // After the box is enabled again; the cursor lands at the end, ready to correct.
                               setTimeout(() => composerRef.current?.focus(), 0);
                             }}
                           />
                         )}
                         <Button
-                          onClick={() => send(input, pendingAttachments)}
-                          disabled={(!input.trim() && pendingAttachments.length === 0) || isLoading}
+                          onClick={sendComposer}
+                          disabled={(!voiceActive && !input.trim() && pendingAttachments.length === 0) || isLoading}
+                          aria-label={isRTL ? "שליחה" : "Send"}
                           size="icon"
                           className="h-[48px] w-[48px] flex-shrink-0 bg-mentor-accent hover:bg-mentor-accent/90 text-mentor-accent-foreground"
                         >

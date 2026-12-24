@@ -1,9 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { encodeBase64 } from "https://deno.land/std@0.224.0/encoding/base64.ts";
 
-// Turns a short voice recording into text, for the microphone button in the Mentor chat. The body is the raw WAV
-// file (the browser converts every recording to 16 kHz mono WAV, see src/lib/voiceRecorder.ts). Nothing is stored
-// or logged: neither the audio nor the text.
+// Turns a short voice recording into text, for the microphone button in the Mentor chat. The body is the raw
+// recording: webm or mp4 as the browser made it (small, so the upload is quick), or 16 kHz mono WAV when the browser
+// retries (see src/lib/voiceRecorder.ts). Nothing is stored or logged: neither the audio nor the text.
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -67,7 +67,7 @@ async function aiFetch(url: string, init: RequestInit): Promise<Response> {
 // ===== ai provider: end =====
 
 // ===== core: begin =====
-// 3 minutes of 16 kHz 16-bit mono is 5.76 MB; the browser stops the recording there.
+// 3 minutes of 16 kHz 16-bit mono WAV is 5.76 MB; the browser stops the recording there.
 const MAX_AUDIO_BYTES = 6_000_000;
 const NO_SPEECH = "[NO_SPEECH]";
 
@@ -78,14 +78,21 @@ const TRANSCRIBE_PROMPT = `You are a transcription engine. Write down exactly wh
 - Output only the transcript: no title, no quotation marks, no timestamps, no comments.
 - If there is no intelligible speech, output only ${NO_SPEECH}. Never guess or invent words.`;
 
-function isWav(bytes: Uint8Array): boolean {
+type AudioFormat = "wav" | "webm" | "mp4";
+
+// By content, not by the declared type.
+function audioFormat(bytes: Uint8Array): AudioFormat | null {
+  if (bytes.length <= 44) return null;
   const tag = (at: number) => String.fromCharCode(...bytes.subarray(at, at + 4));
-  return bytes.length > 44 && tag(0) === "RIFF" && tag(8) === "WAVE";
+  if (tag(0) === "RIFF" && tag(8) === "WAVE") return "wav";
+  if (tag(0) === "\x1a\x45\xdf\xa3") return "webm";
+  if (tag(4) === "ftyp") return "mp4";
+  return null;
 }
 
 interface Deps {
   isSignedIn: (authHeader: string) => Promise<boolean>;
-  transcribe: (wav: Uint8Array) => Promise<Response>;
+  transcribe: (audio: Uint8Array, format: AudioFormat) => Promise<Response>;
 }
 
 async function handle(req: Request, deps: Deps): Promise<Response> {
@@ -97,13 +104,14 @@ async function handle(req: Request, deps: Deps): Promise<Response> {
   try {
     if (Number(req.headers.get("content-length") ?? 0) > MAX_AUDIO_BYTES) return json(413, { error: "too_long" });
     // Read the body before any other answer: replying while the upload is unread leaves the caller hanging.
-    const wav = new Uint8Array(await req.arrayBuffer());
+    const audio = new Uint8Array(await req.arrayBuffer());
     const authHeader = req.headers.get("Authorization");
     if (!authHeader || !(await deps.isSignedIn(authHeader))) return json(401, { error: "unauthorized" });
-    if (wav.length > MAX_AUDIO_BYTES) return json(413, { error: "too_long" });
-    if (!isWav(wav)) return json(400, { error: "bad_audio" });
+    if (audio.length > MAX_AUDIO_BYTES) return json(413, { error: "too_long" });
+    const format = audioFormat(audio);
+    if (!format) return json(400, { error: "bad_audio" });
 
-    const res = await deps.transcribe(wav);
+    const res = await deps.transcribe(audio, format);
     if (!res.ok) {
       console.error("transcription failed:", res.status);
       return json(502, { error: "transcription_failed" });
@@ -127,12 +135,14 @@ Deno.serve((req) =>
       const { data } = await supabase.auth.getUser(authHeader.replace(/^Bearer\s+/i, ""));
       return !!data.user;
     },
-    transcribe: (wav) =>
+    transcribe: (audio, format) =>
       aiFetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY") ?? ""}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
+          // The light model: 1 to 3 s for 45 s of Hebrew speech, against 3 to 7 s for the full one, which also
+          // leaked its reasoning into the transcript in one test.
+          model: "google/gemini-2.5-flash-lite",
           temperature: 0,
           messages: [
             { role: "system", content: TRANSCRIBE_PROMPT },
@@ -140,7 +150,7 @@ Deno.serve((req) =>
               role: "user",
               content: [
                 { type: "text", text: "Transcribe this recording." },
-                { type: "input_audio", input_audio: { data: encodeBase64(wav), format: "wav" } },
+                { type: "input_audio", input_audio: { data: encodeBase64(audio), format } },
               ],
             },
           ],

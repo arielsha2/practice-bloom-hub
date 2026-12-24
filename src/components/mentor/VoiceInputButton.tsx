@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Loader2, Mic, Square, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -30,17 +30,32 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 interface Props {
   isRTL: boolean;
   disabled?: boolean;
-  /** Gets the transcript. It goes into the text box to be checked, it is never sent by itself. */
-  onText: (text: string) => void;
+  /** Gets the transcript. sendNow is true only when the person pressed "send" (see VoiceInputHandle.send);
+   *  otherwise the text goes into the box to be checked. */
+  onText: (text: string, sendNow: boolean) => void;
+  /** True from the start of a recording until its text has arrived (or it was cancelled or failed). */
+  onActiveChange?: (active: boolean) => void;
+}
+
+export interface VoiceInputHandle {
+  /** The composer's send button while a recording is on: ends it and sends the text as soon as it is ready.
+   *  Pressed while the text is still being prepared, it does the same. */
+  send: () => void;
 }
 
 /** Microphone button for a chat composer. While in use, a status line floats above the composer (the nearest
  *  `relative` ancestor). */
-export function VoiceInputButton({ isRTL, disabled, onText }: Props) {
+export const VoiceInputButton = forwardRef<VoiceInputHandle, Props>(function VoiceInputButton(
+  { isRTL, disabled, onText, onActiveChange },
+  ref,
+) {
   const [phase, setPhase] = useState<"idle" | "starting" | "recording" | "transcribing">("idle");
   const [seconds, setSeconds] = useState(0);
   const recordingRef = useRef<Recording | null>(null);
   const mountedRef = useRef(true);
+  const [sendNow, setSendNow] = useState(false);
+  const sendNowRef = useRef(false);
+  const runRef = useRef(0); // raised by cancel, so a transcript that arrives afterwards is dropped
   const onTextRef = useRef(onText);
   onTextRef.current = onText;
 
@@ -61,8 +76,19 @@ export function VoiceInputButton({ isRTL, disabled, onText }: Props) {
     [isRTL],
   );
 
+  const active = phase === "recording" || phase === "transcribing";
+  const onActiveChangeRef = useRef(onActiveChange);
+  onActiveChangeRef.current = onActiveChange;
+  useEffect(() => onActiveChangeRef.current?.(active), [active]);
+
+  const markSendNow = (value: boolean) => {
+    sendNowRef.current = value;
+    setSendNow(value);
+  };
+
   const start = async () => {
     setPhase("starting");
+    markSendNow(false);
     try {
       const recording = await startRecording();
       if (!mountedRef.current) return recording.cancel();
@@ -80,18 +106,29 @@ export function VoiceInputButton({ isRTL, disabled, onText }: Props) {
     const recording = recordingRef.current;
     if (!recording) return;
     recordingRef.current = null;
+    const run = ++runRef.current;
+    const current = () => mountedRef.current && runRef.current === run;
     setPhase("transcribing");
     try {
       const text = await transcribe(await recording.stop());
-      if (mountedRef.current) onTextRef.current(text);
+      if (current()) onTextRef.current(text, sendNowRef.current);
     } catch (e) {
-      if (mountedRef.current) showError(e);
+      if (current()) showError(e);
     } finally {
-      if (mountedRef.current) setPhase("idle");
+      if (current()) setPhase("idle");
     }
   }, [showError]);
 
+  useImperativeHandle(ref, () => ({
+    send: () => {
+      if (!active) return;
+      markSendNow(true);
+      void finish(); // does nothing when the recording has already ended
+    },
+  }));
+
   const cancel = () => {
+    runRef.current++;
     recordingRef.current?.cancel();
     recordingRef.current = null;
     setPhase("idle");
@@ -134,7 +171,7 @@ export function VoiceInputButton({ isRTL, disabled, onText }: Props) {
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : recording ? <Square className="h-4 w-4 fill-current" /> : <Mic className="h-5 w-5" />}
       </Button>
 
-      {(recording || phase === "transcribing") && (
+      {active && (
         <div
           role="status"
           className="absolute inset-x-0 bottom-full z-10 flex items-center justify-center gap-3 border-t border-mentor-border/60 bg-mentor-surface px-3 py-2 text-xs text-foreground/80"
@@ -147,19 +184,23 @@ export function VoiceInputButton({ isRTL, disabled, onText }: Props) {
               </span>
               <span>
                 {isRTL
-                  ? "מקליטים. בלי שמות או פרטים מזהים של מטופלים. לסיום: כפתור הריבוע."
-                  : "Recording. Please leave out patient names and identifying details. Square button to finish."}
+                  ? "מקליטים, בלי פרטים מזהים של מטופלים. חץ: שליחה מיד. ריבוע: עצירה ותיקון."
+                  : "Recording. No identifying patient details, please. Arrow: send now. Square: stop and edit."}
               </span>
-              <button type="button" onClick={cancel} className="inline-flex shrink-0 items-center gap-1 p-1 underline">
-                <X className="h-3 w-3" />
-                {isRTL ? "ביטול" : "Cancel"}
-              </button>
             </>
           ) : (
-            <span>{isRTL ? "מתמללים. הטקסט יופיע בתיבה ואפשר לתקן לפני השליחה." : "Transcribing. You can edit the text before sending."}</span>
+            <span>
+              {sendNow
+                ? isRTL ? "מתמללים ושולחים…" : "Transcribing and sending…"
+                : isRTL ? "מתמללים. הטקסט יופיע בתיבה ואפשר לתקן לפני השליחה." : "Transcribing. You can edit the text before sending."}
+            </span>
           )}
+          <button type="button" onClick={cancel} className="inline-flex shrink-0 items-center gap-1 p-1 underline">
+            <X className="h-3 w-3" />
+            {isRTL ? "ביטול" : "Cancel"}
+          </button>
         </div>
       )}
     </>
   );
-}
+});
