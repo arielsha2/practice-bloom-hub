@@ -30,6 +30,7 @@ import {
   Users,
   Trophy,
   Check,
+  FolderHeart,
   Notebook,
   NotebookPen,
   Download,
@@ -610,6 +611,7 @@ export default function Mentor() {
     return localStorage.getItem("mentor-deep-mode") === "1";
   });
   const [journeyDrawerOpen, setJourneyDrawerOpen] = useState(false);
+  const [portfolioOpen, setPortfolioOpen] = useState(false);
   const [pwaInstallEvent, setPwaInstallEvent] = useState<any>(null);
   const [pwaBannerDismissed, setPwaBannerDismissed] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
@@ -1790,8 +1792,10 @@ export default function Mentor() {
           </div>
         )}
 
+        {/* On phones the page is the chat and nothing else (the greeting is also Neri's first message). What used to
+            sit around it opens from links: the portfolio under the text box, the journey from the menu button. */}
         {/* Soft intro */}
-        <section className="container mx-auto px-4 pt-6 md:pt-8 pb-3 text-center max-w-2xl">
+        <section className="hidden md:block container mx-auto px-4 pt-6 md:pt-8 pb-3 text-center max-w-2xl">
           <p className="text-sm md:text-base text-foreground/80 font-serif leading-relaxed">
             {isRTL
               ? "הי, אני נרי ואני זו שאלווה אותך במסע הזה אל הקליניקה שלך."
@@ -1800,7 +1804,7 @@ export default function Mentor() {
         </section>
 
         {/* Main grid: sidebar + chat */}
-        <section className="container mx-auto px-4 pb-10">
+        <section className="container mx-auto px-4 md:pb-10">
           <div className={`grid grid-cols-1 lg:grid-cols-[14rem_1fr] ${isRTL && user ? "xl:grid-cols-[14rem_1fr_22rem] xl:max-w-7xl" : ""} gap-5 lg:gap-6 items-start max-w-6xl mx-auto`}>
             {/* Sidebar (desktop only) */}
             <aside className="hidden lg:flex flex-col gap-4 sticky top-20">
@@ -2334,7 +2338,17 @@ export default function Mentor() {
                         </Button>
                       </div>
 
-                      <div className="max-w-3xl mx-auto mt-2 flex justify-end">
+                      <div className="max-w-3xl mx-auto mt-2 flex items-center justify-between gap-2 md:justify-end">
+                        {isRTL && user && (
+                          <button
+                            type="button"
+                            onClick={() => setPortfolioOpen(true)}
+                            className="md:hidden inline-flex shrink-0 items-center gap-1.5 py-1.5 text-sm font-medium text-mentor-accent underline underline-offset-4"
+                          >
+                            <FolderHeart className="h-4 w-4" />
+                            התיק שלי
+                          </button>
+                        )}
                         <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors">
                           <input
                             type="checkbox"
@@ -2344,8 +2358,9 @@ export default function Mentor() {
                           />
                           <span>
                             {isRTL
-                              ? "מודל עמוק (עלול להיות איטי יותר)"
-                              : "Deep model (may be slower)"}
+                              ? "מודל עמוק"
+                              : "Deep model"}
+                            <span className="hidden md:inline">{isRTL ? " (עלול להיות איטי יותר)" : " (may be slower)"}</span>
                           </span>
                         </label>
                       </div>
@@ -2366,9 +2381,9 @@ export default function Mentor() {
             </div>
 
             {/* My portfolio: the ready-to-use deliverables written from what the therapist said. Beside the chat on wide
-                screens, under it on narrower ones. */}
+                screens, under it on tablets, behind a link on phones. */}
             {isRTL && user && (
-              <div className="min-w-0 lg:col-start-2 xl:col-start-auto xl:sticky xl:top-20 xl:self-start">
+              <div className="hidden md:block min-w-0 lg:col-start-2 xl:col-start-auto xl:sticky xl:top-20 xl:self-start">
                 <PortfolioCard />
               </div>
             )}
@@ -2396,12 +2411,12 @@ export default function Mentor() {
         </section>
       </main>
 
-      <div className="container mx-auto px-4 pb-8">
+      <div className="container mx-auto px-4 md:pb-8">
         {trialRestricted && userPlanInfo.trialActive && !userPlanInfo.hasPaidAccess && (
           <UpgradeInvite onDismiss={() => setTrialRestricted(false)} />
         )}
         {userPlanInfo.plan === "free" && (journey?.completed_stages ?? []).includes("pricing") && <UpgradeInvite />}
-        <WebsiteComingSoonCard />
+        <WebsiteComingSoonCard className="hidden md:block" />
       </div>
       {user && <MentorNotebookPanel />}
       {/* Mobile full-screen sheet hosting the active bot iframe. */}
@@ -2470,7 +2485,22 @@ export default function Mentor() {
         </SheetContent>
       </Sheet>
 
-      <Footer />
+      {/* Phones: "My portfolio" as its own screen, opened from the link under the text box. */}
+      {isRTL && user && (
+        <Sheet open={portfolioOpen} onOpenChange={setPortfolioOpen}>
+          <SheetContent side="left" className="w-full sm:max-w-md md:hidden overflow-y-auto px-3 pb-6 pt-12" dir="rtl">
+            <SheetHeader className="sr-only">
+              <SheetTitle>התיק שלי</SheetTitle>
+              <SheetDescription>טקסטים מוכנים לשימוש והאתר האישי שלך.</SheetDescription>
+            </SheetHeader>
+            <PortfolioCard />
+          </SheetContent>
+        </Sheet>
+      )}
+
+      <div className="hidden md:block">
+        <Footer />
+      </div>
 
     </div>
   );
