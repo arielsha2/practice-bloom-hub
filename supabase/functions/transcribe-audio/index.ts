@@ -95,11 +95,11 @@ async function handle(req: Request, deps: Deps): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
   try {
+    if (Number(req.headers.get("content-length") ?? 0) > MAX_AUDIO_BYTES) return json(413, { error: "too_long" });
+    // Read the body before any other answer: replying while the upload is unread leaves the caller hanging.
+    const wav = new Uint8Array(await req.arrayBuffer());
     const authHeader = req.headers.get("Authorization");
     if (!authHeader || !(await deps.isSignedIn(authHeader))) return json(401, { error: "unauthorized" });
-    if (Number(req.headers.get("content-length") ?? 0) > MAX_AUDIO_BYTES) return json(413, { error: "too_long" });
-
-    const wav = new Uint8Array(await req.arrayBuffer());
     if (wav.length > MAX_AUDIO_BYTES) return json(413, { error: "too_long" });
     if (!isWav(wav)) return json(400, { error: "bad_audio" });
 
