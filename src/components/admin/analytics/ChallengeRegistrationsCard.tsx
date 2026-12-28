@@ -31,6 +31,7 @@ const GROUP_ORDER: SourceGroup[] = ["site", "community", "lecture", "whatsapp", 
 // Webinars reuse the challenge tables (challenge_registrations / challenge_page_views),
 // keyed by the webinar key set in the webinar page (public/webinarDec26/index.html, WEBINAR_KEY).
 export const WEBINAR_ROUNDS = [
+  { key: "challenge-recordings", label: "הקלטות האתגר (מהקהילה)" },
   { key: "clinic-webinar-2026-12-27", label: "הדרכה 27.12.2026" },
   { key: "clinic-webinar-2026-12-15", label: "הדרכה 15.12.2026" },
 ];
