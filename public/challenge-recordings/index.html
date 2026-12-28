@@ -138,7 +138,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
 .gate h2{font-size:clamp(21px,2.6vw,26px);line-height:1.35;color:var(--primary);margin-bottom:6px;text-align:center;text-wrap:balance}
 .gate p.sub{text-align:center;margin-bottom:18px;color:hsl(15 11% 11% / .82)}
 .gate label.f{display:block;font-weight:700;margin:12px 0 6px}
-.gate input[type=text],.gate input[type=email]{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:13px 14px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--fg)}
+.gate input[type=text],.gate input[type=email],.gate input[type=tel]{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:13px 14px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--fg)}
 .gate input:focus-visible{outline:3px solid var(--terracotta);outline-offset:1px}
 .gate .consent{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;font-size:16px;line-height:1.5}
 .gate .consent input{margin-top:5px;flex:none;width:18px;height:18px}
@@ -176,12 +176,14 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
     <div class="timer" id="timer" data-label="שתי ההקלטות זמינות עד יום שלישי, 29.12, בשעה 23:59"></div>
     <section class="gate" id="gate" hidden>
       <h2>רגע לפני הצפייה בהקלטות</h2>
-      <p class="sub">שם ואימייל, וההקלטות נפתחות מיד.</p>
+      <p class="sub">שם, אימייל וטלפון, וההקלטות נפתחות מיד.</p>
       <form id="gate-form" novalidate>
         <label class="f" for="g-name">שם</label>
         <input type="text" id="g-name" autocomplete="name" maxlength="120" />
         <label class="f" for="g-email">אימייל</label>
         <input type="email" id="g-email" autocomplete="email" dir="ltr" style="text-align:right" maxlength="200" />
+        <label class="f" for="g-phone">טלפון</label>
+        <input type="tel" id="g-phone" autocomplete="tel" inputmode="tel" dir="ltr" style="text-align:right" maxlength="30" />
         <label class="consent"><input type="checkbox" id="g-consent" /><span>אשמח לקבל מייל על הדרכות ועדכונים מ"על שפת הקליניקה"</span></label>
         <button class="btn" type="submit" id="g-submit">לצפייה בהקלטות</button>
         <p class="err" id="g-err" role="alert"></p>
@@ -423,13 +425,16 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
     const name = nameEl.value.trim(), email = emailEl.value.trim().toLowerCase();
     if (name.length < 2) { gErr.textContent = 'נא למלא שם'; nameEl.focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { gErr.textContent = 'כתובת האימייל לא נראית תקינה'; emailEl.focus(); return; }
+    const phoneEl = document.getElementById('g-phone');
+    const phone = phoneEl.value.replace(/[\s\-().]/g, '');
+    if (!/^\+?\d{9,15}$/.test(phone)) { gErr.textContent = 'נא למלא מספר טלפון תקין'; phoneEl.focus(); return; }
     gBtn.disabled = true;
     if (window.IS_LIVE) {
       try {
         const res = await Promise.race([
           fetch(SB_URL + '/rest/v1/challenge_registrations', { method: 'POST',
             headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-            body: JSON.stringify({ challenge_key: 'challenge-recordings', full_name: name.slice(0, 120), email, phone: null, source: 'community', marketing_consent: document.getElementById('g-consent').checked }) }),
+            body: JSON.stringify({ challenge_key: 'challenge-recordings', full_name: name.slice(0, 120), email, phone, source: 'community', marketing_consent: document.getElementById('g-consent').checked }) }),
           new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))
         ]);
         // 409 = this e-mail already registered: that is fine, they just get in
