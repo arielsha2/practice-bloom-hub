@@ -132,6 +132,20 @@ section{position:relative;overflow:hidden}
 .invite-band .wa{color:hsl(38 44% 96% / .8)}
 footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
 
+
+/* registration gate (only for visitors who come from the community link) */
+.gate{max-width:560px;margin:clamp(18px,3vw,30px) auto 0;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:clamp(22px,3.4vw,34px);text-align:right;box-shadow:var(--shadow-soft)}
+.gate h2{font-size:clamp(21px,2.6vw,26px);line-height:1.35;color:var(--primary);margin-bottom:6px;text-align:center;text-wrap:balance}
+.gate p.sub{text-align:center;margin-bottom:18px;color:hsl(15 11% 11% / .82)}
+.gate label.f{display:block;font-weight:700;margin:12px 0 6px}
+.gate input[type=text],.gate input[type=email]{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:13px 14px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--fg)}
+.gate input:focus-visible{outline:3px solid var(--terracotta);outline-offset:1px}
+.gate .consent{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;font-size:16px;line-height:1.5}
+.gate .consent input{margin-top:5px;flex:none;width:18px;height:18px}
+.gate .btn{width:100%;margin-top:16px}
+.gate .err{color:#b3261e;min-height:1.4em;margin-top:10px;text-align:center;font-size:16px}
+.gate .priv{font-size:14px;color:var(--muted);text-align:center;margin-top:8px}
+
 @media (max-width:900px){
   /* phones and tablets: a horizontal row that scrolls sideways */
   .chips{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-inline:20px;margin-inline:-20px;max-width:none;scrollbar-width:thin;gap:20px}
@@ -160,6 +174,21 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   <div class="wrap">
     <h1><span>הקלטות ההדרכות מהאתגר</span>ממטפל אנונימי למומחה מבוקש</h1>
     <div class="timer" id="timer" data-label="שתי ההקלטות זמינות עד יום שלישי, 29.12, בשעה 23:59"></div>
+    <section class="gate" id="gate" hidden>
+      <h2>רגע לפני הצפייה בהקלטות</h2>
+      <p class="sub">שם ואימייל, וההקלטות נפתחות מיד.</p>
+      <form id="gate-form" novalidate>
+        <label class="f" for="g-name">שם</label>
+        <input type="text" id="g-name" autocomplete="name" maxlength="120" />
+        <label class="f" for="g-email">אימייל</label>
+        <input type="email" id="g-email" autocomplete="email" dir="ltr" style="text-align:right" maxlength="200" />
+        <label class="consent"><input type="checkbox" id="g-consent" /><span>אשמח לקבל מייל על הדרכות ועדכונים מ"על שפת הקליניקה"</span></label>
+        <button class="btn" type="submit" id="g-submit">לצפייה בהקלטות</button>
+        <p class="err" id="g-err" role="alert"></p>
+        <p class="priv">הפרטים נשמרים אצלי בלבד ולא מועברים הלאה.</p>
+      </form>
+    </section>
+    <div id="recs">
     <div class="rec" id="rec-0" data-track="video1">
       <h2 class="rec-title"><span>הדרכה 1</span>להיות מומחה מבוקש</h2>
       <div class="player" id="video-live-0">
@@ -175,6 +204,7 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
       </div>
       <p class="jump" id="jump-1" hidden></p>
       <ul class="chips" id="chips-1"></ul>
+    </div>
     </div>
     <div class="gone" id="video-gone" hidden>
       <h2>הזמן לצפייה בהקלטות הסתיים</h2>
@@ -262,12 +292,22 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   const gone = document.getElementById('video-gone');
   const timer = document.getElementById('timer');
   const players = [null, null], ready = [false, false], started = [false, false];
+  // Registration gate: only visitors who arrive with ?src=community must leave a name and e-mail first.
+  // Everyone else (the links in our e-mails, direct visits) opens straight to the recordings.
+  const regKey = 'tk_rec_registered';
+  const wasRegistered = () => { try { return localStorage.getItem(regKey) === '1'; } catch (_) { return false; } };
+  let gated = new URLSearchParams(location.search).get('src') === 'community' && !wasRegistered();
+  const gateEl = document.getElementById('gate'), recsEl = document.getElementById('recs');
+  const showGate = () => { gateEl.hidden = !gated || expired(); recsEl.hidden = gated; };
   const setVideo = () => {
+    showGate();
     if (expired()) {
+      gateEl.hidden = true;
       videos.forEach((_, i) => { document.getElementById('rec-' + i).hidden = true; try { players[i] && players[i].destroy(); } catch (_) {} players[i] = null; ready[i] = false; });
       gone.hidden = false; timer.hidden = true;
       return;
     }
+    if (gated) return;
     if (window.YT && YT.Player) { videos.forEach((_, i) => makePlayer(i)); return; }
     window.onYouTubeIframeAPIReady = () => videos.forEach((_, i) => makePlayer(i));
     const s = document.createElement('script');
@@ -371,6 +411,41 @@ footer{padding:28px 0;text-align:center;font-size:14px;color:var(--muted)}
   setInterval(flush, 30000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
   addEventListener('pagehide', flush);
+
+
+  // ---- Registration form (community visitors). Saved in challenge_registrations (same table as the challenges),
+  // and an 'identify' row in page_engagement ties this browser's later plays to the e-mail.
+  const gForm = document.getElementById('gate-form'), gErr = document.getElementById('g-err'), gBtn = document.getElementById('g-submit');
+  gForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    gErr.textContent = '';
+    const nameEl = document.getElementById('g-name'), emailEl = document.getElementById('g-email');
+    const name = nameEl.value.trim(), email = emailEl.value.trim().toLowerCase();
+    if (name.length < 2) { gErr.textContent = 'נא למלא שם'; nameEl.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { gErr.textContent = 'כתובת האימייל לא נראית תקינה'; emailEl.focus(); return; }
+    gBtn.disabled = true;
+    if (window.IS_LIVE) {
+      try {
+        const res = await Promise.race([
+          fetch(SB_URL + '/rest/v1/challenge_registrations', { method: 'POST',
+            headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            body: JSON.stringify({ challenge_key: 'challenge-recordings', full_name: name.slice(0, 120), email, phone: null, source: 'community', marketing_consent: document.getElementById('g-consent').checked }) }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))
+        ]);
+        // 409 = this e-mail already registered: that is fine, they just get in
+        if (!res.ok && res.status !== 409) throw new Error('status ' + res.status);
+      } catch (_) {
+        gBtn.disabled = false;
+        gErr.textContent = 'משהו השתבש בשליחה. אפשר לנסות שוב בעוד רגע.';
+        return;
+      }
+      logRows([{ event: 'identify', email: email.slice(0, 200) }]);
+    }
+    try { localStorage.setItem(regKey, '1'); } catch (_) {}
+    gated = false; gBtn.disabled = false;
+    showGate(); setVideo();
+    document.getElementById('rec-0').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   // Chapter tiles: scroll to that video's player and play from where that part starts. If the player has not loaded
   // (YouTube blocked), say where the part starts instead.
