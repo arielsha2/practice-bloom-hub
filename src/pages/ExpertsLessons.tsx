@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -10,7 +10,10 @@ import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { LessonPlayer } from "@/components/experts-lessons/LessonPlayer";
 import { LessonEditor } from "@/components/experts-lessons/LessonEditor";
-import { EXPERTS_COURSE_KEY, EXPERTS_LESSONS_PATH, readChapters, type ExpertLesson } from "@/lib/expertLessons";
+import { LessonExercises } from "@/components/experts-lessons/LessonExercises";
+import { useExpertAccess } from "@/hooks/useExpertAccess";
+import { EXERCISES_PATH, practiceTasks } from "@/lib/expertExercises";
+import { EXPERTS_LESSONS_PATH, type ExpertLesson } from "@/lib/expertLessons";
 
 const formatDate = (d: string) => d.split("-").reverse().map(Number).join(".");
 
@@ -34,26 +37,13 @@ export default function ExpertsLessons() {
   const [params, setParams] = useSearchParams();
   const [editing, setEditing] = useState<ExpertLesson | "new" | null>(null);
 
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["expert-lessons", user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const [access, lessons] = await Promise.all([
-        supabase.rpc("is_enrolled_in_course", { _user_id: user!.id, _course_key: EXPERTS_COURSE_KEY }),
-        supabase.from("expert_lessons").select("*").order("lesson_number", { ascending: true }),
-      ]);
-      if (access.error) throw access.error;
-      if (lessons.error) throw lessons.error;
-      return {
-        allowed: access.data === true,
-        lessons: lessons.data.map((l) => ({ ...l, chapters: readChapters(l.chapters) })) as ExpertLesson[],
-      };
-    },
-  });
+  const { data, isLoading, isError, refetch } = useExpertAccess();
 
   const lessons = data?.lessons ?? [];
   const lesson = lessons.find((l) => String(l.lesson_number) === params.get("lesson")) ?? lessons[lessons.length - 1];
-  const practice = lesson?.practice?.split("\n").map((s) => s.trim()).filter(Boolean) ?? [];
+  const practice = practiceTasks(lesson?.practice);
+  // the reviewer and a site without the exercises tables get the plain list
+  const canAnswer = !!data?.exercisesReady && !data.reviewer;
 
   const open = (l: ExpertLesson) => {
     setParams({ lesson: String(l.lesson_number) });
@@ -116,23 +106,31 @@ export default function ExpertsLessons() {
         {lesson && (
           <>
             <LessonPlayer key={`${lesson.id}-${lesson.video_url}`} lesson={lesson} />
-            {(lesson.summary || practice.length > 0) && (
-              <div className="mt-10 grid gap-8 border-t border-border pt-8 md:grid-cols-2">
-                {lesson.summary && (
-                  <section>
-                    <h2 className="font-display text-2xl text-primary">על השיעור</h2>
-                    <p className="mt-3 text-lg leading-relaxed">{lesson.summary}</p>
-                  </section>
+            {lesson.summary && (
+              <section className="mt-10 max-w-3xl border-t border-border pt-8">
+                <h2 className="font-display text-2xl text-primary">על השיעור</h2>
+                <p className="mt-3 text-lg leading-relaxed">{lesson.summary}</p>
+              </section>
+            )}
+            {practice.length > 0 && (
+              <section id="practice" className="mt-10 max-w-3xl scroll-mt-20">
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <h2 className="font-display text-2xl text-primary">התרגול לשבוע</h2>
+                  {data.exercisesReady && (
+                    <Link to={EXERCISES_PATH} className="py-2 font-semibold text-primary underline underline-offset-4">{data.reviewer ? "התרגילים של המשתתפים" : "כל התרגילים שלי"}</Link>
+                  )}
+                </div>
+                {canAnswer && user ? (
+                  <>
+                    <p className="mb-6 mt-1 text-muted-foreground">מה שכתוב כאן נשאר בינך לבין אליענה, והיא רואה אותו רק אחרי השליחה. כותבים בלי שמות ופרטים מזהים של מטופלים.</p>
+                    <LessonExercises key={lesson.id} lesson={lesson} userId={user.id} />
+                  </>
+                ) : (
+                  <ul className="mt-3 list-disc space-y-2 ps-5 text-lg leading-relaxed marker:text-accent">
+                    {practice.map((p) => <li key={p}>{p}</li>)}
+                  </ul>
                 )}
-                {practice.length > 0 && (
-                  <section>
-                    <h2 className="font-display text-2xl text-primary">התרגול לשבוע</h2>
-                    <ul className="mt-3 list-disc space-y-2 ps-5 text-lg leading-relaxed marker:text-accent">
-                      {practice.map((p) => <li key={p}>{p}</li>)}
-                    </ul>
-                  </section>
-                )}
-              </div>
+              </section>
             )}
           </>
         )}

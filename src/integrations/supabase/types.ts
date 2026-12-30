@@ -1092,6 +1092,24 @@ export type Database = {
         }
         Relationships: []
       }
+      expert_feedback: {
+        Row: {
+          body: string
+          submission_id: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          submission_id: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          submission_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       expert_lessons: {
         Row: {
           chapters: Json
@@ -1128,6 +1146,39 @@ export type Database = {
           summary?: string | null
           title?: string
           video_url?: string | null
+        }
+        Relationships: []
+      }
+      expert_submissions: {
+        Row: {
+          answer: string
+          created_at: string
+          files: Json
+          id: string
+          lesson_id: string
+          submitted_at: string | null
+          task: string
+          user_id: string
+        }
+        Insert: {
+          answer?: string
+          created_at?: string
+          files?: Json
+          id?: string
+          lesson_id: string
+          submitted_at?: string | null
+          task: string
+          user_id?: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          files?: Json
+          id?: string
+          lesson_id?: string
+          submitted_at?: string | null
+          task?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -2671,6 +2722,7 @@ export type Database = {
         Args: { _course_key: string; _user_id: string }
         Returns: boolean
       }
+      is_expert_reviewer: { Args: never; Returns: boolean }
       is_mentor_trial_open: { Args: never; Returns: boolean }
     }
     Enums: {
