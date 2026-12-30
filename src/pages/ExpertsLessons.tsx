@@ -9,6 +9,7 @@ import { Header } from "@/components/landing/Header";
 import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { LessonPlayer } from "@/components/experts-lessons/LessonPlayer";
+import { LessonPicker } from "@/components/experts-lessons/LessonPicker";
 import { LessonEditor } from "@/components/experts-lessons/LessonEditor";
 import { LessonExercises } from "@/components/experts-lessons/LessonExercises";
 import { useExpertAccess } from "@/hooks/useExpertAccess";
@@ -80,6 +81,7 @@ export default function ExpertsLessons() {
   } else {
     body = (
       <>
+        {lesson && lessons.length > 1 && <LessonPicker lessons={lessons} currentId={lesson.id} onPick={open} />}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <p className="font-semibold text-accent">תוכנית המומחים, השיעורים המוקלטים</p>
@@ -122,7 +124,7 @@ export default function ExpertsLessons() {
                 </div>
                 {canAnswer && user ? (
                   <>
-                    <p className="mb-6 mt-1 text-muted-foreground">מה שכתוב כאן נשאר בינך לבין אליענה, והיא רואה אותו רק אחרי השליחה. כותבים בלי שמות ופרטים מזהים של מטופלים.</p>
+                    <p className="mb-6 mt-1 text-muted-foreground">רק צוות התוכנית רואה את מה שכתוב כאן, ורק אחרי השליחה. כותבים בלי שמות ופרטים מזהים של מטופלים.</p>
                     <LessonExercises key={lesson.id} lesson={lesson} userId={user.id} />
                   </>
                 ) : (
