@@ -37,6 +37,7 @@ const ChallengeCard = lazy(() => import("./pages/ChallengeCard"));
 const ChallengeLetter = lazy(() => import("./pages/ChallengeLetter"));
 import { ChallengeToolsGate } from "@/components/challenge-tools/ChallengeToolsGate";
 const ExpertsSales = lazy(() => import("./pages/ExpertsSales"));
+const ExpertsLessons = lazy(() => import("./pages/ExpertsLessons"));
 const MySite = lazy(() => import("./pages/MySite"));
 const MentorAdmin = lazy(() => import("./pages/MentorAdmin"));
 const MentorTestimonialsAdmin = lazy(() => import("./pages/MentorTestimonialsAdmin"));
@@ -103,6 +104,7 @@ const App = () => (
               <Route path="/challenge-tools/card" element={<ChallengeToolsGate tool="card"><ChallengeCard /></ChallengeToolsGate>} />
               <Route path="/challenge-tools/letter" element={<ChallengeToolsGate tool="letter"><ChallengeLetter /></ChallengeToolsGate>} />
               <Route path="/hamumchim" element={<ExpertsSales />} />
+              <Route path="/hamumchim/lessons" element={<ExpertsLessons />} />
               <Route path="/mentor/my-site" element={<MySite />} />
               <Route path="/contact-finder" element={<BotChat />} />
               <Route path="/admin-insights" element={<AdminInsights />} />

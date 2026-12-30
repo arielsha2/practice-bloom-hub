@@ -1092,6 +1092,45 @@ export type Database = {
         }
         Relationships: []
       }
+      expert_lessons: {
+        Row: {
+          chapters: Json
+          created_at: string
+          id: string
+          is_published: boolean
+          lesson_date: string | null
+          lesson_number: number
+          practice: string | null
+          summary: string | null
+          title: string
+          video_url: string | null
+        }
+        Insert: {
+          chapters?: Json
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          lesson_date?: string | null
+          lesson_number: number
+          practice?: string | null
+          summary?: string | null
+          title: string
+          video_url?: string | null
+        }
+        Update: {
+          chapters?: Json
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          lesson_date?: string | null
+          lesson_number?: number
+          practice?: string | null
+          summary?: string | null
+          title?: string
+          video_url?: string | null
+        }
+        Relationships: []
+      }
       leads: {
         Row: {
           created_at: string | null

@@ -63,7 +63,9 @@ export default function Auth() {
   // ?next=challenge-letter: the second one (day 2, the four lines and the personal letter), same flow.
   const challengeRedirect = nextParam === "challenge-card" ? "/challenge-tools/card" : nextParam === "challenge-letter" ? "/challenge-tools/letter" : null;
   const funnelTool = nextParam === "challenge-letter" ? LETTER_TOOL : CARD_TOOL;
-  const afterLoginPath = diagnosisRedirect ?? botRedirect ?? reportRedirect ?? challengeRedirect ?? "/dashboard";
+  // ?next=experts-lessons: the recorded lessons of the "המומחים" program, for enrolled members.
+  const expertsRedirect = nextParam === "experts-lessons" ? "/hamumchim/lessons" : null;
+  const afterLoginPath = diagnosisRedirect ?? botRedirect ?? reportRedirect ?? challengeRedirect ?? expertsRedirect ?? "/dashboard";
   useEffect(() => {
     if (challengeRedirect) logToolStep("auth_shown", funnelTool);
   }, [challengeRedirect, funnelTool]);
@@ -396,7 +398,7 @@ export default function Auth() {
               <SignupFlow
                 startStep={resumePasswordSetup ? 3 : 1}
                 initialEmail={resumePasswordSetup?.email ?? ""}
-                redirectTo={diagnosisRedirect ?? botRedirect ?? challengeRedirect ?? (isRTL ? "/mentor" : "/en/mentor")}
+                redirectTo={diagnosisRedirect ?? botRedirect ?? challengeRedirect ?? expertsRedirect ?? (isRTL ? "/mentor" : "/en/mentor")}
                 skipPassword={(!!diagnosisRedirect || !!challengeRedirect) && !resumePasswordSetup}
                 purpose={challengeRedirect ? "challenge-tool" : "diagnosis"}
                 funnelTool={funnelTool}

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useIsCourseMember } from '@/hooks/useIsCourseMember';
@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BookOpen, MessageCircle, Settings, Play, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { EXPERTS_COURSE_KEY, EXPERTS_LESSONS_PATH } from '@/lib/expertLessons';
 
 interface Lesson {
   id: string;
@@ -162,6 +163,11 @@ export default function StudentPortal() {
 
   if (!hasAccess) {
     return <PortalAccessDenied />;
+  }
+
+  // The experts program has its own lessons page; its members (and the admin who picks its tab) go there
+  if (selectedCourseKey === EXPERTS_COURSE_KEY) {
+    return <Navigate to={EXPERTS_LESSONS_PATH} replace />;
   }
 
   // Get current course name
