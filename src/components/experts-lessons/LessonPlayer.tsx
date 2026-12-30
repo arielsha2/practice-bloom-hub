@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { extractYouTubeId } from "@/lib/videoUtils";
+import { extractGoogleDriveId, extractYouTubeId } from "@/lib/videoUtils";
 import { chapterColor, chapterIndexAt, formatTime, isVideoFileUrl, type ExpertLesson } from "@/lib/expertLessons";
 
 interface YTPlayer {
@@ -38,7 +38,11 @@ export function LessonPlayer({ lesson }: { lesson: ExpertLesson }) {
   const { chapters } = lesson;
   const fileUrl = lesson.video_url && isVideoFileUrl(lesson.video_url) ? lesson.video_url.trim() : null;
   const videoId = lesson.video_url && !fileUrl ? extractYouTubeId(lesson.video_url) : null;
-  const hasVideo = !!(fileUrl || videoId);
+  // Google Drive: its player cannot be controlled or read from here, but /preview?t=<seconds> opens at that second
+  // (checked 30.12.2026). So a jump reloads the frame, and the marked topic is the last one that was chosen.
+  const driveId = lesson.video_url && !fileUrl && !videoId ? extractGoogleDriveId(lesson.video_url) : null;
+  const [drive, setDrive] = useState({ t: 0, n: 0 });
+  const hasVideo = !!(fileUrl || videoId || driveId);
   const file = useRef<HTMLVideoElement>(null);
   const savedAt = useRef(0);
   const holder = useRef<HTMLDivElement>(null);
@@ -94,8 +98,13 @@ export function LessonPlayer({ lesson }: { lesson: ExpertLesson }) {
     };
   }, [videoId, lesson.id]);
 
+  useEffect(() => { if (driveId) setReady(true); }, [driveId]);
+
   const jump = useCallback((s: number) => {
-    if (file.current) {
+    if (driveId) {
+      setDrive((d) => ({ t: s, n: d.n + 1 }));
+      savePos(lesson.id, s);
+    } else if (file.current) {
       file.current.currentTime = s;
       file.current.play().catch(() => { /* the viewer presses play */ });
     } else if (player.current) {
@@ -105,11 +114,11 @@ export function LessonPlayer({ lesson }: { lesson: ExpertLesson }) {
     setTime(s);
     const top = frame.current?.getBoundingClientRect().top ?? 0;
     if (top < 60) frame.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
+  }, [driveId, lesson.id]);
 
-  const current = ready ? chapterIndexAt(chapters, time) : -1;
+  const current = driveId && !drive.n ? -1 : ready ? chapterIndexAt(chapters, time) : -1;
   const end = Math.max(duration, (chapters[chapters.length - 1]?.t ?? 0) + 240);
-  const canResume = ready && time < 5 && resumeAt > 30;
+  const canResume = ready && time < 5 && !drive.n && resumeAt > 30;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
@@ -130,6 +139,15 @@ export function LessonPlayer({ lesson }: { lesson: ExpertLesson }) {
                 if (s > 5 && Math.abs(s - savedAt.current) >= 5) { savedAt.current = s; savePos(lesson.id, s); }
               }}
               onError={() => { setFailed(true); setReady(false); }}
+            />
+          ) : driveId ? (
+            <iframe
+              key={drive.n}
+              src={`https://drive.google.com/file/d/${driveId}/preview${drive.t ? `?t=${drive.t}` : ""}`}
+              title={lesson.title}
+              allow="autoplay; fullscreen"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full border-0"
             />
           ) : videoId && !failed ? (
             <div ref={holder} className="absolute inset-0 [&>iframe]:h-full [&>iframe]:w-full" />
@@ -163,7 +181,7 @@ export function LessonPlayer({ lesson }: { lesson: ExpertLesson }) {
 
         {canResume && (
           <button type="button" onClick={() => jump(resumeAt)} className="mt-4 rounded-full border border-primary/25 px-5 py-2.5 font-semibold text-primary hover:bg-primary/5">
-            להמשיך מהמקום שבו עצרת (<bdi className="tabular-nums">{formatTime(resumeAt)}</bdi>)
+            {driveId ? "לחזור לנושא האחרון שבחרת" : "להמשיך מהמקום שבו עצרת"} (<bdi className="tabular-nums">{formatTime(resumeAt)}</bdi>)
           </button>
         )}
       </div>
@@ -172,7 +190,7 @@ export function LessonPlayer({ lesson }: { lesson: ExpertLesson }) {
         <nav aria-label="נושאי השיעור" className="min-w-0">
           <h3 className="font-display text-xl text-primary">נושאי השיעור</h3>
           <p className="mb-3 text-[15px] text-muted-foreground">
-            {hasVideo ? "לחיצה על נושא מעבירה ישר אליו בסרטון." : "אפשר יהיה לקפוץ ישר לכל נושא."}
+            {hasVideo ? driveId ? "לחיצה על נושא פותחת את הסרטון ישר בו. אחר כך לוחצים על כפתור ההפעלה." : "לחיצה על נושא מעבירה ישר אליו בסרטון." : "אפשר יהיה לקפוץ ישר לכל נושא."}
           </p>
           <ol className="lg:max-h-[30rem] lg:overflow-y-auto">
             {chapters.map((c, i) => (

@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { extractYouTubeId } from "@/lib/videoUtils";
+import { extractGoogleDriveId, extractYouTubeId } from "@/lib/videoUtils";
 import { chaptersToText, isVideoFileUrl, parseChapters, type ExpertLesson } from "@/lib/expertLessons";
 
 interface Props {
@@ -37,7 +37,7 @@ export function LessonEditor({ lesson, nextNumber, onClose, onSaved }: Props) {
     const n = Number(number);
     if (!Number.isInteger(n) || n < 1) return setError("מספר השיעור צריך להיות מספר שלם.");
     if (!title.trim()) return setError("חסר שם לשיעור.");
-    if (video.trim() && !isVideoFileUrl(video) && !extractYouTubeId(video)) return setError("הקישור צריך להיות ישיר לקובץ הווידאו (נגמר ב־mp4) או קישור של יוטיוב, אחרת אי אפשר לקפוץ לנושאים.");
+    if (video.trim() && !isVideoFileUrl(video) && !extractYouTubeId(video) && !extractGoogleDriveId(video)) return setError("הקישור לסרטון לא מזוהה. מתאים כאן קישור שיתוף של קובץ בגוגל דרייב.");
     const parsed = parseChapters(chapters);
     if (parsed.badLine) return setError(`השורה הזאת לא ברורה: "${parsed.badLine}". כותבים זמן, רווח ושם הנושא, למשל: 12:30 שם הנושא`);
     setSaving(true);
@@ -68,7 +68,7 @@ export function LessonEditor({ lesson, nextNumber, onClose, onSaved }: Props) {
       <DialogContent dir="rtl" className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader className="text-right sm:text-right">
           <DialogTitle>{lesson ? "עריכת שיעור" : "שיעור חדש"}</DialogTitle>
-          <DialogDescription>מדביקים קישור ישיר לקובץ הווידאו (mp4). כך השיעור נפתח גם למי שיוטיוב חסום אצלם.</DialogDescription>
+          <DialogDescription>מעלים את ההקלטה לגוגל דרייב, משתפים כ"כל מי שיש לו את הקישור" ומדביקים כאן את הקישור.</DialogDescription>
         </DialogHeader>
         <form onSubmit={save} className="space-y-4">
           <div className="grid grid-cols-[90px_1fr] gap-3">
@@ -76,7 +76,7 @@ export function LessonEditor({ lesson, nextNumber, onClose, onSaved }: Props) {
             <div><Label htmlFor="el-d">תאריך</Label><Input id="el-d" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
           </div>
           <div><Label htmlFor="el-t">שם השיעור</Label><Input id="el-t" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
-          <div><Label htmlFor="el-v">קישור לסרטון</Label><Input id="el-v" dir="ltr" value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://.../lesson-1.mp4" /></div>
+          <div><Label htmlFor="el-v">קישור לסרטון</Label><Input id="el-v" dir="ltr" value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://drive.google.com/file/d/..." /></div>
           <div><Label htmlFor="el-s">על השיעור, במשפט או שניים</Label><Textarea id="el-s" rows={2} value={summary} onChange={(e) => setSummary(e.target.value)} /></div>
           <div>
             <Label htmlFor="el-c">נושאי השיעור: זמן ושם, נושא בכל שורה</Label>
