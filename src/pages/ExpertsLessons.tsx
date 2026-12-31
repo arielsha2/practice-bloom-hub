@@ -164,7 +164,7 @@ export default function ExpertsLessons() {
 
   return (
     <div dir="rtl" className="min-h-screen bg-background">
-      <SEOHead title="השיעורים המוקלטים | תוכנית המומחים" description="השיעורים המוקלטים של תוכנית המומחים, לנרשמים לתוכנית." canonicalUrl={EXPERTS_LESSONS_PATH} noindex />
+      <SEOHead title="השיעורים המוקלטים | תוכנית המומחים עם אליענה שפירא" description="השיעורים המוקלטים של תוכנית המומחים, לנרשמים לתוכנית." canonicalUrl={EXPERTS_LESSONS_PATH} ogImage="/og-experts-lessons.jpg" noindex />
       <Header />
       <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-24 sm:px-6">{body}</main>
       {editing && (

@@ -66,6 +66,17 @@ const PAGES = [
     description:
       "ממטפל אנונימי למומחה מבוקש: ארבעה חודשים של לימוד, תרגול וליווי אישי וקבוצתי, שמשלבים אסטרטגיה שיווקית ועבודה פנימית.",
   },
+  {
+    // The recorded lessons. The file is flat, not hamumchim/lessons.html: a folder beside hamumchim.html could make
+    // Netlify redirect /hamumchim to /hamumchim/. public/_redirects maps the address to this file.
+    file: "experts-lessons.html",
+    path: "/hamumchim/lessons",
+    chunk: "ExpertsLessons",
+    image: `${SITE}/og-experts-lessons.jpg`,
+    noindex: true,
+    title: "השיעורים המוקלטים | תוכנית המומחים עם אליענה שפירא",
+    description: "השיעורים המוקלטים של תוכנית המומחים, לנרשמים לתוכנית.",
+  },
 ];
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
