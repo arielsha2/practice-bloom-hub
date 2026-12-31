@@ -12,8 +12,9 @@ import { LessonPlayer } from "@/components/experts-lessons/LessonPlayer";
 import { LessonPicker } from "@/components/experts-lessons/LessonPicker";
 import { LessonEditor } from "@/components/experts-lessons/LessonEditor";
 import { LessonExercises } from "@/components/experts-lessons/LessonExercises";
+import { PracticeLayout } from "@/components/experts-lessons/PracticeLayout";
 import { useExpertAccess } from "@/hooks/useExpertAccess";
-import { EXERCISES_PATH, practiceTasks } from "@/lib/expertExercises";
+import { EXERCISES_PATH, parsePractice, practiceTasks } from "@/lib/expertExercises";
 import { EXPERTS_LESSONS_PATH, type ExpertLesson } from "@/lib/expertLessons";
 
 const formatDate = (d: string) => d.split("-").reverse().map(Number).join(".");
@@ -128,9 +129,12 @@ export default function ExpertsLessons() {
                     <LessonExercises key={lesson.id} lesson={lesson} userId={user.id} />
                   </>
                 ) : (
-                  <ul className="mt-3 list-disc space-y-2 ps-5 text-lg leading-relaxed marker:text-accent">
-                    {practice.map((p) => <li key={p}>{p}</li>)}
-                  </ul>
+                  <div className="mt-3">
+                    <PracticeLayout
+                      blocks={parsePractice(lesson.practice)}
+                      renderTask={(t) => <li key={t} className="ms-5 list-disc py-1 text-lg leading-relaxed marker:text-accent">{t}</li>}
+                    />
+                  </div>
                 )}
               </section>
             )}

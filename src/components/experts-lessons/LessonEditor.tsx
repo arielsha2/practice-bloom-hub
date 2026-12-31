@@ -82,7 +82,8 @@ export function LessonEditor({ lesson, nextNumber, onClose, onSaved }: Props) {
             <Label htmlFor="el-c">נושאי השיעור: זמן ושם, נושא בכל שורה</Label>
             <Textarea id="el-c" rows={9} value={chapters} onChange={(e) => setChapters(e.target.value)} placeholder={"0:00 פתיחה\n12:30 שם הנושא\n1:04:20 נושא נוסף"} />
           </div>
-          <div><Label htmlFor="el-p">התרגול לשבוע, משימה בכל שורה</Label><Textarea id="el-p" rows={4} value={practice} onChange={(e) => setPractice(e.target.value)} /></div>
+          <div><Label htmlFor="el-p">התרגול לשבוע, משימה בכל שורה</Label><Textarea id="el-p" rows={9} value={practice} onChange={(e) => setPractice(e.target.value)} />
+            <p className="mt-1 text-sm text-muted-foreground">שורה שמתחילה ב־<bdi>#</bdi> היא כותרת, ב־<bdi>##</bdi> כותרת משנה, וב־<bdi>&gt;</bdi> הסבר. לכל שורה אחרת יש מקום לכתוב תשובה.</p></div>
           <label className="flex min-h-[44px] items-center gap-2"><Checkbox checked={published} onCheckedChange={(v) => setPublished(v === true)} />השיעור גלוי לנרשמים</label>
           {error && <p role="alert" className="font-semibold text-destructive">{error}</p>}
           <div className="flex gap-3">

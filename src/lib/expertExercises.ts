@@ -27,8 +27,30 @@ export interface Submission {
   feedback: Feedback | null;
 }
 
+export interface PracticeBlock { kind: "title" | "subtitle" | "text" | "task"; text: string }
+
+/**
+ * The practice field, line by line: "# " a title, "## " a subtitle, "> " an explanation, anything else a task with an
+ * answer box. A task's wording is the key its answers are saved under, so the same task twice counts once.
+ */
+export function parsePractice(practice: string | null | undefined): PracticeBlock[] {
+  const seen = new Set<string>();
+  const blocks: PracticeBlock[] = [];
+  for (const line of (practice ?? "").split("\n").map((s) => s.trim()).filter(Boolean)) {
+    const m = /^(##|#|>)\s*(.*)$/.exec(line);
+    if (m) {
+      if (m[2]) blocks.push({ kind: m[1] === "#" ? "title" : m[1] === "##" ? "subtitle" : "text", text: m[2] });
+      continue;
+    }
+    const task = line.slice(0, 600);
+    if (!seen.has(task)) blocks.push({ kind: "task", text: task });
+    seen.add(task);
+  }
+  return blocks;
+}
+
 export const practiceTasks = (practice: string | null | undefined) =>
-  [...new Set((practice ?? "").split("\n").map((s) => s.trim().slice(0, 600)).filter(Boolean))];
+  parsePractice(practice).filter((b) => b.kind === "task").map((b) => b.text);
 
 /** Sent, and no feedback written since it was last sent. */
 export const awaitsFeedback = (s: Submission) =>
