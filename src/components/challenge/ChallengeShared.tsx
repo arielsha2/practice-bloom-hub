@@ -8,19 +8,40 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent, trackMetaEvent } from "@/lib/analytics";
 import { challengeVisitorId, firstViewInTab, isRegistered, markRegistered, randomId } from "@/lib/challengeSource";
-import { Check, Loader2, MessageCircle } from "lucide-react";
+import { CalendarPlus, Check, ClipboardList, Loader2, MessageCircle, Video } from "lucide-react";
 
 // One row per challenge run in challenge_registrations; change both when the
 // next challenge opens so its sign-ups stay separate.
-// One key per round of the challenge, so each round's sign-ups and visits stay separate (and a November participant
-// can sign up again for December). The admin card switches between the rounds in CHALLENGE_ROUNDS.
-export const CHALLENGE_KEY = "anonymous-to-expert-2026-12";
+// One key per round of the challenge, so each round's sign-ups and visits stay separate (and a participant of
+// an earlier round can sign up again). The admin card switches between the rounds in CHALLENGE_ROUNDS.
+export const CHALLENGE_KEY = "anonymous-to-expert-2027-01";
 export const CHALLENGE_ROUNDS = [
+  { key: "anonymous-to-expert-2027-01", label: "24-28.1.2027" },
   { key: "anonymous-to-expert-2026-12", label: "20-24.12.2026" },
   { key: "anonymous-to-expert-2026-11", label: "15-19.11.2026" },
 ];
 export const WHATSAPP_GROUP_URL =
-  "https://chat.whatsapp.com/IFMCf0oHa3A7wV2cUFErFJ";
+  "https://chat.whatsapp.com/Hm8shXY8X7BAUHsJePRw1H?s=cl&p=a&iam=2";
+// One Zoom registration link for both live broadcasts.
+export const ZOOM_REGISTER_URL = "https://us06web.zoom.us/meeting/register/pe4WkrzWSSuvHbQTCUoKLA";
+// This round's own short questionnaire (Google Forms). hl=iw makes Google lay the form out right to left.
+export const QUESTIONNAIRE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfdMJnXU_KWoi-FNRczj0DYZ7vj4MZfAe7wi4rXnLoU6YGIvw/viewform?hl=iw";
+
+// The live broadcasts, for the "add to Google Calendar" buttons. Times are UTC (Israel is UTC+2 in January): 10:00-11:30.
+const LIVES = [
+  { id: "live1", label: "שלישי 26.1, 10:00", title: "שידור חי: להיות מומחה מבוקש | אליענה שפירא", start: "20270126T080000Z", end: "20270126T093000Z" },
+  { id: "live2", label: "רביעי 27.1, 10:00", title: "שידור חי: פניות מתאימות, באופן קבוע | אליענה שפירא", start: "20270127T080000Z", end: "20270127T093000Z" },
+];
+
+const googleCalendarUrl = (live: (typeof LIVES)[number]) =>
+  `https://calendar.google.com/calendar/render?${new URLSearchParams({
+    action: "TEMPLATE",
+    text: live.title,
+    dates: `${live.start}/${live.end}`,
+    details: `שידור חי בזום, חלק מאתגר "ממטפל אנונימי למומחה מבוקש".\nהקישור לזום: ${ZOOM_REGISTER_URL}`,
+    location: ZOOM_REGISTER_URL,
+    ctz: "Asia/Jerusalem",
+  })}`;
 
 // Public copy: gender-neutral, and outcomes only (never the method or the exercises).
 export const CTA_LABEL = "כן! אני בפנים";
@@ -35,11 +56,11 @@ export const OUTCOMES = [
 
 // Titles match the challenge graphic.
 export const CHALLENGE_DAYS = [
-  { num: "01", date: "ראשון 20.12", live: null, title: "מכירים אותך כמומחה", line: "המומחיות שלך, בתחום שאנשים באמת מחפשים." },
-  { num: "02", date: "שני 21.12", live: null, title: "רוצים דווקא אותך", line: "מסר רלוונטי, שגורם לבחור דווקא בך." },
-  { num: "03", date: "שלישי 22.12", live: "שידור חי, 9:00", title: "להיות מומחה מבוקש", line: "מפת הדרכים: איך יכירו ויעריכו אותך, גם מי שעוד לא מכיר אותך." },
-  { num: "04", date: "רביעי 23.12", live: "שידור חי, 9:00", title: "פניות מתאימות, באופן קבוע", line: "המנגנון לקליניקה יציבה ומבוקשת." },
-  { num: "05", date: "חמישי 24.12", live: null, title: "מסלול ההמראה", line: "תודעת מומחה לצמיחה מתמדת." },
+  { num: "01", date: "ראשון 24.1", live: null, title: "מכירים אותך כמומחה", line: "המומחיות שלך, בתחום שאנשים באמת מחפשים." },
+  { num: "02", date: "שני 25.1", live: null, title: "רוצים דווקא אותך", line: "מסר רלוונטי, שגורם לבחור דווקא בך." },
+  { num: "03", date: "שלישי 26.1", live: "שידור חי, 10:00", title: "להיות מומחה מבוקש", line: "מפת הדרכים: איך יכירו ויעריכו אותך, גם מי שעוד לא מכיר אותך." },
+  { num: "04", date: "רביעי 27.1", live: "שידור חי, 10:00", title: "פניות מתאימות, באופן קבוע", line: "המנגנון לקליניקה יציבה ומבוקשת." },
+  { num: "05", date: "חמישי 28.1", live: null, title: "מסלול ההמראה", line: "תודעת מומחה לצמיחה מתמדת." },
 ];
 
 /** Records the page visit once per tab session (admin card: visits vs sign-ups). */
@@ -125,7 +146,7 @@ export function RegistrationForm({ source }: { source: string | null }) {
         <p className="text-lg text-foreground/80 leading-relaxed">
           נשאר צעד אחד חשוב: להצטרף לקבוצת הווטסאפ הסגורה של האתגר.
           <br />
-          שם יקרה הכל, ושם יישלחו הקישורים לשני השידורים החיים.
+          שם יקרה הכל. הקישור לשני השידורים החיים כבר מחכה לך כאן למטה.
         </p>
         <Button
           asChild
@@ -144,9 +165,58 @@ export function RegistrationForm({ source }: { source: string | null }) {
         </Button>
         <div className="text-foreground/80 leading-relaxed pt-2">
           <p className="font-semibold text-primary mb-1">כדאי לשריין ביומן כבר עכשיו:</p>
-          <p>ראשון 20.12 | יום 1 של האתגר</p>
-          <p>שלישי 22.12, 9:00 | שידור חי ראשון</p>
-          <p>רביעי 23.12, 9:00 | שידור חי שני</p>
+          <p>ראשון 24.1 | יום 1 של האתגר</p>
+          <p>שלישי 26.1, 10:00 | שידור חי ראשון</p>
+          <p>רביעי 27.1, 10:00 | שידור חי שני</p>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          {LIVES.map((live) => (
+            <Button key={live.id} asChild variant="outline" className="h-auto py-3 whitespace-normal">
+              <a
+                href={googleCalendarUrl(live)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`הוספה ל-Google Calendar: ${live.label}`}
+                onClick={() => trackEvent("challenge_calendar_click", { challenge: CHALLENGE_KEY, live: live.id })}
+              >
+                <CalendarPlus className="w-4 h-4 shrink-0" />
+                <span>
+                  <span className="block font-semibold">{live.label}</span>
+                  <span className="block text-xs font-normal">הוספה ל-Google Calendar</span>
+                </span>
+              </a>
+            </Button>
+          ))}
+        </div>
+        <div className="rounded-2xl bg-secondary/60 p-5 space-y-3">
+          <p className="font-semibold text-primary">הקישור לשידורים החיים בזום</p>
+          <p className="text-foreground/80 leading-relaxed">רישום קצר אחד, לשני השידורים.</p>
+          <Button asChild size="lg" className="w-full sm:w-auto whitespace-normal h-auto py-3">
+            <a
+              href={ZOOM_REGISTER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent("challenge_zoom_click", { challenge: CHALLENGE_KEY })}
+            >
+              <Video className="w-5 h-5" />
+              לרישום לשידורים בזום
+            </a>
+          </Button>
+        </div>
+        <div className="rounded-2xl bg-secondary/60 p-5 space-y-3">
+          <p className="font-semibold text-primary">3 דקות שיעזרו לי לדייק את האתגר בשבילך</p>
+          <p className="text-foreground/80 leading-relaxed">שאלון קצר, 6 שאלות.</p>
+          <Button asChild size="lg" variant="outline" className="w-full sm:w-auto whitespace-normal h-auto py-3">
+            <a
+              href={QUESTIONNAIRE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent("challenge_questionnaire_click", { challenge: CHALLENGE_KEY })}
+            >
+              <ClipboardList className="w-5 h-5" />
+              לשאלון הקצר
+            </a>
+          </Button>
         </div>
       </div>
     );

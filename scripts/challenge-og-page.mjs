@@ -13,10 +13,10 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 const SITE = "https://therapykeys.co.il";
-// v4: a mini version of the page hero that fits inside the centre 630x630 square.
+// A mini version of the page hero that fits inside the centre 630x630 square.
 // WhatsApp (phone and desktop) shows a square thumbnail cropped from the centre,
 // so everything that matters must sit there; Facebook shows the full width.
-const IMAGE = `${SITE}/og-challenge-v4.jpg`;
+const IMAGE = `${SITE}/og-challenge-2027-01.jpg`;
 
 const PAGES = [
   {
@@ -25,26 +25,26 @@ const PAGES = [
     chunk: "ChallengeLanding",
     title: "אתגר להיות מומחה מבוקש - עם אליענה שפירא",
     description:
-      "אתגר חינמי של 5 ימים (20-24.12) למטפלים, יועצים ומאמנים שרוצים קליניקה מלאה ומבוקשת, בדרך אותנטית שמכבדת את המקצועיות שלהם.",
+      "אתגר חינמי של 5 ימים (24-28.1) למטפלים, יועצים ומאמנים שרוצים קליניקה מלאה ומבוקשת, בדרך אותנטית שמכבדת את המקצועיות שלהם.",
   },
   {
     file: "challenge-community.html",
     path: "/challenge-community",
     chunk: "ChallengeCommunity",
     title: "הזמנה לקהילה: אתגר להיות מומחה מבוקש - עם אליענה שפירא",
-    description: "לחברי קהילת על שפת הקליניקה: אתגר חינמי של 5 ימים (20-24.12), ממטפל אנונימי למומחה מבוקש בתחומך.",
+    description: "לחברי קהילת על שפת הקליניקה: אתגר חינמי של 5 ימים (24-28.1), ממטפל אנונימי למומחה מבוקש בתחומך.",
   },
   {
     // The homework link (/challenge-tools/card?src=hw1) shares with the challenge's own preview. A folder here is
     // safe: there is no challenge-tools.html beside it, so Netlify has nothing to redirect.
     file: "challenge-tools/card.html",
     path: "/challenge-tools/card",
-    // Open in the December round (src/lib/challengeRound.ts). This text is fixed at build time and stays after the
+    // Open in the January round (src/lib/challengeRound.ts). This text is fixed at build time and stays after the
     // tool closes, so it names the closing day rather than saying "open now".
     chunk: "ChallengeCard",
     noindex: true,
     title: "כרטיס הביקור המקצועי שלך - תרגיל באתגר, עם אליענה שפירא",
-    description: "התרגיל של היום הראשון באתגר: לנסח עם נרי, המנטורית שלי, את הנישה ואת המשפט שמציג את העבודה שלך, ולקבל כרטיס ביקור מקצועי. פתוח למשתתפי האתגר עד 24.12.",
+    description: "התרגיל של היום הראשון באתגר: לנסח עם נרי, המנטורית שלי, את הנישה ואת המשפט שמציג את העבודה שלך, ולקבל כרטיס ביקור מקצועי. פתוח למשתתפי האתגר עד 28.1.",
   },
   {
     // Day 2 homework (/challenge-tools/letter?src=hw2).

@@ -12,8 +12,8 @@ import elianaPortrait from "@/assets/founders/eliana-portrait.jpg";
 // challenge is and the form. Same challenge, form and sign-ups table as
 // /challenge; visitors without a ?src are tagged "community".
 const HOW = [
-  { big: "5 ימים", small: "20-24 בדצמבר, בכל יום ידע ותרגול מעשי" },
-  { big: "2 שידורים חיים", small: "בזום, שלישי 22.12 ורביעי 23.12, בשעה 9:00 בבוקר" },
+  { big: "5 ימים", small: "24-28 בינואר, בכל יום ידע ותרגול מעשי" },
+  { big: "2 שידורים חיים", small: "בזום, שלישי 26.1 ורביעי 27.1, בשעה 10:00 בבוקר" },
   { big: "קבוצה סגורה", small: "בווטסאפ, ואפשר לשתף אותי בפרטי" },
 ];
 
@@ -26,9 +26,9 @@ const ChallengeCommunity = () => {
     <div dir="rtl" className="min-h-screen bg-background text-foreground font-body">
       <SEOHead
         title="הזמנה לקהילה: אתגר להיות מומחה מבוקש - עם אליענה שפירא"
-        description="לחברי קהילת על שפת הקליניקה: אתגר חינמי של 5 ימים (20-24.12), ממטפל אנונימי למומחה מבוקש בתחומך."
+        description="לחברי קהילת על שפת הקליניקה: אתגר חינמי של 5 ימים (24-28.1), ממטפל אנונימי למומחה מבוקש בתחומך."
         canonicalUrl="/challenge-community"
-        ogImage="/og-challenge-v4.jpg"
+        ogImage="/og-challenge-2027-01.jpg"
       />
 
       {/* Hero */}
@@ -64,7 +64,7 @@ const ChallengeCommunity = () => {
                 אתגר חינמי של 5 ימים: ממטפל אנונימי למומחה מבוקש בתחומך.
               </p>
               <p className="text-lg text-background/65 leading-relaxed mb-8">
-                20-24 בדצמבר · קבוצת ווטסאפ סגורה · 2 שידורים חיים (22.12 ו-23.12, 9:00)
+                24-28 בינואר · קבוצת ווטסאפ סגורה · 2 שידורים חיים (26.1 ו-27.1, 10:00)
               </p>
               <CtaButton label={CTA_LABEL} location="community_hero" />
             </div>

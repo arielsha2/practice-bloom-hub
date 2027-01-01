@@ -20,8 +20,8 @@ import elianaAbout from "@/assets/founders/eliana-about.webp";
 // Eliana (Dec 2026); some lines are deliberately in the original masculine form.
 
 const HOW = [
-  { big: "5 ימים", small: "20-24 בדצמבר, ידע עמוק ותרגול פרקטי. בימים 1-2 סרטון קצר ומשימה מעשית, עם משוב אישי ממני" },
-  { big: "2 שידורים חיים", small: "בזום, שלישי 22.12 ורביעי 23.12, בשעה 9:00 בבוקר" },
+  { big: "5 ימים", small: "24-28 בינואר, ידע עמוק ותרגול פרקטי. בימים 1-2 סרטון קצר ומשימה מעשית, עם משוב אישי ממני" },
+  { big: "2 שידורים חיים", small: "בזום, שלישי 26.1 ורביעי 27.1, בשעה 10:00 בבוקר" },
   { big: "קבוצה סגורה", small: "בווטסאפ, ואפשר לשתף אותי בפרטי בתובנות ובתרגילים" },
 ];
 
@@ -35,7 +35,7 @@ const FOR_YOU = [
 const NOT_FOR = [
   "מה שחיפשת זה פתרון קסם, בלי תנועה ובלי לנסות דברים בשטח.",
   "מה שחיפשת זו נוסחה להעתיק, במקום לנסח משהו שהוא באמת שלך.",
-  "אין לך כ-15 דקות ביום, בין 20 ל-24 בדצמבר.",
+  "אין לך כ-15 דקות ביום, בין 24 ל-28 בינואר.",
 ];
 
 const TESTIMONIALS = [
@@ -60,9 +60,9 @@ const ChallengeLanding = () => {
     <div dir="rtl" className="min-h-screen bg-background text-foreground font-body">
       <SEOHead
         title="אתגר להיות מומחה מבוקש - עם אליענה שפירא"
-        description="אתגר חינמי של 5 ימים (20-24.12) למטפלים, יועצים ומאמנים שרוצים קליניקה מלאה ומבוקשת, בדרך אותנטית שמכבדת את המקצועיות שלהם. עם אליענה שפירא."
+        description="אתגר חינמי של 5 ימים (24-28.1) למטפלים, יועצים ומאמנים שרוצים קליניקה מלאה ומבוקשת, בדרך אותנטית שמכבדת את המקצועיות שלהם. עם אליענה שפירא."
         canonicalUrl="/challenge"
-        ogImage="/og-challenge-v4.jpg"
+        ogImage="/og-challenge-2027-01.jpg"
       />
 
 
@@ -91,7 +91,7 @@ const ChallengeLanding = () => {
         <div className="container mx-auto px-4 pt-10 pb-16 md:pt-16 md:pb-24 relative z-10">
           <div className="grid lg:grid-cols-[1.25fr_1fr] gap-10 lg:gap-14 items-center">
             <div>
-              <p className="section-eyebrow">הזמנה לאתגר חינמי · 5 ימים · 20-24 בדצמבר</p>
+              <p className="section-eyebrow">הזמנה לאתגר חינמי · 5 ימים · 24-28 בינואר</p>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-display tracking-tight text-background leading-[1.2] mb-6">
                 ממטפל אנונימי
                 <br />
@@ -360,7 +360,7 @@ const ChallengeLanding = () => {
             <div className="text-center mb-8">
               <h2 className="text-3xl md:text-4xl font-display text-primary mb-3">רוצה להיות מומחה מבוקש?</h2>
               <p className="text-lg text-foreground/80">מחכה לך באתגר!</p>
-              <p className="text-sm text-muted-foreground mt-2">5 ימים · 20-24 בדצמבר · ווטסאפ + 2 שידורים חיים · חינם</p>
+              <p className="text-sm text-muted-foreground mt-2">5 ימים · 24-28 בינואר · ווטסאפ + 2 שידורים חיים · חינם</p>
             </div>
             <div className="rounded-3xl bg-card p-6 md:p-8 shadow-[var(--shadow-elevated)] border border-border">
               <RegistrationForm source={source} />
