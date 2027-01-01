@@ -24,8 +24,13 @@ export const WHATSAPP_GROUP_URL =
   "https://chat.whatsapp.com/Hm8shXY8X7BAUHsJePRw1H?s=cl&p=a&iam=2";
 // One Zoom registration link for both live broadcasts.
 export const ZOOM_REGISTER_URL = "https://us06web.zoom.us/meeting/register/pe4WkrzWSSuvHbQTCUoKLA";
-// This round's own short questionnaire (Google Forms). hl=iw makes Google lay the form out right to left.
-export const QUESTIONNAIRE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfdMJnXU_KWoi-FNRczj0DYZ7vj4MZfAe7wi4rXnLoU6YGIvw/viewform?hl=iw";
+// This round's own short questionnaire (Google Forms). Its name and e-mail fields open already filled from the
+// sign-up, so every answer belongs to a registrant. The ids are the form's own field ids: a new form needs new ones.
+const QUESTIONNAIRE = {
+  url: "https://docs.google.com/forms/d/e/1FAIpQLSfdMJnXU_KWoi-FNRczj0DYZ7vj4MZfAe7wi4rXnLoU6YGIvw/viewform",
+  nameField: "entry.1173027619",
+  emailField: "entry.1664646060",
+};
 
 // The live broadcasts, for the "add to Google Calendar" buttons. Times are UTC (Israel is UTC+2 in January): 10:00-11:30.
 const LIVES = [
@@ -206,17 +211,24 @@ export function RegistrationForm({ source }: { source: string | null }) {
         <div className="rounded-2xl bg-secondary/60 p-5 space-y-3">
           <p className="font-semibold text-primary">3 דקות שיעזרו לי לדייק את האתגר בשבילך</p>
           <p className="text-foreground/80 leading-relaxed">שאלון קצר, 6 שאלות.</p>
-          <Button asChild size="lg" variant="outline" className="w-full sm:w-auto whitespace-normal h-auto py-3">
-            <a
-              href={QUESTIONNAIRE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent("challenge_questionnaire_click", { challenge: CHALLENGE_KEY })}
-            >
+          {/* A GET form and not a link: the browser builds the prefilled address on submit, so the name and e-mail are
+              never in a link on the page, where the analytics scripts (GA, Clarity, Meta) record clicked addresses. */}
+          <form
+            action={QUESTIONNAIRE.url}
+            method="get"
+            target="_blank"
+            rel="noopener noreferrer"
+            onSubmit={() => trackEvent("challenge_questionnaire_click", { challenge: CHALLENGE_KEY })}
+          >
+            <input type="hidden" name="usp" value="pp_url" />
+            <input type="hidden" name="hl" value="iw" /> {/* lays the form out right to left */}
+            <input type="hidden" name={QUESTIONNAIRE.nameField} value={fullName.trim()} />
+            <input type="hidden" name={QUESTIONNAIRE.emailField} value={email.trim().toLowerCase()} />
+            <Button type="submit" size="lg" variant="outline" className="w-full sm:w-auto whitespace-normal h-auto py-3">
               <ClipboardList className="w-5 h-5" />
               לשאלון הקצר
-            </a>
-          </Button>
+            </Button>
+          </form>
         </div>
       </div>
     );
